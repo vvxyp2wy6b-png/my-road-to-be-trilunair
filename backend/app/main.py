@@ -178,6 +178,7 @@ async def lifespan(_app: FastAPI):
         from app.binance_personal_account import ensure_binance_personal_tables
         from app.binance_spot_execution_adapter import ensure_spot_execution_tables
         from app.quantum_hub import ensure_quantum_tables
+        from app.single_path_orders import ensure_single_path_tables, reconcile_open_orders_on_startup
         from app.wealth_architect import ensure_wealth_architect_tables
 
         ensure_admin_identity_tables()
@@ -185,6 +186,8 @@ async def lifespan(_app: FastAPI):
         ensure_wealth_architect_tables()
         ensure_binance_personal_tables()
         ensure_spot_execution_tables()
+        ensure_single_path_tables()
+        reconcile_open_orders_on_startup()
     except Exception:
         pass
 
@@ -1122,6 +1125,7 @@ from app.admin_identity import admin_identity_router
 from app.binance_personal_account import binance_personal_router
 from app.binance_spot_execution_adapter import spot_execution_router
 from app.executive_advisor import executive_router
+from app.single_path_orders import single_path_router
 from app.wealth_architect import wealth_router
 
 app.include_router(admin_identity_router)
@@ -1129,6 +1133,7 @@ app.include_router(wealth_router)
 app.include_router(binance_personal_router)
 app.include_router(spot_execution_router)
 app.include_router(executive_router)
+app.include_router(single_path_router)
 
 
 _configure_optional_spa_serving(app)
