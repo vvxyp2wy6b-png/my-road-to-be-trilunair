@@ -24,6 +24,7 @@ from app.agents_council import (
     clear_chat_history,
     convene_meeting,
     get_agents,
+    list_agent_decision_log,
     get_chat_history,
     process_ai_command,
 )
@@ -939,6 +940,13 @@ def api_get_ai_providers_health() -> dict[str, Any]:
         "timestamp": utc_now_iso(),
         "providers": providers,
     }
+
+
+@app.get("/api/ai/decision-log")
+def api_ai_decision_log(limit: int = Query(default=20, ge=1, le=50)) -> dict[str, Any]:
+    """سجل توصيات المجلس مع نتيجة محرك المخاطر. لا ينفّذ أوامر."""
+    init_db()
+    return {"decisions": list_agent_decision_log(limit=limit)}
 
 
 @app.get("/api/ai/history")

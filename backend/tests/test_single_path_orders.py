@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.database import db_session, init_db, is_postgres_active
 from app.single_path_orders import (
     BinanceOrderNotFoundError,
+    BinanceRejectedError,
     BinanceTransportUnknownError,
     CreateOrderInput,
     LiveOrTestnetBinanceClient,
@@ -32,10 +33,13 @@ from app.single_path_orders import (
     ensure_single_path_tables,
     evaluate_position_alerts,
     execute_emergency_halt,
+    fail_next_audits,
+    fail_next_fill_saves,
     generate_14d_training_report,
     process_execution_report_event,
     reconcile_open_orders_on_startup,
     reconcile_single_order,
+    resubscribe_user_data_stream,
     set_binance_client_factory,
     submit_single_path_order,
 )
@@ -51,6 +55,7 @@ class FaultInjectableBinanceMock:
         self.placed_calls: list[dict] = []
         self.canceled_cids: list[str] = []
         self.drop_response_after_exec = False
+        self.raise_reject = False
         self.return_2013_on_lookup = False
         self.partial_fill_mode = False
         self.commission_asset = "USDT"
@@ -71,6 +76,8 @@ class FaultInjectableBinanceMock:
         with self.lock:
             self.next_order_id += 1
             oid = str(self.next_order_id)
+            if self.raise_reject:
+                raise BinanceRejectedError("رفض مؤكد من المحاكي")
             self.placed_calls.append({"symbol": symbol, "side": side, "cid": client_order_id, "quote_usd": quote_usd, "qty": quantity})
 
             price = 100.0
@@ -141,6 +148,10 @@ class FaultInjectableBinanceMock:
 
     def get_account_balances(self) -> dict[str, float]:
         return {"USDT": 30.0}
+
+    def start_user_data_stream(self) -> str:
+        self.stream_starts = getattr(self, "stream_starts", 0) + 1
+        return "listen-key-test"
 
 
 class TestSinglePathOrders(unittest.TestCase):
@@ -389,6 +400,166 @@ class TestSinglePathOrders(unittest.TestCase):
         rep = generate_14d_training_report("default")
         self.assertFalse(rep["fixturesUsed"])
         self.assertTrue(rep["binanceTestnet"]["insufficientData"])
+        self.assertEqual(rep["sampleCount"], 0)
+        self.assertIn("nightlySuggestions", rep)
+        self.assertFalse(rep["agentCalibration"]["available"])
+
+    def test_daily_loss_warn_pause_and_halt(self) -> None:
+        with db_session() as conn:
+            conn.execute("UPDATE account_budget SET daily_loss_usd = 0.45 WHERE account_id='default' AND mode='TEST'")
+        warned = submit_single_path_order(
+            CreateOrderInput(account_id="default", mode="TEST", symbol="SOLUSDT", side="BUY", opportunity_id="opp-warn", date_key="2026-12-08", quote_usd=10.0)
+        )
+        self.assertEqual(warned["order"]["status"], "FILLED")
+        self.assertIn("1.5%", warned["lossWarning"])
+
+        with db_session() as conn:
+            conn.execute("UPDATE account_budget SET daily_loss_usd = 0.75 WHERE account_id='default' AND mode='TEST'")
+        with self.assertRaises(HTTPException) as pause:
+            submit_single_path_order(
+                CreateOrderInput(account_id="default", mode="TEST", symbol="ETHUSDT", side="BUY", opportunity_id="opp-pause", date_key="2026-12-08", quote_usd=10.0)
+            )
+        self.assertEqual(pause.exception.status_code, 403)
+        self.assertIn("2.5%", str(pause.exception.detail))
+
+        with db_session() as conn:
+            conn.execute("UPDATE account_budget SET daily_loss_usd = 0.90 WHERE account_id='default' AND mode='TEST'")
+        with self.assertRaises(HTTPException) as halted:
+            submit_single_path_order(
+                CreateOrderInput(account_id="default", mode="TEST", symbol="BTCUSDT", side="BUY", opportunity_id="opp-halt-loss", date_key="2026-12-08", quote_usd=10.0)
+            )
+        self.assertEqual(halted.exception.status_code, 403)
+        self.assertIn("3%", str(halted.exception.detail))
+
+    def test_confirmed_reject_releases_but_ambiguous_and_save_failure_keep_reservation(self) -> None:
+        self.mock.raise_reject = True
+        rejected = submit_single_path_order(
+            CreateOrderInput(account_id="default", mode="TEST", symbol="SOLUSDT", side="BUY", opportunity_id="opp-rej", date_key="2026-12-08", quote_usd=10.0)
+        )
+        self.assertEqual(rejected["order"]["status"], "REJECTED")
+        with db_session() as conn:
+            budget = dict(conn.execute("SELECT * FROM account_budget WHERE mode='TEST'").fetchone())
+        self.assertAlmostEqual(budget["reserved_usd"], 0.0, places=4)
+
+        self.mock.raise_reject = False
+        self.mock.drop_response_after_exec = False
+        fail_next_fill_saves(1)
+        saved_unknown = submit_single_path_order(
+            CreateOrderInput(account_id="default", mode="TEST", symbol="ETHUSDT", side="BUY", opportunity_id="opp-save-fail", date_key="2026-12-08", quote_usd=10.0)
+        )
+        self.assertEqual(saved_unknown["order"]["status"], "UNKNOWN")
+        self.assertTrue(saved_unknown["verifying"])
+        self.assertEqual(len(self.mock.placed_calls), 1)
+        again = submit_single_path_order(
+            CreateOrderInput(account_id="default", mode="TEST", symbol="ETHUSDT", side="BUY", opportunity_id="opp-save-fail", date_key="2026-12-08", quote_usd=10.0)
+        )
+        self.assertTrue(again["deduplicated"])
+        self.assertEqual(len(self.mock.placed_calls), 1)
+
+    def test_audit_failure_keeps_filled_status(self) -> None:
+        fail_next_audits(3)
+        done = submit_single_path_order(
+            CreateOrderInput(account_id="default", mode="TEST", symbol="SOLUSDT", side="BUY", opportunity_id="opp-audit", date_key="2026-12-08", quote_usd=10.0)
+        )
+        self.assertEqual(done["order"]["status"], "FILLED")
+        self.assertTrue(done["auditPending"])
+
+    def test_startup_resumes_created_order_once(self) -> None:
+        now = "2026-12-08T00:00:00Z"
+        with db_session() as conn:
+            conn.execute(
+                """
+                INSERT INTO order_requests (
+                    request_id, account_id, mode, idempotency_key, client_order_id,
+                    opportunity_id, position_id, symbol, side, quote_usd, qty, status, created_at, updated_at
+                ) VALUES ('req-created', 'default', 'TEST', 'idem-created', 'htb-SOLUSDT-B-created0001',
+                          'opp-created', '', 'SOLUSDT', 'BUY', 10.0, 0.0, 'CREATED', ?, ?)
+                """,
+                (now, now),
+            )
+            conn.execute(
+                """
+                INSERT INTO reservations (
+                    request_id, account_id, mode, symbol, side, reserved_amount,
+                    consumed_amount, remaining_amount, fee_reserve_usd, status, updated_at
+                ) VALUES ('req-created', 'default', 'TEST', 'SOLUSDT', 'BUY', 10.015, 0, 10.015, 0.015, 'HELD', ?)
+                """,
+                (now,),
+            )
+            conn.execute("UPDATE account_budget SET reserved_usd = 10.015 WHERE account_id='default' AND mode='TEST'")
+        out = reconcile_open_orders_on_startup()
+        self.assertEqual(len(self.mock.placed_calls), 1)
+        self.assertEqual(out["results"][0]["order"]["status"], "FILLED")
+        again = reconcile_open_orders_on_startup()
+        self.assertEqual(len(self.mock.placed_calls), 1)
+        self.assertEqual(again["checked"], 0)
+
+    def test_user_stream_resubscribe_and_emergency_includes_inflight(self) -> None:
+        stream = resubscribe_user_data_stream("TEST")
+        self.assertTrue(stream["resubscribed"])
+        self.assertEqual(stream["listenKey"], "listen-key-test")
+        self.mock.partial_fill_mode = True
+        res = submit_single_path_order(
+            CreateOrderInput(account_id="default", mode="TEST", symbol="SOLUSDT", side="BUY", opportunity_id="opp-inflight", date_key="2026-12-08", quote_usd=10.0)
+        )
+        with db_session() as conn:
+            conn.execute("UPDATE order_requests SET status='SENDING' WHERE request_id=?", (res["order"]["request_id"],))
+        halt = execute_emergency_halt("default", "TEST")
+        self.assertTrue(halt["halted"])
+        self.assertIn(res["order"]["client_order_id"], self.mock.canceled_cids)
+
+    def test_api_session_binds_account_and_live_arm_requires_purpose(self) -> None:
+        os.environ["TRILUNAIR_SESSION_SECRET"] = "unit-test-session-secret-value"
+        os.environ["TRILUNAIR_ACTIVE_MODE"] = "TEST"
+        os.environ["LIVE_MODE"] = "1"
+        from fastapi.testclient import TestClient
+        from app.main import app
+        from app.security import create_admin_session
+        from app.webauthn_passkeys import create_step_up_token
+
+        session = create_admin_session("OWNER_DR_MAJOOD")
+        headers = {"Authorization": f"Bearer {session['sessionToken']}"}
+        client = TestClient(app)
+        bad = client.post("/api/mode/arm-live", headers=headers)
+        self.assertEqual(bad.status_code, 403)
+        wrong = create_step_up_token("WEBAUTHN_PASSKEY", purpose="OTHER", session_jti=session["jti"])
+        rejected = client.post(
+            "/api/mode/arm-live",
+            headers={**headers, "X-WebAuthn-Step-Up": wrong["stepUpToken"]},
+        )
+        self.assertEqual(rejected.status_code, 403)
+        with db_session() as conn:
+            armed = conn.execute("SELECT live_armed FROM account_budget WHERE mode='LIVE'").fetchone()
+        self.assertTrue(armed is None or int(dict(armed)["live_armed"]) == 0)
+
+        good = create_step_up_token("WEBAUTHN_PASSKEY", purpose="LIVE_ARM", session_jti=session["jti"])
+        armed_ok = client.post(
+            "/api/mode/arm-live",
+            headers={**headers, "X-WebAuthn-Step-Up": good["stepUpToken"]},
+        )
+        self.assertEqual(armed_ok.status_code, 200, armed_ok.text)
+        self.assertTrue(armed_ok.json()["liveArmed"])
+
+        body = {
+            "account_id": "laptop",
+            "mode": "LIVE",
+            "symbol": "SOLUSDT",
+            "side": "BUY",
+            "opportunity_id": "opp-shared",
+            "date_key": "2026-12-08",
+            "quote_usd": 10,
+        }
+        first = client.post("/api/orders", headers=headers, json=body)
+        second_body = {**body, "account_id": "phone", "mode": "TEST"}
+        second = client.post("/api/orders", headers=headers, json=second_body)
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(second.status_code, 200, second.text)
+        self.assertTrue(second.json()["deduplicated"])
+        self.assertEqual(first.json()["order"]["request_id"], second.json()["order"]["request_id"])
+        self.assertEqual(first.json()["order"]["account_id"], "default")
+        self.assertEqual(first.json()["order"]["mode"], "TEST")
+        clash = client.post("/api/orders", headers=headers, json={**body, "quote_usd": 8})
+        self.assertEqual(clash.status_code, 422)
 
 
 if __name__ == "__main__":

@@ -459,6 +459,7 @@ def test_multi_provider_retry_cache_rate_limit_isolation_and_safari_mp4_voice(
 
     try:
         base = f"http://127.0.0.1:{port}"
+        monkeypatch.setenv("TRILUNAIR_ALLOW_PAID_LLM", "1")
         monkeypatch.setenv("OPENAI_API_KEY", "sk-resilience-test-key")
         monkeypatch.setenv("OPENAI_BASE_URL", f"{base}/openai/v1")
         monkeypatch.setenv("OPENAI_STT_URL", f"{base}/openai/v1/audio/transcriptions")

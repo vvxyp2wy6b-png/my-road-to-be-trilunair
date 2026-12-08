@@ -394,6 +394,8 @@ def create_step_up_token(
     credential_id: str | None = None,
     scope: str = "ALL_SENSITIVE_ADMIN",
     ttl_seconds: int = STEP_UP_TTL_SECONDS,
+    purpose: str = "",
+    session_jti: str = "",
 ) -> dict[str, Any]:
     """إنشاء رمز تصعيد أمني قصير العمر (5 دقائق) موقع بـ HMAC-SHA256 للعمليات الحساسة."""
     now = int(time.time())
@@ -405,6 +407,8 @@ def create_step_up_token(
         "amr": auth_method,
         "cred": credential_id or "",
         "scope": scope,
+        "purpose": purpose or "",
+        "sid": session_jti or "",
         "jti": jti,
         "iat": now,
         "exp": exp,

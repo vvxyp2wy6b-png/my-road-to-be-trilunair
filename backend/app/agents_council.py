@@ -139,6 +139,42 @@ def get_chat_history(limit: int = 80) -> dict[str, Any]:
     return {"messages": messages, "latestMeeting": latest_meeting}
 
 
+def list_agent_decision_log(limit: int = 20) -> list[dict[str, Any]]:
+    """سجل واحد: الدور، المزوّد، النموذج، الثقة، السبب، ونتيجة محرك المخاطر."""
+    with db_session() as conn:
+        rows = conn.execute(
+            "SELECT meeting_json FROM agent_meetings ORDER BY seq DESC LIMIT ?",
+            (max(1, min(50, limit)),),
+        ).fetchall()
+    entries: list[dict[str, Any]] = []
+    for row in rows:
+        try:
+            meeting = json.loads(dict(row)["meeting_json"])
+        except Exception:
+            continue
+        risk = meeting.get("riskAssessment") or {}
+        for agent in meeting.get("agentResponses") or []:
+            entries.append(
+                {
+                    "meetingId": meeting.get("meetingId"),
+                    "symbol": meeting.get("symbol"),
+                    "at": meeting.get("timestamp"),
+                    "role": agent.get("roleAr"),
+                    "provider": agent.get("providerUsed"),
+                    "model": agent.get("modelUsed"),
+                    "stance": agent.get("stance"),
+                    "confidence": agent.get("confidence"),
+                    "reason": agent.get("summaryAr"),
+                    "latencyMs": agent.get("latencyMs"),
+                    "executionStatus": agent.get("executionStatus"),
+                    "simulated": agent.get("isSimulated"),
+                    "riskPassed": risk.get("passed"),
+                    "riskDecision": risk.get("decision") or risk.get("blockingCode") or risk.get("status"),
+                }
+            )
+    return entries
+
+
 def clear_chat_history() -> dict[str, bool]:
     """مسح سجل المحادثات عند طلب المستخدم مع الاحتفاظ بسجل التدقيق الأمني المستقل."""
     with db_session() as conn:
@@ -477,7 +513,7 @@ def convene_meeting(
     t_ai_0 = time.perf_counter_ns()
     routing_decision = "LOCAL_DETERMINISTIC_FAST_PATH"
     try:
-        from app.llm_adapters import invoke_configured_llm_adapter
+        from app.llm_adapters import invoke_configured_llm_adapter, paid_llm_allowed, resolve_zero_cost_provider
 
         agent_cfg_map: dict[str, dict[str, Any]] = {}
         with db_session() as cfg_conn:
@@ -513,6 +549,8 @@ def convene_meeting(
                 if cfg and cfg.get("assigned_model")
                 else "quant-deterministic-v1"
             )
+            if not paid_llm_allowed() and assigned_prov in {"openai", "gemini", "anthropic", "xai"}:
+                assigned_prov, assigned_mod = resolve_zero_cost_provider()
             if assigned_prov != "local-quant-engine" and (not cfg or int(cfg.get("enabled", 1)) == 1):
                 cloud_candidates.append((idx_ag, item, assigned_prov, assigned_mod))
 
@@ -590,8 +628,13 @@ def convene_meeting(
                     if tokens_used > 0 or call_cost > 0:
                         telemetry_updates.append((tokens_used, call_cost, ag_item.agentId))
                 else:
+                    reason = str(adapter_res.get("errorReason") or "غير متاح")
+                    summary_ar = ag_item.summaryAr
+                    if assigned_prov in {"cloudflare-workers-ai", "ollama"}:
+                        summary_ar = f"التحليل غير متاح: {reason}. {ag_item.summaryAr}"
                     agent_responses[idx_ag] = ag_item.model_copy(
                         update={
+                            "summaryAr": summary_ar,
                             "providerUsed": f"local-quant-engine (fallback:{assigned_prov})",
                             "modelUsed": "quant-deterministic-v1",
                             "executionStatus": "UNAVAILABLE",

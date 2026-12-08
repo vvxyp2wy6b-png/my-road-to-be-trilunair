@@ -300,6 +300,26 @@ class BinanceOrderNotFoundError(RuntimeError):
     """رمز Binance -2013: الأمر غير موجود عند الاستعلام."""
 
 
+class BinanceRejectedError(RuntimeError):
+    """رفض مؤكد من Binance قبل أي تنفيذ. هذا المسار وحده يحرر الحجز."""
+
+
+_FILL_SAVE_FAILURES_LEFT = 0
+_AUDIT_FAILURES_LEFT = 0
+
+
+def fail_next_fill_saves(count: int = 1) -> None:
+    """حقن فشل حفظ التعبئة بعد قبول الأمر — للاختبارات فقط."""
+    global _FILL_SAVE_FAILURES_LEFT
+    _FILL_SAVE_FAILURES_LEFT = max(0, int(count))
+
+
+def fail_next_audits(count: int = 1) -> None:
+    """حقن فشل كتابة التدقيق بعد حفظ التنفيذ — للاختبارات فقط."""
+    global _AUDIT_FAILURES_LEFT
+    _AUDIT_FAILURES_LEFT = max(0, int(count))
+
+
 DEFAULT_ED25519_PRIVATE_KEY_PATH = "/etc/trilunair/keys/binance_ed25519_private.pem"
 
 
@@ -371,15 +391,20 @@ class LiveOrTestnetBinanceClient:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", errors="replace")
+            parsed: dict[str, Any] = {}
             try:
-                parsed = json.loads(body)
-                if parsed.get("code") == -2013:
-                    raise BinanceOrderNotFoundError(parsed.get("msg", "Order does not exist")) from exc
+                loaded = json.loads(body)
+                if isinstance(loaded, dict):
+                    parsed = loaded
             except json.JSONDecodeError:
-                pass
-            if exc.code >= 500 or exc.code == 408:
-                raise BinanceTransportUnknownError(f"HTTP {exc.code}: {body}") from exc
-            raise RuntimeError(f"Binance API HTTP {exc.code}: {body}") from exc
+                parsed = {}
+            if parsed.get("code") == -2013:
+                raise BinanceOrderNotFoundError(str(parsed.get("msg") or "Order does not exist")) from exc
+            if exc.code in (400, 401, 403) and parsed.get("code") is not None:
+                raise BinanceRejectedError(
+                    f"Binance رفض مؤكد {parsed.get('code')}: {parsed.get('msg', body[:180])}"
+                ) from exc
+            raise BinanceTransportUnknownError(f"HTTP {exc.code}: {body[:300]}") from exc
         except (TimeoutError, urllib.error.URLError, OSError) as exc:
             raise BinanceTransportUnknownError(f"Network/timeout after request: {exc}") from exc
 
@@ -428,6 +453,26 @@ class LiveOrTestnetBinanceClient:
                 raise ValueError("quantity مطلوب لأمر البيع")
             params["quantity"] = f"{quantity:.8f}".rstrip("0").rstrip(".")
         return self._signed_request("POST", "/api/v3/order", params)
+
+    def start_user_data_stream(self) -> str:
+        """إعادة الاشتراك في User Data Stream بمفتاح الاستماع. لا يرسل أمر تداول."""
+        self._ensure_keys()
+        url = f"{self.base_url}/api/v3/userDataStream"
+        req = urllib.request.Request(
+            url,
+            data=b"",
+            method="POST",
+            headers={"X-MBX-APIKEY": self.api_key},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except (TimeoutError, urllib.error.URLError, OSError) as exc:
+            raise BinanceTransportUnknownError(f"تعذر فتح User Data Stream: {exc}") from exc
+        listen_key = str(payload.get("listenKey") or "")
+        if not listen_key:
+            raise BinanceTransportUnknownError("Binance لم يعد listenKey")
+        return listen_key
 
     def get_order_by_client_id(self, *, symbol: str, orig_client_order_id: str) -> dict[str, Any]:
         return self._signed_request(
@@ -529,6 +574,10 @@ def _apply_fills_and_update_position(
     trades: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """تحديث التعبئات الفعلية، الحجز، المركز، والميزانية بناءً على رد موثق من Binance."""
+    global _FILL_SAVE_FAILURES_LEFT
+    if _FILL_SAVE_FAILURES_LEFT > 0:
+        _FILL_SAVE_FAILURES_LEFT -= 1
+        raise RuntimeError("تعذر حفظ التعبئة بعد قبول الأمر")
     now = utc_now_iso()
     request_id = str(req_row["request_id"])
     account_id = str(req_row["account_id"])
@@ -763,6 +812,7 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
     request_id = str(uuid.uuid4())
     now = utc_now_iso()
     rounded_qty = payload.qty
+    loss_warning: str | None = None
 
     # المرحلة الذرية (أ + ب + ج): القفل، فحص التكرار أولاً، ثم فحص القواعد والحجز
     with db_session() as conn:
@@ -798,6 +848,8 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
         # فحص حدود الخسارة اليومية
         capital_base = max(DEFAULT_MAX_EXPOSURE_USD, float(budget["available_usd"]) + float(budget["reserved_usd"]))
         daily_loss_pct = (float(budget.get("daily_loss_usd", 0.0)) / capital_base * 100.0) if capital_base > 0 else 0.0
+        if daily_loss_pct >= DAILY_LOSS_WARN_PCT:
+            loss_warning = f"تحذير: الخسارة اليومية {daily_loss_pct:.2f}% بلغت حد 1.5%."
         if daily_loss_pct >= DAILY_LOSS_FULL_HALT_PCT:
             raise HTTPException(status_code=403, detail="تم إيقاف التداول لليوم لبلوغ حد الخسارة اليومي (3%).")
         if side == "BUY" and daily_loss_pct >= DAILY_LOSS_PAUSE_BUY_PCT:
@@ -823,7 +875,19 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
             ).fetchone()
             open_pos_usd = float(dict(pos_cost_row)["s"]) if pos_cost_row else 0.0
             active_res_usd = float(budget.get("reserved_usd", 0.0))
-            if open_pos_usd + active_res_usd + payload.quote_usd > DEFAULT_MAX_EXPOSURE_USD + 1e-6:
+            stray_unknown = conn.execute(
+                """
+                SELECT COALESCE(SUM(o.quote_usd), 0.0) AS s
+                FROM order_requests o
+                LEFT JOIN reservations r ON r.request_id = o.request_id
+                WHERE o.account_id = ? AND o.mode = ? AND o.side = 'BUY'
+                  AND o.status IN ('UNKNOWN', 'SENDING', 'CREATED', 'NEW', 'PARTIALLY_FILLED')
+                  AND (r.request_id IS NULL OR r.status NOT IN ('HELD', 'PARTIALLY_CONSUMED'))
+                """,
+                (account_id, mode),
+            ).fetchone()
+            stray_unknown_usd = float(dict(stray_unknown)["s"]) if stray_unknown else 0.0
+            if open_pos_usd + active_res_usd + stray_unknown_usd + payload.quote_usd > DEFAULT_MAX_EXPOSURE_USD + 1e-6:
                 raise HTTPException(status_code=400, detail=f"تجاوز سقف التعرّض الكلي ({DEFAULT_MAX_EXPOSURE_USD}$).")
 
             fee_res = round(payload.quote_usd * FEE_RESERVE_RATE, 6)
@@ -936,50 +1000,65 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
         )
         if cur.rowcount != 1:
             row = conn.execute("SELECT * FROM order_requests WHERE request_id = ?", (request_id,)).fetchone()
-            return {"order": dict(row), "deduplicated": True}
+            return {"order": dict(row), "deduplicated": True, "lossWarning": loss_warning}
         req_snapshot = dict(conn.execute("SELECT * FROM order_requests WHERE request_id = ?", (request_id,)).fetchone())
 
-    # الإرسال إلى Binance خارج معاملة قاعدة البيانات
+    return _dispatch_reserved_order(req_snapshot, loss_warning=loss_warning)
+
+
+def _retry_audit(actor: str, action: str, severity: str, details_ar: str, details_en: str) -> bool:
+    """إعادة محاولة التدقيق دون المساس بحالة التنفيذ المحفوظة."""
+    global _AUDIT_FAILURES_LEFT
+    for _ in range(3):
+        if _AUDIT_FAILURES_LEFT > 0:
+            _AUDIT_FAILURES_LEFT -= 1
+            continue
+        try:
+            append_audit_log(
+                actor=actor,
+                source="SINGLE_PATH_ORDER",
+                action=action,
+                severity=severity,
+                details_ar=details_ar,
+                details_en=details_en,
+            )
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def _mark_order_unknown(request_id: str, reason: str) -> dict[str, Any]:
+    with db_session() as conn:
+        conn.execute(
+            "UPDATE order_requests SET status = 'UNKNOWN', last_error = ?, updated_at = ? WHERE request_id = ?",
+            (reason[:500], utc_now_iso(), request_id),
+        )
+        updated = dict(conn.execute("SELECT * FROM order_requests WHERE request_id = ?", (request_id,)).fetchone())
+    return updated
+
+
+def _dispatch_reserved_order(req_snapshot: dict[str, Any], loss_warning: str | None = None) -> dict[str, Any]:
+    """إرسال طلب محجوز مسبقاً. الرفض المؤكد فقط يحرر الحجز. فشل الحفظ أو غموض الرد يبقي الحجز."""
+    request_id = str(req_snapshot["request_id"])
+    account_id = str(req_snapshot["account_id"])
+    symbol = str(req_snapshot["symbol"])
+    side = str(req_snapshot["side"]).upper()
+    client_order_id = str(req_snapshot["client_order_id"])
+    quote_usd = float(req_snapshot.get("quote_usd") or 0.0)
+    qty = float(req_snapshot.get("qty") or 0.0)
+    client = get_binance_client(str(req_snapshot["mode"]))
+    req_snapshot = {**req_snapshot, "status": "SENDING"}
+
     try:
         resp = client.place_spot_order(
             symbol=symbol,
             side=side,
             client_order_id=client_order_id,
-            quote_usd=payload.quote_usd if side == "BUY" else None,
-            quantity=rounded_qty if side == "SELL" else None,
+            quote_usd=quote_usd if side == "BUY" else None,
+            quantity=qty if side == "SELL" else None,
         )
-        with db_session() as conn:
-            updated = _apply_fills_and_update_position(conn, req_row=req_snapshot, order_resp=resp, trades=[])
-        append_audit_log(
-            actor=account_id,
-            source="SINGLE_PATH_ORDER",
-            action="ORDER_EXECUTED",
-            severity="INFO",
-            details_ar=f"تنفيذ أمر {side} للرمز {symbol} ({updated['status']})",
-            details_en=f"Executed {side} order {request_id} for {symbol} ({updated['status']})",
-        )
-        return {"order": updated, "deduplicated": False}
-
-    except BinanceTransportUnknownError as exc:
-        # انقطاع الرد بعد الإرسال -> UNKNOWN (الحجز يبقى قائماً، لا إعادة إرسال)
-        with db_session() as conn:
-            conn.execute(
-                "UPDATE order_requests SET status = 'UNKNOWN', last_error = ?, updated_at = ? WHERE request_id = ?",
-                (str(exc), utc_now_iso(), request_id),
-            )
-            updated = dict(conn.execute("SELECT * FROM order_requests WHERE request_id = ?", (request_id,)).fetchone())
-        append_audit_log(
-            actor=account_id,
-            source="SINGLE_PATH_ORDER",
-            action="ORDER_UNKNOWN",
-            severity="WARN",
-            details_ar=f"انقطع الرد بعد الإرسال للرمز {symbol} — الحالة UNKNOWN والحجز قائم",
-            details_en=f"Transport error after send for {symbol} ({request_id}); status UNKNOWN",
-        )
-        return {"order": updated, "deduplicated": False}
-
-    except Exception as exc:
-        # رفض صريح من Binance قبل أي تعبئة -> REJECTED + تحرير الحجز
+    except BinanceRejectedError as exc:
         with db_session() as conn:
             updated = _apply_fills_and_update_position(
                 conn,
@@ -992,7 +1071,79 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
                 (str(exc), utc_now_iso(), request_id),
             )
             updated["last_error"] = str(exc)
-        return {"order": updated, "deduplicated": False}
+        _retry_audit(
+            account_id,
+            "ORDER_REJECTED",
+            "WARN",
+            f"رفض مؤكد لأمر {side} على {symbol}",
+            f"Confirmed rejection for {request_id}: {exc}",
+        )
+        return {"order": updated, "deduplicated": False, "lossWarning": loss_warning}
+
+    except Exception as exc:
+        updated = _mark_order_unknown(request_id, f"جارٍ التحقق: {exc}")
+        _retry_audit(
+            account_id,
+            "ORDER_UNKNOWN",
+            "WARN",
+            f"تعذر تحديد نتيجة أمر {symbol} — الحجز قائم ولا إعادة إرسال",
+            f"Uncertain result for {request_id}; reservation held",
+        )
+        return {
+            "order": updated,
+            "deduplicated": False,
+            "verifying": True,
+            "lossWarning": loss_warning,
+        }
+
+    try:
+        with db_session() as conn:
+            updated = _apply_fills_and_update_position(conn, req_row=req_snapshot, order_resp=resp, trades=[])
+    except Exception as exc:
+        updated = _mark_order_unknown(request_id, f"قُبل الأمر وتعذر حفظ التعبئة: {exc}")
+        return {
+            "order": updated,
+            "deduplicated": False,
+            "verifying": True,
+            "lossWarning": loss_warning,
+        }
+
+    audit_ok = _retry_audit(
+        account_id,
+        "ORDER_EXECUTED",
+        "INFO",
+        f"تنفيذ أمر {side} للرمز {symbol} ({updated['status']})",
+        f"Executed {side} order {request_id} for {symbol} ({updated['status']})",
+    )
+    return {
+        "order": updated,
+        "deduplicated": False,
+        "auditPending": not audit_ok,
+        "lossWarning": loss_warning,
+    }
+
+
+def resume_created_order(request_id: str) -> dict[str, Any]:
+    """استعادة طلب محجوز توقف الخادم قبل إرساله (الحالة CREATED فقط)."""
+    ensure_single_path_tables()
+    with db_session() as conn:
+        row = conn.execute("SELECT * FROM order_requests WHERE request_id = ?", (request_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="الطلب غير موجود.")
+        current = dict(row)
+        if current["status"] != "CREATED":
+            return {"order": current, "resumed": False}
+        cur = conn.execute(
+            "UPDATE order_requests SET status = 'SENDING', updated_at = ? WHERE request_id = ? AND status = 'CREATED'",
+            (utc_now_iso(), request_id),
+        )
+        if cur.rowcount != 1:
+            again = dict(conn.execute("SELECT * FROM order_requests WHERE request_id = ?", (request_id,)).fetchone())
+            return {"order": again, "resumed": False}
+        current["status"] = "SENDING"
+    dispatched = _dispatch_reserved_order(current)
+    dispatched["resumed"] = True
+    return dispatched
 
 
 def reconcile_single_order(request_id: str) -> dict[str, Any]:
@@ -1040,17 +1191,31 @@ def reconcile_single_order(request_id: str) -> dict[str, Any]:
 
 
 def reconcile_open_orders_on_startup() -> dict[str, Any]:
-    """مهمة التسوية عند إقلاع الخادم للأوامر المفتوحة/المجهولة."""
+    """عند الإقلاع: أرسل الطلب المحجوز الذي لم يُرسل، وطابِق المفتوح والجزئي والمجهول دون إعادة إرسال."""
     ensure_single_path_tables()
     with db_session() as conn:
-        rows = conn.execute(
+        created_rows = conn.execute(
+            "SELECT request_id FROM order_requests WHERE status = 'CREATED'"
+        ).fetchall()
+        open_rows = conn.execute(
             "SELECT request_id FROM order_requests WHERE status IN ('SENDING', 'UNKNOWN', 'NEW', 'PARTIALLY_FILLED')"
         ).fetchall()
     results = []
-    for r in rows:
-        rid = str(dict(r)["request_id"])
-        results.append(reconcile_single_order(rid))
+    for r in created_rows:
+        results.append(resume_created_order(str(dict(r)["request_id"])))
+    for r in open_rows:
+        results.append(reconcile_single_order(str(dict(r)["request_id"])))
     return {"checked": len(results), "results": results}
+
+
+def resubscribe_user_data_stream(mode: str = "TEST") -> dict[str, Any]:
+    """إعادة الاشتراك في تيار بيانات المستخدم بعد الانقطاع. لا يُنشئ أمر تداول."""
+    client = get_binance_client(mode)
+    starter = getattr(client, "start_user_data_stream", None)
+    if starter is None:
+        return {"resubscribed": False, "reason": "العميل لا يدعم User Data Stream"}
+    listen_key = str(starter())
+    return {"resubscribed": True, "listenKey": listen_key}
 
 
 def execute_emergency_halt(account_id: str = "default", mode: str = "TEST") -> dict[str, Any]:
@@ -1144,13 +1309,26 @@ def evaluate_position_alerts(account_id: str, mode: str, market_prices: dict[str
 # ==============================================================================
 
 
+def _session_account_and_mode(request: Request) -> tuple[str, str]:
+    """الحساب والوضع يُستخرجان من الجلسة وإعداد الخادم، لا من جسم الطلب."""
+    auth = require_authenticated_session_or_secret(request)
+    claims = auth.get("claims") or {}
+    sub = str(claims.get("sub") or "default")
+    account = "default" if sub in {"ADMIN", "OWNER_DR_MAJOOD", "default", ""} else sub[:64]
+    mode = os.getenv("TRILUNAIR_ACTIVE_MODE", "TEST").strip().upper()
+    if mode not in {"TEST", "LIVE"}:
+        mode = "TEST"
+    return account, mode
+
+
 @single_path_router.post("/orders")
 def api_create_order(
     payload: CreateOrderInput,
     request: Request,
 ) -> dict[str, Any]:
-    require_authenticated_session_or_secret(request)
-    return submit_single_path_order(payload)
+    account_id, mode = _session_account_and_mode(request)
+    bound = payload.model_copy(update={"account_id": account_id, "mode": mode})
+    return submit_single_path_order(bound)
 
 
 @single_path_router.get("/orders/{request_id}")
@@ -1177,7 +1355,7 @@ def api_list_orders(
     account_id: str = "default",
     mode: str = "TEST",
 ) -> dict[str, Any]:
-    require_authenticated_session_or_secret(request)
+    account_id, mode = _session_account_and_mode(request)
     ensure_single_path_tables()
     with db_session() as conn:
         orders = [
@@ -1197,22 +1375,22 @@ def api_reconcile_order(
 ) -> dict[str, Any]:
     require_authenticated_session_or_secret(request)
     step_up_token = request.headers.get("X-WebAuthn-Step-Up", "").strip()
-    if step_up_token:
-        verify_step_up_token(step_up_token)
-    elif os.getenv("TRILUNAIR_REQUIRE_BIOMETRIC_RECONCILE", "1") == "1":
-        raise HTTPException(status_code=403, detail="مطلوب التحقق بالبصمة (WebAuthn) لتشغيل تسوية الأمر.")
+    if os.getenv("TRILUNAIR_REQUIRE_BIOMETRIC_RECONCILE", "1") == "1":
+        if verify_step_up_token(step_up_token) is None:
+            raise HTTPException(status_code=403, detail="مطلوب تحقق بصمة صالح (WebAuthn) لتشغيل تسوية الأمر.")
+    elif step_up_token and verify_step_up_token(step_up_token) is None:
+        raise HTTPException(status_code=403, detail="رمز البصمة المرفق غير صالح.")
     return reconcile_single_order(request_id)
 
 
-@single_path_router.get("/portfolio")
+@single_path_router.get("/trading/portfolio")
 def api_get_portfolio(
     request: Request,
     account_id: str = "default",
     mode: str = "TEST",
 ) -> dict[str, Any]:
-    require_authenticated_session_or_secret(request)
+    account_id, mode_u = _session_account_and_mode(request)
     ensure_single_path_tables()
-    mode_u = mode.upper()
     with db_session() as conn:
         budget = ensure_budget_row(conn, account_id, mode_u)
         positions = [
@@ -1242,17 +1420,40 @@ def api_emergency_halt(
     return execute_emergency_halt(account_id=account_id, mode=mode)
 
 
+def _require_live_arm_proof(request: Request, auth: dict[str, Any]) -> dict[str, Any]:
+    """البصمة يجب أن تكون صالحة، للمدير، لهذه الجلسة، ولغرض التفعيل فقط."""
+    token = request.headers.get("X-WebAuthn-Step-Up", "").strip()
+    if not token:
+        raise HTTPException(status_code=403, detail="تفعيل الوضع الحقيقي يتطلب توقيع البصمة (WebAuthn).")
+    claims = verify_step_up_token(token)
+    if not claims:
+        raise HTTPException(status_code=403, detail="نتيجة البصمة غير صالحة أو منتهية. لم يُفعَّل LIVE.")
+    if str(claims.get("purpose") or "") != "LIVE_ARM":
+        raise HTTPException(status_code=403, detail="رمز البصمة غير مرتبط بغرض تفعيل LIVE.")
+    if "WEBAUTHN" not in str(claims.get("amr") or ""):
+        raise HTTPException(status_code=403, detail="تفعيل LIVE يتطلب WebAuthn وليس رمزاً بديلاً.")
+    if str(claims.get("sub") or "") != "OWNER_DR_MAJOOD":
+        raise HTTPException(status_code=403, detail="البصمة غير مرتبطة بحساب المدير.")
+    session_claims = auth.get("claims") or {}
+    session_sub = str(session_claims.get("sub") or "")
+    if session_sub not in {"ADMIN", "OWNER_DR_MAJOOD"}:
+        raise HTTPException(status_code=403, detail="الجلسة الحالية ليست جلسة المدير.")
+    step_sid = str(claims.get("sid") or "")
+    session_jti = str(session_claims.get("jti") or "")
+    if not step_sid or not session_jti or step_sid != session_jti:
+        raise HTTPException(status_code=403, detail="البصمة غير مرتبطة بهذه الجلسة.")
+    return claims
+
+
 @single_path_router.post("/mode/arm-live")
 def api_arm_live_mode(
     request: Request,
     account_id: str = "default",
 ) -> dict[str, Any]:
     """تفعيل الوضع الحقيقي بالبصمة (WebAuthn) بعد تحقق LIVE_MODE=1 ومفتاح التداول فقط."""
-    require_authenticated_session_or_secret(request)
-    step_up_token = request.headers.get("X-WebAuthn-Step-Up", "").strip()
-    if not step_up_token:
-        raise HTTPException(status_code=403, detail="تفعيل الوضع الحقيقي يتطلب توقيع البصمة (WebAuthn).")
-    verify_step_up_token(step_up_token)
+    auth = require_authenticated_session_or_secret(request)
+    account_id, _mode = _session_account_and_mode(request)
+    _require_live_arm_proof(request, auth)
     if os.getenv("LIVE_MODE", "0").strip() != "1":
         raise HTTPException(status_code=403, detail="LIVE_MODE=1 غير مضبوط في بيئة الخادم.")
     client = get_binance_client("LIVE")
@@ -1336,6 +1537,120 @@ def process_execution_report_event(
     return {"ignored": False, "order": updated}
 
 
+def _equity_curve_stats(account_id: str, mode: str, cutoff: str) -> dict[str, Any]:
+    """صافي الربح بعد الرسوم، وأقصى تراجع، وأسوأ يوم من منحنى الربح المحقق."""
+    with db_session() as conn:
+        rows = conn.execute(
+            """
+            SELECT f.created_at, f.qty, f.quote_qty, f.commission_usd, o.side
+            FROM order_fills f
+            JOIN order_requests o ON o.request_id = f.request_id
+            WHERE f.account_id = ? AND f.mode = ? AND f.created_at >= ?
+            ORDER BY f.created_at ASC
+            """,
+            (account_id, mode, cutoff),
+        ).fetchall()
+    position_qty = 0.0
+    position_cost = 0.0
+    cumulative = 0.0
+    peak = 0.0
+    max_dd = 0.0
+    daily: dict[str, float] = {}
+    for row in rows:
+        item = dict(row)
+        qty = float(item.get("qty") or 0.0)
+        quote = float(item.get("quote_qty") or 0.0)
+        fee = float(item.get("commission_usd") or 0.0)
+        day = str(item.get("created_at") or "")[:10]
+        if str(item.get("side") or "").upper() == "BUY":
+            position_qty += qty
+            position_cost += quote + fee
+            delta = 0.0
+        else:
+            avg = (position_cost / position_qty) if position_qty > 1e-12 else 0.0
+            sold = min(position_qty, qty)
+            released = avg * sold
+            delta = quote - fee - released
+            position_qty = max(0.0, position_qty - sold)
+            position_cost = max(0.0, position_cost - released)
+            cumulative += delta
+        peak = max(peak, cumulative)
+        max_dd = max(max_dd, peak - cumulative)
+        daily[day] = daily.get(day, 0.0) + delta
+    worst = min(daily.values()) if daily else None
+    return {
+        "sampleCount": len(rows),
+        "netPnlAfterFeesUsd": round(cumulative, 4),
+        "maxDrawdownUsd": round(max_dd, 4),
+        "worstDayUsd": round(worst, 4) if worst is not None else 0.0,
+        "dailyResults": {key: round(value, 4) for key, value in sorted(daily.items())},
+    }
+
+
+def _agent_calibration(account_id: str, cutoff: str) -> dict[str, Any]:
+    """معايرة الوكيل فقط عند وجود تنبؤ مؤرخ ونتيجة أمر لاحقة قابلة للمطابقة."""
+    predictions = 0
+    matched = 0
+    try:
+        with db_session() as conn:
+            meetings = conn.execute(
+                "SELECT meeting_json, created_at FROM agent_meetings WHERE created_at >= ?",
+                (cutoff,),
+            ).fetchall()
+            orders = [
+                dict(r)
+                for r in conn.execute(
+                    """
+                    SELECT symbol, side, status, created_at FROM order_requests
+                    WHERE account_id = ? AND created_at >= ? AND status = 'FILLED'
+                    """,
+                    (account_id, cutoff),
+                ).fetchall()
+            ]
+    except Exception:
+        meetings = []
+        orders = []
+    for row in meetings:
+        try:
+            meeting = json.loads(dict(row)["meeting_json"])
+        except Exception:
+            continue
+        stance = str((meeting.get("finalRecommendation") or {}).get("stance") or "")
+        symbol = str(meeting.get("symbol") or "")
+        at = str(meeting.get("timestamp") or dict(row).get("created_at") or "")
+        if not stance or not symbol or not at:
+            continue
+        predictions += 1
+        for order in orders:
+            if str(order["symbol"]) == symbol and str(order["side"]) == stance and str(order["created_at"]) >= at:
+                matched += 1
+                break
+    return {
+        "available": matched > 0,
+        "predictionCount": predictions,
+        "sampleCount": matched,
+        "coverageFrom": cutoff,
+        "reason": "" if matched else "لا يوجد تنبؤ مؤرخ قابل للمطابقة مع أمر منفذ.",
+    }
+
+
+def _nightly_suggestions(testnet: dict[str, Any], paper: dict[str, Any], calibration: dict[str, Any]) -> list[str]:
+    suggestions = [
+        "لا يُطبَّق أي اقتراح تلقائياً. المراجعة الليلية تعرض تغييرات للمراجعة فقط.",
+    ]
+    if testnet.get("insufficientData"):
+        suggestions.append("بيانات Testnet خلال 14 يوماً غير كافية لتعديل الحدود. استمر في الجمع.")
+    if paper.get("insufficientData"):
+        suggestions.append("التداول الورقي على أسعار فعلية منفصل عن Testnet، وبياناته الحالية غير كافية.")
+    worst = testnet.get("worstDayUsd")
+    if isinstance(worst, (int, float)) and worst < 0:
+        suggestions.append(f"أسوأ يوم Testnet بعد الرسوم {worst}$. راجع حد الخسارة قبل أي تعديل.")
+    if not calibration.get("available"):
+        suggestions.append("معايرة الوكيل غير متاحة: لا توجد عينة مؤرخة قابلة للمطابقة.")
+    suggestions.append("سقف الأمر 10 دولارات والتعرّض 30 دولاراً يبقيان كما هما حتى موافقتك.")
+    return suggestions
+
+
 def generate_14d_training_report(account_id: str = "default") -> dict[str, Any]:
     """
     المسار 2.1: تقرير التدريب الحقيقي (14 يوماً) من البيانات الفعلية فقط (بلا fixtures).
@@ -1384,11 +1699,13 @@ def generate_14d_training_report(account_id: str = "default") -> dict[str, Any]:
                 "maxDrawdownUsd": None,
                 "worstDayUsd": None,
                 "duplicateOrders": duplicate_orders,
+                "sampleCount": 0,
             }
 
-        net_pnl = sum(float(p.get("realized_pnl_usd", 0.0)) for p in positions)
-        wins = sum(float(p.get("realized_pnl_usd", 0.0)) for p in positions if float(p.get("realized_pnl_usd", 0.0)) > 0)
-        losses = abs(sum(float(p.get("realized_pnl_usd", 0.0)) for p in positions if float(p.get("realized_pnl_usd", 0.0)) < 0))
+        curve = _equity_curve_stats(account_id, target_mode, cutoff)
+        net_pnl = curve["netPnlAfterFeesUsd"]
+        wins = sum(v for v in curve["dailyResults"].values() if v > 0)
+        losses = abs(sum(v for v in curve["dailyResults"].values() if v < 0))
         profit_factor = round(wins / losses, 4) if losses > 0 else (None if wins == 0 else float("inf"))
         return {
             "mode": target_mode,
@@ -1396,18 +1713,28 @@ def generate_14d_training_report(account_id: str = "default") -> dict[str, Any]:
             "reason": "" if closed_sells else "غير كافٍ — لا توجد صفقات بيع مغلقة بعد في هذا الوضع.",
             "totalOrders": len(orders),
             "closedTradesCount": len(closed_sells),
-            "netPnlAfterFeesUsd": round(net_pnl, 4),
+            "sampleCount": curve["sampleCount"],
+            "netPnlAfterFeesUsd": net_pnl,
             "profitFactor": profit_factor,
-            "maxDrawdownUsd": round(losses, 4),
-            "worstDayUsd": round(-losses, 4) if losses > 0 else 0.0,
+            "maxDrawdownUsd": curve["maxDrawdownUsd"],
+            "worstDayUsd": curve["worstDayUsd"],
             "duplicateOrders": duplicate_orders,
+            "drawdownMethod": "realized_equity_curve_after_fees",
         }
 
+    testnet = _summarize_mode("TEST")
+    paper = _summarize_mode("PAPER")
+    calibration = _agent_calibration(account_id, cutoff)
     return {
         "windowDays": 14,
+        "coverageFrom": cutoff,
+        "coverageTo": utc_now_iso(),
+        "sampleCount": int(testnet.get("sampleCount") or 0) + int(paper.get("sampleCount") or 0),
         "generatedAt": utc_now_iso(),
-        "binanceTestnet": _summarize_mode("TEST"),
-        "paperRealPrices": _summarize_mode("PAPER"),
+        "binanceTestnet": testnet,
+        "paperRealPrices": paper,
+        "agentCalibration": calibration,
+        "nightlySuggestions": _nightly_suggestions(testnet, paper, calibration),
         "fixturesUsed": False,
     }
 
@@ -1418,16 +1745,99 @@ def api_get_14d_report(
     account_id: str = "default",
     format: str = "json",
 ) -> Any:
-    require_authenticated_session_or_secret(request)
+    account_id, _mode = _session_account_and_mode(request)
     report = generate_14d_training_report(account_id=account_id)
-    if format.lower() == "csv":
+    fmt = format.lower()
+    if fmt == "csv":
         from fastapi.responses import PlainTextResponse
 
-        lines = ["section,closedTradesCount,netPnlAfterFeesUsd,profitFactor,maxDrawdownUsd,duplicateOrders,insufficientData,reason"]
+        lines = [
+            "section,sampleCount,closedTradesCount,netPnlAfterFeesUsd,profitFactor,maxDrawdownUsd,worstDayUsd,duplicateOrders,insufficientData,reason"
+        ]
         for key in ("binanceTestnet", "paperRealPrices"):
             s = report[key]
             lines.append(
-                f"{key},{s.get('closedTradesCount', 0)},{s.get('netPnlAfterFeesUsd', '')},{s.get('profitFactor', '')},{s.get('maxDrawdownUsd', '')},{s.get('duplicateOrders', 0)},{s.get('insufficientData')},{s.get('reason', '')}"
+                ",".join(
+                    [
+                        key,
+                        str(s.get("sampleCount", 0)),
+                        str(s.get("closedTradesCount", 0)),
+                        str(s.get("netPnlAfterFeesUsd", "")),
+                        str(s.get("profitFactor", "")),
+                        str(s.get("maxDrawdownUsd", "")),
+                        str(s.get("worstDayUsd", "")),
+                        str(s.get("duplicateOrders", 0)),
+                        str(s.get("insufficientData")),
+                        '"' + str(s.get("reason", "")).replace('"', "'") + '"',
+                    ]
+                )
             )
-        return PlainTextResponse("\n".join(lines), media_type="text/csv")
+        cal = report.get("agentCalibration") or {}
+        lines.append(
+            f"agentCalibration,{cal.get('sampleCount', 0)},,,,,,,{cal.get('available')},\"{cal.get('reason', '')}\""
+        )
+        return PlainTextResponse("\n".join(lines), media_type="text/csv; charset=utf-8")
+    if fmt == "pdf":
+        from fastapi.responses import Response
+
+        return Response(content=_report_pdf_bytes(report), media_type="application/pdf")
     return report
+
+
+def _report_pdf_bytes(report: dict[str, Any]) -> bytes:
+    """PDF من صفحة واحدة بالأرقام. النص العربي الكامل في نسخة CSV."""
+    testnet = report.get("binanceTestnet") or {}
+    paper = report.get("paperRealPrices") or {}
+    cal = report.get("agentCalibration") or {}
+    lines = [
+        "Trilunair 14-day performance",
+        f"Coverage {report.get('coverageFrom', '')} -> {report.get('coverageTo', '')}",
+        f"Samples {report.get('sampleCount', 0)}  fixtures {report.get('fixturesUsed')}",
+        f"TESTNET orders {testnet.get('totalOrders', 0)} closed {testnet.get('closedTradesCount', 0)}",
+        f"TESTNET net {testnet.get('netPnlAfterFeesUsd')} dd {testnet.get('maxDrawdownUsd')} worst {testnet.get('worstDayUsd')}",
+        f"PAPER net {paper.get('netPnlAfterFeesUsd')} dd {paper.get('maxDrawdownUsd')} worst {paper.get('worstDayUsd')}",
+        f"Calibration samples {cal.get('sampleCount', 0)} available {cal.get('available')}",
+        "Arabic narrative is in the CSV export. Suggestions are review-only.",
+    ]
+    commands = ["BT", "/F1 11 Tf", "48 780 Td"]
+    for index, line in enumerate(lines):
+        safe = line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        if index:
+            commands.append("0 -16 Td")
+        commands.append(f"({safe}) Tj")
+    commands.append("ET")
+    stream = ("\n".join(commands)).encode("latin-1", "replace")
+    objects = [
+        b"1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n",
+        b"2 0 obj<< /Type /Pages /Count 1 /Kids [3 0 R] >>endobj\n",
+        b"3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj\n",
+        b"4 0 obj<< /Length " + str(len(stream)).encode("ascii") + b" >>stream\n" + stream + b"\nendstream\nendobj\n",
+        b"5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objects:
+        offsets.append(len(out))
+        out.extend(obj)
+    xref = len(out)
+    out.extend(f"xref\n0 {len(offsets)}\n".encode("ascii"))
+    out.extend(b"0000000000 65535 f \n")
+    for off in offsets[1:]:
+        out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    out.extend(f"trailer<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF".encode("ascii"))
+    return bytes(out)
+
+
+@single_path_router.get("/reports/nightly")
+def api_nightly_review(request: Request) -> dict[str, Any]:
+    """مراجعة ليلية تقترح تغييرات للمراجعة ولا تنفّذها."""
+    account_id, _mode = _session_account_and_mode(request)
+    report = generate_14d_training_report(account_id=account_id)
+    return {
+        "autoApplied": False,
+        "suggestions": report.get("nightlySuggestions") or [],
+        "coverageFrom": report.get("coverageFrom"),
+        "coverageTo": report.get("coverageTo"),
+        "sampleCount": report.get("sampleCount"),
+        "agentCalibration": report.get("agentCalibration"),
+    }

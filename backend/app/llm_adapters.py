@@ -32,8 +32,12 @@ import httpx
 
 from app.security import create_outbound_http_client, security_telemetry
 
+PAID_PROVIDER_IDS = {"openai", "gemini", "anthropic", "xai"}
+
 PROVIDER_COST_PER_1K_TOKENS_USD: dict[str, float] = {
-    "local-quant-engine": 0.0001,
+    "local-quant-engine": 0.0,
+    "cloudflare-workers-ai": 0.0,
+    "ollama": 0.0,
     "openai": 0.0050,
     "gemini": 0.0025,
     "anthropic": 0.0045,
@@ -42,6 +46,8 @@ PROVIDER_COST_PER_1K_TOKENS_USD: dict[str, float] = {
 
 DEFAULT_PROVIDER_MODELS: dict[str, str] = {
     "local-quant-engine": "quant-deterministic-v1",
+    "cloudflare-workers-ai": "@cf/meta/llama-3.2-3b-instruct",
+    "ollama": "qwen3:4b",
     "openai": "gpt-4o-mini",
     "gemini": "gemini-2.5-flash",
     "anthropic": "claude-3-5-haiku-latest",
@@ -89,12 +95,71 @@ def _utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def paid_llm_allowed() -> bool:
+    """المزوّدون المدفوعون متوقفون ما لم يُفتح القفل صراحةً. الإطلاق الافتراضي بميزانية صفر."""
+    return os.getenv("TRILUNAIR_ALLOW_PAID_LLM", "0").strip() == "1"
+
+
+def _cloudflare_configured() -> bool:
+    return bool(os.getenv("CLOUDFLARE_API_TOKEN", "").strip() and os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip())
+
+
+def _ollama_base_url() -> str:
+    return os.getenv("OLLAMA_BASE_URL", "").strip().rstrip("/")
+
+
+def _ollama_enabled() -> bool:
+    if os.getenv("OLLAMA_DISABLED", "0").strip() == "1":
+        return False
+    if _ollama_base_url():
+        return True
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return False
+    return os.getenv("TRILUNAIR_OLLAMA_AUTOPROBE", "1").strip() == "1"
+
+
+_OLLAMA_PROBE = {"at": 0.0, "ok": False}
+
+
+def ollama_probe_ok(timeout: float = 0.4) -> bool:
+    """فحص قصير لاتصال Ollama. النتيجة تُخزَّن 30 ثانية حتى لا يُبطئ كل قرار."""
+    if not _ollama_enabled():
+        return False
+    now = time.time()
+    if now - float(_OLLAMA_PROBE["at"]) < 30.0:
+        return bool(_OLLAMA_PROBE["ok"])
+    base = _ollama_base_url() or "http://127.0.0.1:11434"
+    ok = False
+    try:
+        with create_outbound_http_client(base, timeout_sec=timeout) as client:
+            response = client.get(f"{base}/api/tags")
+            ok = response.status_code == 200
+    except Exception:
+        ok = False
+    _OLLAMA_PROBE["at"] = now
+    _OLLAMA_PROBE["ok"] = ok
+    return ok
+
+
+def resolve_zero_cost_provider() -> tuple[str, str]:
+    """Cloudflare المجاني ثم Ollama إن كان متصلاً، وإلا المحرك المحلي."""
+    if _cloudflare_configured():
+        model = os.getenv("CLOUDFLARE_AI_MODEL", "").strip() or DEFAULT_PROVIDER_MODELS["cloudflare-workers-ai"]
+        return "cloudflare-workers-ai", model
+    if ollama_probe_ok():
+        model = os.getenv("OLLAMA_MODEL", "").strip() or DEFAULT_PROVIDER_MODELS["ollama"]
+        return "ollama", model
+    return "local-quant-engine", DEFAULT_PROVIDER_MODELS["local-quant-engine"]
+
+
 def _get_configured_model(provider_id: str, requested_model: str | None) -> str:
     env_map = {
         "openai": "OPENAI_MODEL",
         "gemini": "GEMINI_MODEL",
         "anthropic": "ANTHROPIC_MODEL",
         "xai": "XAI_MODEL",
+        "cloudflare-workers-ai": "CLOUDFLARE_AI_MODEL",
+        "ollama": "OLLAMA_MODEL",
     }
     env_key = env_map.get(provider_id)
     env_override = os.getenv(env_key, "").strip() if env_key else ""
@@ -111,6 +176,7 @@ def get_provider_credentials_report() -> list[dict[str, Any]]:
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     anthropic_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
     xai_key = os.getenv("XAI_API_KEY", "").strip()
+    allow_paid = paid_llm_allowed()
     now = time.time()
 
     specs = [
@@ -121,6 +187,22 @@ def get_provider_credentials_report() -> list[dict[str, Any]]:
             True,
             "BUILT_IN_DETERMINISTIC",
             "in-process://deterministic-quant-council",
+        ),
+        (
+            "cloudflare-workers-ai",
+            "Cloudflare Workers AI",
+            "CONNECTED_FREE" if _cloudflare_configured() else "UNAVAILABLE_NO_KEY",
+            _cloudflare_configured(),
+            "CLOUDFLARE_API_TOKEN",
+            "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run",
+        ),
+        (
+            "ollama",
+            "Ollama Qwen3",
+            "CONNECTED_LOCAL" if _ollama_enabled() else "UNAVAILABLE_NO_KEY",
+            _ollama_enabled(),
+            "OLLAMA_BASE_URL",
+            _ollama_base_url() or "http://127.0.0.1:11434",
         ),
         (
             "openai",
@@ -161,8 +243,23 @@ def get_provider_credentials_report() -> list[dict[str, Any]]:
         for pid, display, classification, creds_ok, env_var, endpoint in specs:
             st = _PROVIDER_RUNTIME_STATS[pid]
             rate_limited = now < float(st["cooldownUntilEpoch"])
+            if pid == "ollama":
+                if not _ollama_enabled():
+                    classification = "UNAVAILABLE_NO_KEY"
+                    creds_ok = False
+                elif ollama_probe_ok():
+                    classification = "CONNECTED_LOCAL"
+                    creds_ok = True
+                else:
+                    classification = "UNAVAILABLE"
+                    creds_ok = False
             if pid == "local-quant-engine":
                 eff_status = "SIMULATED"
+            elif pid in PAID_PROVIDER_IDS and not allow_paid:
+                if creds_ok:
+                    classification = "DISABLED_ZERO_BUDGET"
+                creds_ok = False
+                eff_status = "UNAVAILABLE"
             elif not creds_ok:
                 eff_status = "UNAVAILABLE"
             elif rate_limited:
@@ -365,6 +462,172 @@ def _execute_single_provider_http_call(
     raise ValueError(f"Unsupported provider: {prov}")
 
 
+def _record_provider_result(prov: str, *, ok: bool, latency_ms: float, status: str, error: str | None) -> None:
+    with _TELEMETRY_LOCK:
+        st = _PROVIDER_RUNTIME_STATS.setdefault(
+            prov,
+            {
+                "totalCalls": 0,
+                "successCalls": 0,
+                "failedCalls": 0,
+                "rateLimitHits": 0,
+                "cacheHits": 0,
+                "lastLatencyMs": None,
+                "lastStatus": "UNAVAILABLE",
+                "lastError": None,
+                "cooldownUntilEpoch": 0.0,
+                "lastCheckedAt": None,
+            },
+        )
+        st["totalCalls"] += 1
+        st["successCalls" if ok else "failedCalls"] += 1
+        st["lastLatencyMs"] = latency_ms
+        st["lastStatus"] = status
+        st["lastError"] = error
+        st["lastCheckedAt"] = _utc_iso()
+        if error and error.startswith("QUOTA"):
+            st["rateLimitHits"] += 1
+            st["cooldownUntilEpoch"] = time.time() + 3600.0
+
+
+def _zero_cost_prompt(agent_role: str, market_context: str) -> tuple[str, str]:
+    system_prompt = (
+        f"أنت {agent_role} في مجلس منصة المستثمر. "
+        "أجب فقط بـ JSON صالح بالمفاتيح: "
+        '{"stance":"BUY|SELL|HOLD|CAUTION","confidence":70,"uncertaintyPct":30,'
+        '"summaryAr":"سبب عربي مختصر","summaryEn":"short English reason"}. '
+        "لا تملك صلاحية تنفيذ أي أمر."
+    )
+    return system_prompt, market_context
+
+
+def _invoke_zero_cost_provider(
+    *,
+    prov: str,
+    model: str,
+    agent_role: str,
+    market_context: str,
+    timeout_sec: float | None,
+) -> dict[str, Any]:
+    """استدعاء Cloudflare Workers AI أو Ollama بتكلفة مزوّد صفر، دون التحويل إلى مزوّد مدفوع."""
+    timeout = float(timeout_sec) if timeout_sec is not None else 8.0
+    system_prompt, user_prompt = _zero_cost_prompt(agent_role, market_context)
+    start = time.perf_counter()
+    try:
+        if prov == "cloudflare-workers-ai":
+            text, tokens = _call_cloudflare(model, system_prompt, user_prompt, timeout)
+        else:
+            text, tokens = _call_ollama(model, system_prompt, user_prompt, timeout)
+    except httpx.HTTPStatusError as exc:
+        elapsed = round((time.perf_counter() - start) * 1000.0, 2)
+        quota = exc.response.status_code == 429 or "quota" in exc.response.text.lower()
+        reason = "QUOTA_EXHAUSTED" if quota else f"HTTP_{exc.response.status_code}"
+        _record_provider_result(prov, ok=False, latency_ms=elapsed, status="UNAVAILABLE", error=reason)
+        if prov == "cloudflare-workers-ai" and quota and _ollama_enabled():
+            return _invoke_zero_cost_provider(
+                prov="ollama",
+                model=os.getenv("OLLAMA_MODEL", "").strip() or DEFAULT_PROVIDER_MODELS["ollama"],
+                agent_role=agent_role,
+                market_context=market_context,
+                timeout_sec=timeout_sec,
+            )
+        return _unavailable_llm(prov, model, reason)
+    except Exception as exc:
+        elapsed = round((time.perf_counter() - start) * 1000.0, 2)
+        reason = f"{type(exc).__name__}:{str(exc)[:80]}"
+        _record_provider_result(prov, ok=False, latency_ms=elapsed, status="UNAVAILABLE", error=reason)
+        if prov == "cloudflare-workers-ai" and _ollama_enabled():
+            return _invoke_zero_cost_provider(
+                prov="ollama",
+                model=os.getenv("OLLAMA_MODEL", "").strip() or DEFAULT_PROVIDER_MODELS["ollama"],
+                agent_role=agent_role,
+                market_context=market_context,
+                timeout_sec=timeout_sec,
+            )
+        return _unavailable_llm(prov, model, reason)
+
+    elapsed = round((time.perf_counter() - start) * 1000.0, 2)
+    parsed = _extract_json_object(text)
+    normalized = _normalize_agent_llm_output(parsed) if parsed else None
+    if normalized is None:
+        _record_provider_result(prov, ok=False, latency_ms=elapsed, status="UNAVAILABLE", error="INVALID_STRUCTURED_JSON_OUTPUT")
+        return _unavailable_llm(prov, model, "INVALID_STRUCTURED_JSON_OUTPUT")
+    done = _utc_iso()
+    _record_provider_result(prov, ok=True, latency_ms=elapsed, status="LIVE", error=None)
+    return {
+        "invokedCloud": prov == "cloudflare-workers-ai",
+        "success": True,
+        "executionStatus": "LIVE",
+        "providerUsed": prov,
+        "modelUsed": model or DEFAULT_PROVIDER_MODELS.get(prov, ""),
+        "tokensUsed": tokens,
+        "costUsd": 0.0,
+        "respondedAt": done,
+        "data": normalized,
+        "errorReason": None,
+    }
+
+
+def _unavailable_llm(prov: str, model: str, reason: str) -> dict[str, Any]:
+    return {
+        "invokedCloud": False,
+        "success": False,
+        "executionStatus": "UNAVAILABLE",
+        "providerUsed": prov,
+        "modelUsed": model,
+        "tokensUsed": 0,
+        "costUsd": 0.0,
+        "respondedAt": _utc_iso(),
+        "data": {"summaryAr": f"التحليل غير متاح: {reason}"},
+        "errorReason": reason,
+    }
+
+
+def _call_cloudflare(model: str, system_prompt: str, user_prompt: str, timeout: float) -> tuple[str, int]:
+    account = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    if not account or not token:
+        raise RuntimeError("MISSING_CLOUDFLARE_CREDENTIALS")
+    eff_model = model or DEFAULT_PROVIDER_MODELS["cloudflare-workers-ai"]
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{eff_model}"
+    with create_outbound_http_client(url, timeout_sec=timeout) as client:
+        response = client.post(
+            url,
+            headers={"Authorization": f"Bearer {token}"},
+            json={"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}]},
+        )
+        response.raise_for_status()
+        body = response.json()
+    result = body.get("result", body)
+    if isinstance(result, dict):
+        text = str(result.get("response") or result.get("text") or json.dumps(result, ensure_ascii=False))
+    else:
+        text = str(result)
+    return text, 0
+
+
+def _call_ollama(model: str, system_prompt: str, user_prompt: str, timeout: float) -> tuple[str, int]:
+    base = _ollama_base_url() or "http://127.0.0.1:11434"
+    eff_model = model or DEFAULT_PROVIDER_MODELS["ollama"]
+    url = f"{base}/api/chat"
+    with create_outbound_http_client(url, timeout_sec=timeout) as client:
+        response = client.post(
+            url,
+            json={
+                "model": eff_model,
+                "stream": False,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            },
+        )
+        response.raise_for_status()
+        body = response.json()
+    text = str((body.get("message") or {}).get("content") or "")
+    return text, 0
+
+
 def invoke_configured_llm_adapter(
     provider_id: str,
     model: str,
@@ -380,6 +643,29 @@ def invoke_configured_llm_adapter(
     """
     prov = (provider_id or "local-quant-engine").strip().lower()
     responded_at = _utc_iso()
+
+    if prov in PAID_PROVIDER_IDS and not paid_llm_allowed():
+        return {
+            "invokedCloud": False,
+            "success": False,
+            "executionStatus": "UNAVAILABLE",
+            "providerUsed": prov,
+            "modelUsed": model or DEFAULT_PROVIDER_MODELS.get(prov, ""),
+            "tokensUsed": 0,
+            "costUsd": 0.0,
+            "respondedAt": responded_at,
+            "data": None,
+            "errorReason": "PAID_PROVIDER_DISABLED_ZERO_BUDGET",
+        }
+
+    if prov in {"cloudflare-workers-ai", "ollama"}:
+        return _invoke_zero_cost_provider(
+            prov=prov,
+            model=model,
+            agent_role=agent_role,
+            market_context=market_context,
+            timeout_sec=timeout_sec,
+        )
 
     if prov == "local-quant-engine":
         with _TELEMETRY_LOCK:

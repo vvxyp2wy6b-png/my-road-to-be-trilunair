@@ -508,6 +508,7 @@ def test_agent_meeting_room_real_provider_adapters_vs_simulated_and_sixth_theme(
 
             # ثانياً: تهيئة المفاتيح وعناوين المزودات الأربعة وتعيينها لوكلاء المجلس
             base_url = f"http://127.0.0.1:{port}"
+            monkeypatch.setenv("TRILUNAIR_ALLOW_PAID_LLM", "1")
             monkeypatch.setenv("OPENAI_API_KEY", "sk-test-openai-key")
             monkeypatch.setenv("OPENAI_BASE_URL", f"{base_url}/v1")
             monkeypatch.setenv("GEMINI_API_KEY", "gm-test-gemini-key")
