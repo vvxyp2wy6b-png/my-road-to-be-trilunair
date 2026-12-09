@@ -2400,6 +2400,32 @@
       .su-oc-name h3{font-size:17px}.su-side{font-size:15px;padding:6px 10px}
       .su-tf-b{padding:4px 9px;font-size:13px}
     }
+    /* ===== Part B: أمان الدخول ===== */
+    .su-recov-links{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0 2px;font-size:13px;color:#7C8DB0}
+    .su-link{background:none;border:0;color:#93C5FD;font:800 13px 'Cairo',sans-serif;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+    .su-sec-ind{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 4px}
+    .su-si{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#C9D7F2;padding:3px 9px;border-radius:999px;background:rgba(10,22,48,.85);border:1px solid rgba(148,180,255,.2)}
+    .su-si i{width:7px;height:7px;border-radius:50%;background:#64748B}
+    .su-si-ok i{background:#22C55E}.su-si-warn i{background:#F59E0B}.su-si-bad i{background:#EF4444}
+    .su-si b{font-weight:800}
+    .su-sec-bell{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(252,211,77,.5);background:rgba(120,53,15,.55);color:#fff;font:800 13px 'Cairo',sans-serif;cursor:pointer}
+    .su-sec-bell b{min-width:20px;height:20px;border-radius:999px;background:#DC2626;display:inline-grid;place-items:center;font-size:11px;padding:0 5px}
+    .su-sec-bell.hidden{display:none !important}
+    .su-rec-tabs{display:flex;gap:6px;margin:4px 0 10px}
+    .su-rec-tab{flex:1;min-height:40px;border-radius:10px;border:1px solid rgba(148,180,255,.25);background:rgba(10,22,48,.7);color:#C9D7F2;font:800 13.5px 'Cairo',sans-serif;cursor:pointer}
+    .su-rec-tab.active{background:linear-gradient(180deg,#2F6BFF,#1E4FD8);color:#fff}
+    .su-rec-pane{display:flex;flex-direction:column;gap:8px}
+    .su-rec-row{display:grid;grid-template-columns:150px 1fr;gap:8px}
+    #su-rec-step2{display:flex;flex-direction:column;gap:8px}#su-rec-step2.hidden{display:none}
+    .su-rec-msg{margin-top:10px;font-size:13px;line-height:1.7;min-height:1em}
+    .su-rec-msg.ok{color:#4ADE80}.su-rec-msg.err{color:#FCA5A5}.su-rec-msg.info{color:#FCD34D}
+    .su-al-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+    .su-al-list li{padding:8px 10px;border-radius:10px;background:rgba(10,22,48,.8);border:1px solid rgba(148,180,255,.16);font-size:12.5px;line-height:1.6}
+    .su-al-list li.w{border-color:rgba(245,158,11,.5)}.su-al-list li.c{border-color:rgba(239,68,68,.6)}
+    .su-al-list li b{display:block;font-size:12px;color:#93C5FD}
+    .su-al-list .su-al-empty{color:#93A4C3;text-align:center}
+    @media (max-width:767px){.su-rec-row{grid-template-columns:1fr}}
+    .su-si[hidden]{display:none !important}
 
   </style>
 </head>
@@ -2454,6 +2480,18 @@
             <button type="button" class="su-eye" onclick="ui.togglePassVis('gate-login-pass')" aria-label="إظهار كلمة السر">👁</button>
           </div>
           <button type="button" id="btn-submit-login" class="su-btn-primary" onclick="ui.loginWithApprovedPassword()">دخول</button>
+        </div>
+
+        <div class="su-recov-links">
+          <button type="button" class="su-link" onclick="suSec.openRecover('reset')">نسيت كلمة المرور؟</button>
+          <span aria-hidden="true">•</span>
+          <button type="button" class="su-link" onclick="suSec.openRecover('code')">استعادة الحساب</button>
+        </div>
+        <div id="su-sec-ind" class="su-sec-ind" aria-label="حالة الحماية الفعلية من الخادم">
+          <span class="su-si su-si-wait" data-si="pass"><i></i>كلمة السر: <b>…</b></span>
+          <span class="su-si su-si-wait" data-si="passkey"><i></i>البصمة (Passkey): <b>…</b></span>
+          <span class="su-si su-si-wait" data-si="totp"><i></i>Google Authenticator: <b>…</b></span>
+          <span class="su-si su-si-wait" data-si="session"><i></i>الجلسة: <b>…</b></span>
         </div>
       
 
@@ -2589,7 +2627,7 @@
       <span>وضع تجريبي، الأموال غير حقيقية</span>
     </div>
     <div id="su-owner-float" class="su-owner-float hidden" role="group" aria-label="أدوات المالك"><span id="su-owner-badge" class="su-owner-badge hidden"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.2 8.6-7 10-3.8-1.4-7-5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>وضع المالك</span></span>
-        <button type="button" id="su-add-user" class="su-add-user hidden" onclick="suOwner.openAddUser()">👥 إضافة مستخدم</button></div>
+        <button type="button" id="su-add-user" class="su-add-user hidden" onclick="suOwner.openAddUser()">👥 إضافة مستخدم</button><button type="button" id="su-sec-bell" class="su-sec-bell hidden" onclick="suSec.openAlerts()" aria-label="تنبيهات الأمان">🔔 تنبيهات الأمان <b id="su-sec-bell-n" class="num">0</b></button></div>
     <header id="su-topbar" class="su-topbar">
       <div class="su-tb-brand">
         <span class="su-logo su-logo-sm"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
@@ -10384,6 +10422,41 @@
     </div>
   </div>
 
+  <!-- ===== استعادة الحساب (حقيقية عبر الخادم — بلا رموز مُختلقة) ===== -->
+  <div id="su-recover" class="su-kyc hidden" role="dialog" aria-modal="true" aria-labelledby="su-rec-title">
+    <div class="su-kyc-card">
+      <div class="su-kyc-head"><strong id="su-rec-title">استعادة الحساب</strong><button type="button" class="su-x" onclick="suSec.closeRecover()" aria-label="إغلاق">×</button></div>
+      <div class="su-rec-tabs" role="tablist">
+        <button type="button" class="su-rec-tab" data-rec="reset" onclick="suSec.recTab('reset')">نسيت كلمة المرور</button>
+        <button type="button" class="su-rec-tab" data-rec="code" onclick="suSec.recTab('code')">رمز استرداد البصمة</button>
+      </div>
+      <div class="su-rec-pane" data-rec-pane="reset">
+        <p class="su-kyc-note">يرسل الخادم رمزًا لمرة واحدة إلى بريد أو جوال الأدمن المسجّل. <b>تنبيه صادق:</b> لا يوجد مزوّد بريد/SMS مربوط بعد، لذلك يُنشأ التحدي على الخادم لكن الرمز لا يصل فعليًا حتى يُربط المزوّد.</p>
+        <div class="su-rec-row"><select id="su-rec-ch" class="su-inp"><option value="EMAIL">البريد الإلكتروني</option><option value="PHONE">رقم الجوال</option></select>
+        <input id="su-rec-target" class="su-inp" dir="ltr" autocomplete="username" placeholder="البريد أو الجوال المسجّل" /></div>
+        <button type="button" class="su-btn-primary" id="su-rec-send" onclick="suSec.recRequest()">إرسال رمز الاستعادة</button>
+        <div id="su-rec-step2" class="hidden">
+          <input id="su-rec-otp" class="su-inp num" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="الرمز (6 أرقام)" />
+          <input id="su-rec-new" class="su-inp" dir="ltr" type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة للأدمن" />
+          <button type="button" class="su-btn-primary" onclick="suSec.recConfirm()">تأكيد وتعيين كلمة المرور</button>
+        </div>
+      </div>
+      <div class="su-rec-pane hidden" data-rec-pane="code">
+        <p class="su-kyc-note">أدخل أحد رموز الاسترداد لمرة واحدة التي حفظتها عند تسجيل البصمة. يتحقق منه الخادم ويصدر جلسة إن كان صحيحًا.</p>
+        <input id="su-rec-code" class="su-inp" dir="ltr" autocomplete="off" placeholder="رمز الاسترداد" />
+        <button type="button" class="su-btn-primary" onclick="suSec.recRedeem()">تحقق من الرمز</button>
+      </div>
+      <div id="su-rec-msg" class="su-rec-msg" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <!-- ===== تنبيهات الأمان للمالك (قراءة فقط من سجل التدقيق) ===== -->
+  <div id="su-alerts" class="su-kyc hidden" role="dialog" aria-modal="true" aria-labelledby="su-al-title">
+    <div class="su-kyc-card">
+      <div class="su-kyc-head"><strong id="su-al-title">تنبيهات الأمان</strong><button type="button" class="su-x" onclick="suSec.closeAlerts()" aria-label="إغلاق">×</button></div>
+      <p class="su-kyc-note">أحداث الدخول والأمان من سجل التدقيق على الخادم (آخر 7 أيام). إشعارات البريد/الجوال للمسؤول <b>غير مفعّلة بعد</b> — لا يوجد مزوّد إرسال مربوط.</p>
+      <ul id="su-al-list" class="su-al-list"></ul>
+    </div>
+  </div>
   <script>
   /* =====================================================================
      طبقة الواجهة المبسّطة — SUDANESE TRILLIONAIRE
@@ -11482,6 +11555,141 @@
     // إعادة رسم حالة التنفيذ بعد نقر شراء/بيع (يحدّثها المحرك الحالي)
     document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#su-opps [data-sp-buy],#su-opps [data-sp-sell]')) setTimeout(render, 1500); });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', O.start); else setTimeout(O.start, 0);
+  })();
+  </script>
+
+  <script id="su-sec-js">
+  /* =====================================================================
+     Part B — أمان الدخول (واجهة صادقة فوق نقاط الخادم الموجودة):
+     - مؤشرات الحماية من الخادم: /api/auth/session/status، /api/auth/passkey/status، /api/auth/admin/identity.
+     - «نسيت كلمة المرور»: رمز استرداد البصمة (/api/auth/passkey/recovery/redeem → جلسة) ثم تعيين كلمة سر جديدة
+       عبر /api/executive/auth/approve-password (تقبلها الجلسة السارية)، أو تحدي البريد/الجوال للأدمن
+       (/api/auth/admin/recovery/request|confirm) مع بيان صريح أن التسليم غير مربوط بعد.
+     - يُلغى مولّد الرمز المحلي المزيف القديم (كان يعرض الرمز ويملؤه تلقائيًا).
+     - تنبيهات الأمان للمالك: قراءة فقط من /api/auth/audit-logs.
+     ===================================================================== */
+  (function suSecLayer() {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var S = { truth: null, at: 0, alerts: [] };
+    window.suSec = S;
+    function j(url, opts) {
+      return fetch(url, Object.assign({ credentials: 'include', cache: 'no-store' }, opts || {}))
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); })
+        .catch(function () { return { ok: false, status: 0, body: null }; });
+    }
+    function post(url, body) { return j(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); }
+    function chip(k, lvl, txt) {
+      var el = document.querySelector('#su-sec-ind [data-si="' + k + '"]'); if (!el) return;
+      el.className = 'su-si su-si-' + lvl; el.querySelector('b').textContent = txt;
+    }
+    S.refreshTruth = function () {
+      return Promise.all([j('/api/auth/session/status'), j('/api/auth/passkey/status'), j('/api/auth/admin/identity')]).then(function (r) {
+        var ss = r[0].ok ? r[0].body : null, pk = r[1].ok ? r[1].body : null, id = r[2].ok ? r[2].body : null;
+        S.truth = { ss: ss, pk: pk, id: id }; S.at = Date.now();
+        if (!ss && !pk && !id) {
+          ['passkey', 'totp', 'session'].forEach(function (k) { var e = document.querySelector('#su-sec-ind [data-si="' + k + '"]'); if (e) e.hidden = true; });
+          chip('pass', 'bad', 'غير متاحة — الخادم غير متصل'); var p0 = document.querySelector('#su-sec-ind [data-si="pass"]'); if (p0) p0.firstChild.nextSibling.textContent = 'حالة الحماية: ';
+        } else {
+          document.querySelectorAll('#su-sec-ind [data-si]').forEach(function (e) { e.hidden = false; });
+          if (ss) chip('pass', ss.authConfigured && /ARGON2/i.test(ss.authMode || '') ? 'ok' : 'warn', ss.authConfigured ? ('مُعدّة على الخادم (' + (/ARGON2/i.test(ss.authMode || '') ? 'Argon2id' : (ss.authMode || '—')) + ')') : 'غير مُعدّة على الخادم');
+          if (pk) { var n = Number(pk.registeredDeviceCount || 0); chip('passkey', n > 0 ? 'ok' : 'warn', n > 0 ? (n + ' جهاز مسجّل على الخادم • رموز استرداد ' + Number(pk.remainingRecoveryCodes || 0)) : 'لا جهاز مسجّل على الخادم'); }
+          if (id) { var t = id.mfaFactorsConfigured && id.mfaFactorsConfigured.authenticatorTotp && id.totpVerified; chip('totp', t ? 'ok' : 'warn', t ? 'مفعّل ومؤكَّد على الخادم' : 'غير مفعّل على الخادم'); }
+          if (ss) chip('session', ss.authenticated ? 'ok' : 'warn', ss.authenticated ? 'جلسة مسؤول سارية' : 'لا جلسة');
+        }
+        var st = $('gate-security-status');
+        if (st) st.textContent = !ss ? 'غير معروفة — الخادم غير متصل' : ('كلمة السر: ' + (ss.authConfigured ? 'مُعدّة' : 'غير مُعدّة') + ' • البصمة على الخادم: ' + Number((pk || {}).registeredDeviceCount || 0) + ' جهاز • GA: ' + ((id && id.totpVerified) ? 'مفعّل' : 'غير مفعّل'));
+        return S.truth;
+      });
+    };
+    // --------------------------------------------------------------- الاستعادة
+    function msg(t, cls) { var m = $('su-rec-msg'); if (m) { m.textContent = t; m.className = 'su-rec-msg ' + (cls || ''); } }
+    S.recTab = function (k) {
+      document.querySelectorAll('#su-recover [data-rec]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-rec') === k); });
+      document.querySelectorAll('#su-recover [data-rec-pane]').forEach(function (p) { p.classList.toggle('hidden', p.getAttribute('data-rec-pane') !== k); });
+      msg('');
+    };
+    S.openRecover = function (k) { var m = $('su-recover'); if (!m) return; m.classList.remove('hidden'); S.recTab(k || 'reset'); };
+    S.closeRecover = function () { var m = $('su-recover'); if (m) m.classList.add('hidden'); };
+    S.recRequest = function () {
+      var ch = $('su-rec-ch').value, target = ($('su-rec-target').value || '').trim();
+      if (!target) return msg('أدخل البريد أو الجوال المسجّل.', 'err');
+      msg('جارٍ إنشاء التحدي على الخادم…', 'info');
+      post('/api/auth/admin/recovery/request', { channel: ch, target: target }).then(function (r) {
+        if (r.status === 0) return msg('الخادم غير متصل — لا يمكن بدء الاستعادة.', 'err');
+        if (r.status === 404) return msg('لم تُؤسَّس هوية الأدمن (البريد + الجوال) على الخادم بعد، لذلك لا توجد قناة استعادة. أسّسها من جهازك أولًا.', 'err');
+        if (!r.ok) return msg(String((r.body && r.body.detail) || ('رفض الخادم الطلب (' + r.status + ')')), 'err');
+        $('su-rec-step2').classList.remove('hidden');
+        var b = r.body || {}, t = 'أُنشئ رمز لمرة واحدة لـ ' + (b.destinationMasked || '—') + ' (صالح 5 دقائق). التسليم الفعلي: ' + (b.delivered ? 'تم' : 'غير مربوط بعد — لن يصل الرمز حتى يُربط مزوّد البريد/SMS') + '.';
+        if (b.devPreviewOtp) t += ' وضع تطوير محلي (SU_ADMIN_DEV_ECHO): الرمز ' + b.devPreviewOtp;
+        msg(t, b.delivered ? 'ok' : 'info');
+      });
+    };
+    S.recConfirm = function () {
+      var otp = ($('su-rec-otp').value || '').replace(/\D/g, ''), nk = $('su-rec-new').value || '';
+      if (otp.length !== 6) return msg('الرمز 6 أرقام.', 'err');
+      post('/api/auth/admin/recovery/confirm', { otpCode: otp, newVerificationKey: nk }).then(function (r) {
+        $('su-rec-new').value = '';
+        if (!r.ok) return msg(String((r.body && r.body.detail) || ('تعذّر التأكيد (' + r.status + ')')), 'err');
+        msg('تم تعيين مفتاح التحقق السري الجديد للأدمن على الخادم.', 'ok');
+      });
+    };
+    S.recRedeem = function () {
+      var code = ($('su-rec-code').value || '').trim(); if (!code) return msg('أدخل رمز الاسترداد.', 'err');
+      post('/api/auth/passkey/recovery/redeem', { recoveryCode: code }).then(function (r) {
+        $('su-rec-code').value = '';
+        if (r.status === 0) return msg('الخادم غير متصل.', 'err');
+        if (!r.ok) return msg(String((r.body && r.body.detail) || 'رمز الاسترداد غير صحيح أو مستخدم.'), 'err');
+        msg('تم التحقق على الخادم وصدرت جلسة مسؤول. عيّن كلمة سر جديدة من «إنشاء تريليونير جديد ← اعتماد كلمة سر جديدة» (تقبلها الجلسة السارية).', 'ok');
+        S.refreshTruth();
+      });
+    };
+    // --------------------------------------------------------------- تنبيهات المالك
+    var AUTH_RE = /LOGIN|AUTH|PASSWORD|PASSKEY|RECOVERY|SESSION|DENIED|ENROLL|TOTP|MFA|BIOMETRIC/i;
+    S.loadAlerts = function () {
+      return j('/api/auth/audit-logs?limit=500').then(function (r) {
+        var rows = r.ok && Array.isArray(r.body) ? r.body : null;
+        var since = Date.now() - 7 * 864e5;
+        S.alerts = rows ? rows.filter(function (e) { var a = String(e.action || ''); return AUTH_RE.test(a) && !/^(PROPOSAL|ORDER)_/.test(a) && Date.parse(e.timestamp) >= since; })
+          .sort(function (a, b) { return Date.parse(b.timestamp) - Date.parse(a.timestamp); }).slice(0, 30) : null;
+        var n = S.alerts ? S.alerts.filter(function (e) { return e.severity && e.severity !== 'INFO'; }).length : 0;
+        var bn = $('su-sec-bell-n'); if (bn) bn.textContent = S.alerts ? String(n) : '؟';
+        return S.alerts;
+      });
+    };
+    S.openAlerts = function () {
+      var m = $('su-alerts'), ul = $('su-al-list'); if (!m || !ul) return;
+      m.classList.remove('hidden'); ul.textContent = '';
+      S.loadAlerts().then(function (list) {
+        ul.textContent = '';
+        if (!list) { var e = document.createElement('li'); e.className = 'su-al-empty'; e.textContent = 'سجل التدقيق غير متاح (الخادم غير متصل أو لا جلسة).'; ul.appendChild(e); return; }
+        if (!list.length) { var z = document.createElement('li'); z.className = 'su-al-empty'; z.textContent = 'لا أحداث دخول أو أمان خلال 7 أيام.'; ul.appendChild(z); return; }
+        list.forEach(function (ev) {
+          var li = document.createElement('li'); li.className = ev.severity === 'CRITICAL' ? 'c' : (ev.severity === 'WARNING' ? 'w' : '');
+          var b = document.createElement('b'); var d = new Date(ev.timestamp);
+          b.textContent = d.toLocaleString('en-GB', { hour12: false }) + ' • ' + ev.action + ' • ' + (ev.severity || '');
+          li.appendChild(b); li.appendChild(document.createTextNode(ev.detailsAr || ev.detailsEn || '')); ul.appendChild(li);
+        });
+      });
+    };
+    S.closeAlerts = function () { var m = $('su-alerts'); if (m) m.classList.add('hidden'); };
+    function syncBell() {
+      var add = $('su-add-user'), bell = $('su-sec-bell'); if (!add || !bell) return;
+      var on = !add.classList.contains('hidden'); bell.classList.toggle('hidden', !on);
+      if (on && !S._poll) { S.loadAlerts(); S._poll = setInterval(function () { if (!document.hidden) S.loadAlerts(); }, 60000); }
+    }
+    function hook() {
+      var u = (typeof window.ui === 'object' && window.ui) ? window.ui : null; if (!u) return;
+      // إلغاء الاستعادة المحلية المزيفة (كانت تولّد رمزًا في المتصفح وتعرضه وتملؤه تلقائيًا)
+      u.openRecoveryModal = function () { S.openRecover('reset'); };
+      u.sendRecoveryCode = function () { S.openRecover('reset'); };
+      var prevSync = u.syncLoginGateUI;
+      if (typeof prevSync === 'function') u.syncLoginGateUI = function () { var r = prevSync.apply(this, arguments); if (S.truth) setTimeout(S.refreshTruth, 0); return r; };
+      var add = $('su-add-user'); if (add) new MutationObserver(syncBell).observe(add, { attributes: true, attributeFilter: ['class'] });
+      syncBell(); S.refreshTruth();
+    }
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { S.closeRecover(); S.closeAlerts(); } });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else setTimeout(hook, 0);
   })();
   </script>
 

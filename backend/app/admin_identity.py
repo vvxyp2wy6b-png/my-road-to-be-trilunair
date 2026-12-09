@@ -15,6 +15,7 @@ import base64
 from datetime import datetime, timezone
 import hashlib
 import hmac
+import os
 import re
 import secrets
 import struct
@@ -23,6 +24,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Request, Response
 
+from app.auth_guards import is_direct_loopback_request
 from app.database import append_audit_log, db_session
 from app.security import (
     ADMIN_SESSION_COOKIE,
@@ -296,6 +298,10 @@ def api_enroll_admin_identity(
             "SELECT * FROM admin_sovereign_identity WHERE admin_id = 'owner-majed'"
         ).fetchone()
 
+        if existing is None and not is_direct_loopback_request(request):
+            # التأسيس الأول كان مفتوحًا لأي طالب ما دام الأدمن غير مُسجَّل → استيلاء على هوية الأدمن.
+            raise HTTPException(status_code=403, detail="تأسيس هوية الأدمن لأول مرة مسموح من جهاز المالك مباشرة فقط.")
+
         if existing is not None:
             auth_header = request.headers.get("authorization", "").strip()
             bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else None
@@ -551,6 +557,7 @@ def request_admin_password_recovery(
         "channel": channel,
         "otpHash": hashlib.sha256(otp_code.encode("utf-8")).hexdigest(),
         "expiresAt": time.time() + 300.0,
+        "attempts": 0,
     }
     append_audit_log(
         actor="ADMIN_RECOVERY",
@@ -560,14 +567,21 @@ def request_admin_password_recovery(
         details_ar=f"تم طلب رمز إعادة تعيين كلمة المرور للأدمن عبر {channel} ({destination_masked}).",
         details_en=f"Requested admin password reset OTP via {channel}.",
     )
-    return {
+    # كان الرمز يُعاد دائمًا في الاستجابة (devPreviewOtp) → أي شخص يعرف البريد/الجوال يستطيع إعادة تعيين كلمة المرور.
+    # الآن: لا يُعاد إلا في وضع تطوير صريح (SU_ADMIN_DEV_ECHO=1) ومن نفس الجهاز مباشرة.
+    # TODO: ربط مزوّد SMS/SMTP حقيقي؛ حتى ذلك الحين "sent" يعني «أُنشئ التحدي» وليس «وصل الرمز».
+    dev_echo = os.getenv("SU_ADMIN_DEV_ECHO", "").strip() == "1" and is_direct_loopback_request(request)
+    out: dict[str, Any] = {
         "sent": True,
+        "delivered": False,
+        "deliveryProvider": None,
         "channel": channel,
         "destinationMasked": destination_masked,
         "expiresInSeconds": 300,
-        # في بيئة التطوير بدون مزود SMS/SMTP خارجي يُعرض إشعار تجريبي آمن للمعاينة المحلية فقط
-        "devPreviewOtp": otp_code,
     }
+    if dev_echo:
+        out["devPreviewOtp"] = otp_code
+    return out
 
 
 @admin_identity_router.post("/recovery/confirm")
@@ -583,6 +597,18 @@ def confirm_admin_password_recovery(
     otp_input = re.sub(r"\s+", "", str(payload.get("otpCode") or ""))
     cand_hash = hashlib.sha256(otp_input.encode("utf-8")).hexdigest()
     if not hmac.compare_digest(cand_hash, str(challenge["otpHash"])):
+        # حدّ المحاولات: 5 محاولات خاطئة تُلغي التحدي (منع التخمين للرمز من 6 أرقام)
+        challenge["attempts"] = int(challenge.get("attempts", 0)) + 1
+        if challenge["attempts"] >= 5:
+            _RECOVERY_CHALLENGES.pop("owner-majed", None)
+            append_audit_log(
+                actor="ADMIN_RECOVERY",
+                source="ADMIN_MFA_GATE",
+                action="PASSWORD_RECOVERY_LOCKED",
+                severity="WARNING",
+                details_ar="أُلغي تحدي استعادة كلمة المرور بعد 5 محاولات خاطئة.",
+                details_en="Recovery challenge invalidated after 5 wrong attempts.",
+            )
         raise HTTPException(status_code=403, detail="رمز التحقق المدخل غير صحيح.")
 
     new_vkey = _validate_verification_key(str(payload.get("newVerificationKey") or ""))

@@ -1173,8 +1173,23 @@ def verify_owner_password_argon2id(payload: Argon2PasswordInput, response: Respo
 
 
 @executive_router.post("/auth/biometric-session")
-def issue_biometric_gate_session(response: Response) -> dict[str, Any]:
-    """Issues authenticated session cookie upon biometric Passkey unlock so Personal CFO APIs authorize cleanly."""
+def issue_biometric_gate_session(request: Request, response: Response) -> dict[str, Any]:
+    """
+    كانت هذه النقطة تُصدر جلسة مسؤول لأي طالب بلا أي تحقق (البصمة كانت تُفحص في المتصفح فقط).
+    الآن: تُجدَّد الجلسة فقط لمن يملك جلسة مسؤول سارية، أو لطلب loopback مباشر من جهاز المالك نفسه
+    (للإبقاء على مسار البصمة المحلي الحالي). أي طلب بعيد/عبر نفق بلا جلسة → 403 + سجل تدقيق.
+    TODO: استبدال مسار البصمة في الواجهة بالتحقق الخادمي /api/auth/passkey/authenticate/verify.
+    """
+    if _admin_session_claims(request) is None and not _is_direct_loopback_request(request):
+        append_audit_log(
+            actor="UNAUTHENTICATED",
+            source="AUTH",
+            action="BIOMETRIC_SESSION_DENIED",
+            severity="WARNING",
+            details_ar="رُفض طلب إصدار جلسة بصمة من مصدر غير محلي وبلا جلسة سارية.",
+            details_en="Denied biometric-session mint: non-local origin without a valid admin session.",
+        )
+        raise HTTPException(status_code=403, detail="BIOMETRIC_SESSION_REQUIRES_LOCAL_OR_SESSION")
     sess = create_admin_session(actor="OWNER:BIOMETRIC_PASSKEY")
     set_session_cookie(response, sess["sessionToken"], sess["ttlSeconds"])
     return {
