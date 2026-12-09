@@ -6,7 +6,12 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>SUDANESE TRILLIONAIRE | Dr. Majed Hamdi</title>
+  <title>السوداني تريليونير | SUDANESE TRILLIONAIRE</title>
+  <script>
+    if (location.hostname === '127.0.0.1') {
+      location.replace('http://localhost:' + (location.port || '8765') + location.pathname + location.search + location.hash);
+    }
+  </script>
   <style>
     @font-face {
       font-family: 'Cairo';
@@ -1548,10 +1553,29 @@
       border:1px solid rgba(255,255,255,0.11);
       box-shadow:inset 0 2px 6px rgba(0,0,0,0.7),0 8px 20px rgba(0,0,0,0.45);
     }
+    .opp-page{padding:2px 0 8px}
+    .opp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+    .opp-head h2{margin:0;font-size:26px;font-weight:900;color:#fff;letter-spacing:0}
+    .opp-head p{margin:4px 0 0;max-width:40em;color:#9AA3AE;font-size:13px;line-height:1.55}
+    .opp-meta{display:flex;gap:6px;flex-wrap:wrap}
+    .opp-meta span{background:#12171d;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 10px;font-size:12px;color:#d7dde4}
+    .opp-horizon{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .opp-list{display:flex;flex-direction:column;gap:10px;max-width:720px}
+    .opp-card{display:flex;flex-direction:column;gap:8px;text-align:right}
+    .opp-card canvas{width:100%;height:84px;border-radius:8px;background:#0A0D11;display:block}
+    .opp-kicker{font-size:11px;font-weight:800;color:#22C55E}
+    .opp-card h3{margin:2px 0 0;font-size:18px;color:#fff}
+    .opp-reason{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:#E6EBF1}
+    .opp-agent{margin:4px 0 0;font-size:12px;color:#A8B1BB}
+    .opp-actions{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .opp-more{margin-top:14px;color:#9AA3AE;font-size:12px}
+    .opp-more summary{cursor:pointer;font-weight:800;color:#CBD5E1}
+    .opp-ops{display:grid;gap:8px;margin-top:10px}
+    .opp-halt{margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(200,20,52,.16);border:1px solid rgba(200,20,52,.6);color:#F8FAFC;font-size:13px;font-weight:800}
     .exec-mode-tab{
-      height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);
+      height:38px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);
       background:linear-gradient(180deg,#171C23 0%,#10141A 100%);
-      color:#B8C1CC;font:800 12.5px/1 'Cairo','Tajawal',sans-serif;
+      color:#B8C1CC;font:800 13px/1 'Cairo','Tajawal',sans-serif;
       display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
       box-shadow:0 3px 8px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.08);
       transition:all 0.2s ease;
@@ -1925,6 +1949,239 @@
       .royal-crest-title-txt { display: none; }
     }
 
+    /* =====================================================================
+       طبقة الواجهة المبسّطة — السوداني تريليونير (SUDANESE TRILLIONAIRE)
+       كحلي داكن + أزرق إحياء + أخضر للربح + أحمر للوقف + كهرماني للوضع التجريبي
+       تُفعَّل عبر html.su-on — «عرض الواجهة الكاملة» من قائمة «متقدم» يعيد الواجهة الأصلية
+       ===================================================================== */
+    :root{
+      --su-bg:#060B17;--su-navy:#0A1630;--su-glass:rgba(16,30,60,.58);--su-glass2:rgba(24,44,84,.45);
+      --su-border:rgba(120,165,255,.16);--su-border2:rgba(120,165,255,.30);
+      --su-blue:#2F8CFF;--su-blue2:#1560E6;--su-blue-soft:rgba(47,140,255,.14);
+      --su-green:#22C55E;--su-red:#EF4444;--su-amber:#F5A524;
+      --su-text:#EAF1FF;--su-muted:#8FA3C4;--su-shadow:0 18px 50px rgba(0,0,0,.45);
+      --su-radius:22px;
+    }
+    /* ---------- بوابة الدخول المبسّطة ---------- */
+    .su-gate.login-gate-screen{
+      font-family:'Cairo',sans-serif;color:var(--su-text);
+      background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(47,140,255,.20),transparent 65%),
+                 radial-gradient(circle at 85% 90%,rgba(21,96,230,.12),transparent 45%),
+                 linear-gradient(180deg,#050A15 0%,#0A1530 100%);
+      position:relative;z-index:2;
+    }
+    .su-gate .su-gate-shell{width:min(440px,100%);background:transparent;border:0;box-shadow:none;padding:10px 4px;gap:16px}
+    .su-brand{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .su-logo{width:66px;height:66px;border-radius:19px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#46A3FF 0%,#1560E6 100%);
+      box-shadow:0 12px 30px rgba(47,140,255,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+    .su-logo-sm{width:42px;height:42px;border-radius:13px;flex:0 0 auto}
+    .su-logo-sm svg{width:22px;height:22px}
+    .su-brand-ar{margin:8px 0 0;font:900 31px/1.25 'Cairo',sans-serif;color:#fff}
+    .su-brand-en{font:800 11px/1.2 'Cairo',sans-serif;letter-spacing:.32em;color:#5FA8FF}
+    .su-flag-mini svg{width:28px;height:17px;border-radius:3px;display:block;margin-top:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+    .su-gate .su-login-card.login-card{
+      background:var(--su-glass);border:1px solid var(--su-border);border-radius:26px;padding:26px 22px 22px;
+      -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--su-shadow);
+      gap:10px;justify-content:flex-start;align-items:stretch;text-align:center}
+    .su-gate .su-fp-orb.gate-fp-orb{width:136px;height:136px;margin:10px auto 8px;border:0;
+      background:radial-gradient(circle at 50% 32%,#58AEFF 0%,#2F8CFF 40%,#1560E6 78%);
+      box-shadow:0 0 0 12px rgba(47,140,255,.13),0 0 0 26px rgba(47,140,255,.06),0 18px 44px rgba(21,96,230,.55)}
+    .su-gate .su-fp-orb.gate-fp-orb:hover{transform:translateY(-1px)}
+    .su-gate .su-fp-orb.gate-fp-orb.scanning{box-shadow:0 0 0 14px rgba(47,140,255,.28),0 0 0 30px rgba(47,140,255,.12),0 0 56px rgba(47,140,255,.85)}
+    .su-gate .su-fp-orb.gate-fp-orb.verified{background:radial-gradient(circle at 50% 32%,#4ADE80,#16A34A 75%);box-shadow:0 0 0 14px rgba(34,197,94,.18),0 0 48px rgba(34,197,94,.6)}
+    .su-fp-title{background:none;border:0;color:#fff;font:900 23px/1.3 'Cairo',sans-serif;cursor:pointer;padding:2px 0}
+    .su-fp-status{font-size:13px;font-weight:700;color:var(--su-muted);min-height:20px}
+    .su-hint{font-size:11.5px;color:#6F84A8}
+    .su-or{display:flex;align-items:center;gap:12px;color:#6F84A8;font-size:12px;margin:8px 0 4px}
+    .su-or::before,.su-or::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(120,165,255,.28),transparent)}
+    #sovereign-login-gate #gate-login-panel,#sovereign-login-gate #gate-login-panel.hidden{display:flex !important}
+    .su-pass-row{flex-direction:column;gap:10px}
+    .su-inp-wrap{position:relative;display:flex}
+    .su-inp{width:100%;height:50px;border-radius:15px;border:1px solid var(--su-border2);background:rgba(4,10,24,.72);
+      color:#fff;font:700 15px 'Cairo',sans-serif;padding:0 16px 0 46px;outline:none;transition:border-color .15s, box-shadow .15s}
+    .su-inp::placeholder{color:#6F84A8;font-weight:600}
+    .su-inp:focus{border-color:var(--su-blue);box-shadow:0 0 0 4px rgba(47,140,255,.18)}
+    .su-eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:#9FB3D6;cursor:pointer;font-size:15px}
+    .su-btn-primary{width:100%;height:52px;border-radius:16px;border:1px solid rgba(130,185,255,.55);cursor:pointer;
+      background:linear-gradient(135deg,#3E9CFF 0%,#1560E6 100%);color:#fff;font:900 16.5px 'Cairo',sans-serif;
+      box-shadow:0 12px 28px rgba(21,96,230,.42),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .12s, filter .12s}
+    .su-btn-primary:hover{filter:brightness(1.08)}
+    .su-btn-primary:active{transform:translateY(1px)}
+    .su-btn-ghost{min-height:40px;padding:0 14px;border-radius:13px;border:1px solid var(--su-border2);background:var(--su-glass2);color:#D6E3FF;font:800 13px 'Cairo',sans-serif;cursor:pointer}
+    .su-btn-ghost:hover{border-color:var(--su-blue)}
+    .su-btn-link{background:none;border:0;color:var(--su-muted);font:800 14px 'Cairo',sans-serif;cursor:pointer;padding:10px}
+    .su-gate-adv{align-self:center;width:100%}
+    .su-gate-adv>summary{list-style:none;cursor:pointer;margin:0 auto;width:max-content;padding:9px 18px;border-radius:999px;
+      border:1px solid var(--su-border2);background:var(--su-glass2);color:#D6E3FF;font:800 13.5px 'Cairo',sans-serif}
+    .su-gate-adv>summary::-webkit-details-marker{display:none}
+    .su-gate-adv[open]>summary .su-caret{display:inline-block;transform:rotate(180deg)}
+    .su-adv-body{margin-top:12px;display:flex;flex-direction:column;gap:9px;padding:16px;border-radius:20px;background:var(--su-glass);border:1px solid var(--su-border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+    .su-adv-row{display:flex;gap:8px;flex-wrap:wrap}
+    .su-adv-row>*{flex:1 1 150px}
+    .su-adv-sep{height:1px;background:var(--su-border);margin:4px 0}
+    .su-lbl{font-size:12px;color:var(--su-muted);font-weight:700;text-align:right}
+    .su-setup-panel{display:flex;flex-direction:column;gap:8px}
+    #tab-gate-login.btn-3d-gold,#tab-gate-setup.btn-3d-gold{background:var(--su-blue-soft) !important;border-color:var(--su-blue) !important;box-shadow:none !important}
+    .su-tech-line{font-size:11px;color:#6F84A8}
+    .su-tech{font-size:11px;color:#9FB3D6}
+    .su-gate-foot{display:flex;flex-direction:column;align-items:center;gap:6px;color:#5E7396;font-size:11px;text-align:center}
+    .su-owner{display:flex;align-items:center;gap:6px;color:#8FA3C4;font-weight:800}
+    .su-owner .sig-img{height:22px;width:auto;opacity:.8}
+
+    /* ---------- الخلفية والهيكل عند تفعيل الواجهة المبسّطة ---------- */
+    html.su-on body{
+      background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(47,140,255,.16),transparent 65%),
+                 radial-gradient(circle at 90% 100%,rgba(21,96,230,.10),transparent 45%),
+                 linear-gradient(180deg,#050A15 0%,#081227 55%,#050A15 100%) !important;
+      font-family:'Cairo',sans-serif;
+    }
+    html.su-on body::before{display:none !important}
+    html.su-on .sovereign-bridge,
+    html.su-on .mob-bridge,
+    html.su-on #mob-trading-subnav,
+    html.su-on .lux-metrics-shell,
+    html.su-on #mob-bottom-bar,
+    html.su-on #today-path-view .opp-meta{display:none !important}
+    html.su-on:not(.su-show-ops) #today-path-view > .opp-more{display:none !important}
+    html.su-on #sec-elite90:has(> #today-path-view:not(.hidden)) > .exec-mode-bar{display:none !important}
+    html:not(.su-on) #su-topbar,html:not(.su-on) #su-bottomnav{display:none !important}
+    .su-back-simple{display:none}
+    html:not(.su-on) .su-back-simple{display:block;position:fixed;bottom:86px;left:16px;z-index:104;padding:10px 16px;border-radius:999px;border:1px solid rgba(130,185,255,.55);
+      background:linear-gradient(135deg,#3E9CFF,#1560E6);color:#fff;font:900 13px 'Cairo',sans-serif;box-shadow:0 10px 26px rgba(21,96,230,.45);cursor:pointer}
+
+    /* ---------- شريط الوضع التجريبي الثابت ---------- */
+    .su-demo-banner{display:none;align-items:center;justify-content:center;gap:10px;margin:2px auto 10px;width:min(760px,100%);
+      padding:10px 16px;border-radius:16px;border:1px solid rgba(245,165,36,.45);
+      background:linear-gradient(90deg,rgba(245,165,36,.10),rgba(245,165,36,.18),rgba(245,165,36,.10));
+      color:#FCD9A0;font:900 14px 'Cairo',sans-serif;position:sticky;top:6px;z-index:46;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    .su-demo-banner.su-show{display:flex}
+    .su-demo-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--su-amber);color:#1A1203;font-size:13px;font-weight:900}
+
+    /* ---------- الشريط العلوي النحيف ---------- */
+    .su-topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin:0 0 14px;padding:14px 18px;
+      border-radius:var(--su-radius);background:var(--su-glass);border:1px solid var(--su-border);
+      -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--su-shadow);font-family:'Cairo',sans-serif;color:var(--su-text)}
+    .su-tb-brand{display:flex;align-items:center;gap:10px}
+    .su-tb-names{display:flex;flex-direction:column;line-height:1.2}
+    .su-tb-names strong{font-size:17px;font-weight:900;color:#fff}
+    .su-tb-names span{font-size:9.5px;font-weight:800;letter-spacing:.24em;color:#5FA8FF}
+    .su-mode-pill{padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.5);color:#FCD9A0}
+    .su-mode-pill.su-live{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#FCA5A5}
+    .su-tb-kpis{display:flex;align-items:stretch;justify-content:center;gap:12px}
+    .su-kpi{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 16px;border-radius:16px;background:rgba(5,12,28,.45);border:1px solid var(--su-border);min-width:130px}
+    .su-kpi-lbl{font-size:11.5px;font-weight:800;color:var(--su-muted)}
+    .su-kpi-balance{min-width:220px;background:linear-gradient(135deg,rgba(47,140,255,.16),rgba(5,12,28,.5));border-color:rgba(47,140,255,.35)}
+    .su-kpi-big{display:flex;align-items:baseline;gap:6px;direction:ltr;justify-content:flex-end}
+    .su-kpi-big strong{font-size:34px;font-weight:900;color:#fff;line-height:1.05;letter-spacing:-.5px}
+    .su-unit{font-size:12px;font-weight:800;color:#7FA6E6}
+    .su-kpi-mid{font-size:20px;font-weight:900;color:#fff;display:flex;align-items:center;gap:7px}
+    .su-pos{color:var(--su-green) !important}
+    .su-neg{color:var(--su-red) !important}
+    .su-dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;display:inline-block}
+    .su-risk-ok{color:var(--su-green)}
+    .su-risk-bad{color:var(--su-red)}
+    .su-tabs{display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(5,12,28,.5);border:1px solid var(--su-border)}
+    .su-tab{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:13px;border:0;background:transparent;color:#B8C8E6;font:800 14px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap}
+    .su-tab:hover{color:#fff;background:rgba(47,140,255,.08)}
+    .su-tab.active{background:linear-gradient(135deg,#3E9CFF,#1560E6);color:#fff;box-shadow:0 8px 20px rgba(21,96,230,.4)}
+    .su-tab-adv{color:var(--su-muted)}
+    .su-tab-adv.active{background:var(--su-blue-soft);color:#fff;box-shadow:none;border:1px solid rgba(47,140,255,.4)}
+    .su-tab-ico{font-size:14px}
+
+    /* ---------- قائمة «متقدم» ---------- */
+    .su-adv-menu{position:fixed;top:96px;left:max(16px,calc((100vw - 1540px)/2 + 16px));z-index:105;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 120px);overflow:auto;
+      padding:14px;border-radius:22px;background:rgba(10,20,42,.94);border:1px solid var(--su-border2);box-shadow:0 24px 60px rgba(0,0,0,.6);
+      -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-family:'Cairo',sans-serif;color:var(--su-text)}
+    .su-menu-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .su-menu-head strong{font-size:16px}
+    .su-x{width:32px;height:32px;border-radius:10px;border:1px solid var(--su-border);background:transparent;color:#B8C8E6;cursor:pointer}
+    .su-menu-grp{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--su-border)}
+    .su-menu-ttl{grid-column:1/-1;font-size:11.5px;font-weight:800;color:var(--su-muted)}
+    .su-menu-grp button{text-align:right;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.03);color:#DCE6FA;font:700 13px 'Cairo',sans-serif;cursor:pointer}
+    .su-menu-grp button:hover{border-color:rgba(47,140,255,.45);background:rgba(47,140,255,.10)}
+    .su-menu-grp button.su-danger{color:#FCA5A5;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08)}
+
+    /* ---------- صفحة الفرص: بطاقة واحدة واسعة في كل مرة ---------- */
+    html.su-on #today-path-view{max-width:780px;margin:0 auto}
+    html.su-on #today-path-view .opp-head{justify-content:center;text-align:center}
+    html.su-on #today-path-view .opp-head h2{font-size:28px}
+    html.su-on #today-path-view .opp-head p{color:var(--su-muted);margin-inline:auto}
+    html.su-on .opp-horizon{justify-content:center;gap:8px;margin-bottom:16px}
+    html.su-on .opp-horizon .ghz-btn{min-width:64px;height:38px;border-radius:999px !important;background:var(--su-glass2) !important;border:1px solid var(--su-border2) !important;color:#C9D7F2 !important;box-shadow:none !important;font:800 13px 'Cairo',sans-serif !important;text-shadow:none !important}
+    html.su-on .opp-horizon .ghz-btn.btn-3d-gold{background:linear-gradient(135deg,#3E9CFF,#1560E6) !important;color:#fff !important;border-color:rgba(130,185,255,.6) !important;box-shadow:0 8px 20px rgba(21,96,230,.35) !important}
+    html.su-on #tp-live-deals-grid{max-width:780px;margin:0 auto;gap:16px}
+    html.su-on #tp-live-deals-grid > .opp-card.su-hide{display:none !important}
+    html.su-on #tp-live-deals-grid > .opp-card{background:var(--su-glass) !important;border:1px solid var(--su-border) !important;border-radius:26px !important;padding:24px 24px 20px !important;
+      box-shadow:var(--su-shadow) !important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+    html.su-on #tp-live-deals-grid > .opp-card h3{font-size:24px;font-weight:900}
+    html.su-on #tp-live-deals-grid > .opp-card .opp-kicker{font-size:12.5px;color:#7FB4FF}
+    html.su-on #tp-live-deals-grid > .opp-card canvas{height:190px;border-radius:16px;background:rgba(4,10,24,.75);margin-top:10px}
+    html.su-on #tp-live-deals-grid > .opp-card .opp-reason{font-size:15px;margin-top:12px}
+    html.su-on #tp-live-deals-grid > .opp-card .opp-agent{font-size:13.5px;color:#B8C8E6;padding:10px 12px;border-radius:12px;background:rgba(47,140,255,.07);border:1px solid var(--su-border)}
+    html.su-on #tp-live-deals-grid > .opp-card .opp-actions{flex-direction:column;align-items:stretch;gap:10px;margin-top:16px}
+    html.su-on #tp-live-deals-grid > .opp-card .opp-actions .btn-3d-buy{height:56px;border-radius:17px !important;font:900 18px 'Cairo',sans-serif !important;
+      background:linear-gradient(135deg,#3E9CFF 0%,#1560E6 100%) !important;border:1px solid rgba(130,185,255,.6) !important;box-shadow:0 14px 30px rgba(21,96,230,.45) !important;text-shadow:none !important}
+    html.su-on #tp-live-deals-grid > .opp-card .opp-actions .btn-3d-sm{height:42px;border-radius:13px !important;background:transparent !important;border:1px solid var(--su-border2) !important;color:#C9D7F2 !important;box-shadow:none !important;font:800 13.5px 'Cairo',sans-serif !important;text-shadow:none !important}
+    .su-opp-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 4px;font:800 14px 'Cairo',sans-serif;color:#C9D7F2}
+    .su-opp-pager.hidden{display:none !important}
+    html:not(.su-on) .su-opp-pager{display:none !important}
+    .su-pg-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--su-border2);background:var(--su-glass2);color:#fff;font:900 20px/1 'Cairo',sans-serif;cursor:pointer}
+    .su-pg-btn:disabled{opacity:.35;cursor:default}
+    html.su-on .holo-prism{border-radius:var(--su-radius)}
+    .su-daily-links{display:flex;justify-content:flex-end;margin-bottom:8px}
+    html:not(.su-on) .su-daily-links{display:none}
+
+    /* ---------- الجولة التعريفية ---------- */
+    .su-tour{position:fixed;inset:0;z-index:108;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,16,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:'Cairo',sans-serif}
+    .su-tour.hidden{display:none !important}
+    .su-tour-card{width:min(460px,100%);padding:24px 22px 14px;border-radius:26px;background:linear-gradient(180deg,rgba(18,34,68,.96),rgba(10,20,42,.97));border:1px solid var(--su-border2);box-shadow:0 30px 80px rgba(0,0,0,.65);text-align:center;color:var(--su-text);display:flex;flex-direction:column;gap:10px}
+    .su-tour-count{font-size:12.5px;font-weight:800;color:#7FB4FF}
+    .su-dots{display:flex;gap:6px;justify-content:center}
+    .su-dots i{width:8px;height:8px;border-radius:99px;background:rgba(143,163,196,.4);transition:width .2s}
+    .su-dots i.on{width:24px;background:var(--su-blue)}
+    .su-tour-card h2{margin:6px 0 4px;font-size:21px;font-weight:900;color:#fff}
+    .su-tour-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:right}
+    .su-tour-list li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--su-border);background:rgba(5,12,28,.4);opacity:.6;transition:all .2s}
+    .su-tour-list li.on{opacity:1;border-color:rgba(47,140,255,.6);background:rgba(47,140,255,.10);box-shadow:0 8px 24px rgba(21,96,230,.2)}
+    .su-tour-list li b{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(143,163,196,.18);color:#fff;font-size:14px}
+    .su-tour-list li.on b{background:linear-gradient(135deg,#3E9CFF,#1560E6)}
+    .su-tour-list li strong{display:block;font-size:15px;color:#fff}
+    .su-tour-list li span{display:block;font-size:12.5px;color:var(--su-muted);margin-top:2px}
+    .su-tour-card .su-btn-primary{margin-top:8px}
+
+    /* ---------- تنقّل سفلي للجوال ---------- */
+    .su-bottomnav{display:none}
+    @media (max-width:820px){
+      html.su-on .su-topbar{grid-template-columns:1fr;gap:12px;padding:14px}
+      html.su-on .su-tabs{display:none}
+      html.su-on .su-tb-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      html.su-on .su-kpi{min-width:0;padding:8px 12px}
+      html.su-on .su-kpi-balance{grid-column:1/-1}
+      html.su-on .su-kpi-big strong{font-size:36px}
+      html.su-on .su-bottomnav:not(.hidden){display:grid}
+      html.su-on .holo-stage{padding-bottom:96px !important}
+      .su-adv-menu{top:auto;bottom:84px;left:12px;right:12px;width:auto}
+    }
+    html.su-on[data-layout="mobile"] .su-topbar{grid-template-columns:1fr;gap:12px;padding:14px}
+    html.su-on[data-layout="mobile"] .su-tabs{display:none}
+    html.su-on[data-layout="mobile"] .su-tb-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    html.su-on[data-layout="mobile"] .su-kpi{min-width:0;padding:8px 12px}
+    html.su-on[data-layout="mobile"] .su-kpi-balance{grid-column:1/-1}
+    html.su-on[data-layout="mobile"] .su-bottomnav:not(.hidden){display:grid}
+    html.su-on[data-layout="mobile"] .su-adv-menu{top:auto;bottom:84px;left:12px;right:12px;width:auto}
+    html.su-on .su-bottomnav:not(.hidden){position:fixed;bottom:0;left:0;right:0;z-index:100;grid-template-columns:repeat(4,1fr);gap:4px;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(8,16,34,.92);border-top:1px solid var(--su-border2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+    .su-bn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;border:0;background:transparent;color:#8FA3C4;font:800 12px 'Cairo',sans-serif;cursor:pointer}
+    .su-bn span:first-child{font-size:18px}
+    .su-bn.active{color:#fff;background:linear-gradient(135deg,rgba(62,156,255,.30),rgba(21,96,230,.30));box-shadow:inset 0 0 0 1px rgba(47,140,255,.45)}
+    @media (min-width:821px){ html.su-on:not([data-layout="mobile"]) .su-bottomnav{display:none !important} }
+    @media (max-width:1180px) and (min-width:821px){
+      html.su-on .su-topbar{grid-template-columns:1fr auto;}
+      html.su-on .su-tb-kpis{grid-column:1/-1;grid-row:2}
+    }
+    .su-lbl:has(+ #gate-2fa-opt.hidden){display:none}
+
   </style>
 </head>
 <body>
@@ -1937,99 +2194,151 @@
   <!-- ================================================================
        بوابة تسجيل الدخول السيادية (قبل الدخول للتطبيق: البصمة + اعتماد كلمة السر)
        ================================================================ -->
-  <section id="sovereign-login-gate" class="login-gate-screen">
-    <div class="login-gate-shell">
-      <div class="row-between" style="border-bottom:1px solid rgba(201, 206, 214,0.25);padding-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="hex-shield num" style="color:var(--pri);border-color:var(--pri);">🔐 بوابة الدخول السيادية</span>
-          <span id="gate-security-status" class="hex-shield">Argon2id (64MB, t=3, Salt) + Passkey</span>
-        </div>
-        <h1 class="hdr-eng-title eng-crown" style="font-size:clamp(16px,2vw,23px);">HOW TO BE A TRILLIONAIRE</h1>
-        <div class="owner-seal-card">
-          <strong style="font-size:12px;color:#fff;">د. ماجد حمدي</strong>
-          <img class="sig-img" data-sig="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="توقيع د. ماجد حمدي" />
-        </div>
+  <section id="sovereign-login-gate" class="login-gate-screen su-gate">
+    <!-- بوابة الدخول المبسّطة: زر بصمة كبير + كلمة السر فقط، وكل الباقي تحت «خيارات متقدمة» -->
+    <div class="login-gate-shell su-gate-shell">
+      <div class="su-brand">
+        <div class="su-logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+        <h1 class="su-brand-ar">السوداني تريليونير</h1>
+        <div class="su-brand-en" dir="ltr">SUDANESE TRILLIONAIRE</div>
+        <span class="su-flag-mini" role="img" aria-label="علم السودان"><svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="60" height="10" fill="#D21034"/><rect x="0" y="10" width="60" height="10" fill="#FFFFFF"/><rect x="0" y="20" width="60" height="10" fill="#090B0C"/><polygon points="0,0 24,15 0,30" fill="#007229"/></svg></span>
       </div>
 
-      <div class="login-dual-grid">
-        <!-- الخيار 1: الدخول واعتماد البصمة الحيوية -->
-        <div class="login-card" style="text-align:center;">
-          <div>
-            <strong style="font-size:14.5px;color:var(--sec);">🛡️ الدخول بالبصمة الحيوية (Passkey)</strong>
-            <div class="muted" style="margin-top:3px;">اعتماد بصمة الإصبع أو الوجه كمفتاح مرور فوري للمنصة</div>
-          </div>
-
-          <div id="gate-fp-ring" class="gate-fp-orb"
-               onclick="ui.triggerGateBiometricLogin()"
-               onmousedown="ui.startGateFpHold()" onmouseup="ui.endGateFpHold()"
-               ontouchstart="event.preventDefault();ui.triggerGateBiometricLogin()">
-            <svg width="54" height="54" viewBox="0 0 64 64" fill="none" stroke="var(--sec)" stroke-width="2.5" stroke-linecap="round">
+      <div class="login-card su-login-card">
+        <div id="gate-fp-ring" class="gate-fp-orb su-fp-orb" role="button" tabindex="0" aria-label="الدخول بالبصمة"
+             onclick="ui.triggerGateBiometricLogin()"
+             onmousedown="ui.startGateFpHold()" onmouseup="ui.endGateFpHold()"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ui.triggerGateBiometricLogin()}"
+             ontouchstart="event.preventDefault();ui.triggerGateBiometricLogin()">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
               <path d="M20 26c0-7.2 5.4-13 12-13s12 5.8 12 13c0 10-2.5 18.5-7 25"/>
               <path d="M14 28c0-10.5 8-19 18-19s18 8.5 18 19c0 8.5-1.6 16.5-5 23"/>
               <path d="M26 27c0-3.6 2.7-6.5 6-6.5s6 2.9 6 6.5c0 8-2 15-6 21"/>
               <path d="M32 27c0 6.5-1.5 12.5-4.5 17.5"/>
             </svg>
-          </div>
-
-          <div id="gate-fp-status" style="font-size:12px;font-weight:900;color:var(--pri);">
-            اضغط على البصمة لاعتمادها والدخول فوراً
-          </div>
-
-          <button type="button" id="btn-gate-biometric" class="btn-3d btn-3d-buy" style="width:100%;padding:9px 12px;" onclick="ui.triggerGateBiometricLogin()">
-            🛡️ اعتماد البصمة والدخول للمنصة
-          </button>
         </div>
+        <button type="button" id="btn-gate-biometric" class="su-fp-title" onclick="ui.triggerGateBiometricLogin()">الدخول بالبصمة</button>
+        <div id="gate-fp-status" class="su-fp-status">المس المستشعر للدخول بأمان</div>
+        <div id="gate-passkey-hint" class="su-hint">البصمة تعمل من متصفح Safari على جهازك</div>
 
-        <!-- الخيار 2: اعتماد وتعيين كلمة السر التي يريدها د. ماجد + الدخول بها -->
-        <div class="login-card">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div class="row-between">
-              <strong style="font-size:14px;color:var(--pri);">🔑 كلمة السر المعتمدة والتحقق</strong>
-              <div style="display:flex;gap:5px;">
-                <button type="button" id="tab-gate-login" class="btn-3d btn-3d-sm" onclick="ui.setGatePassMode('login')">تسجيل الدخول</button>
-                <button type="button" id="tab-gate-setup" class="btn-3d btn-3d-sm btn-3d-gold" onclick="ui.setGatePassMode('setup')">اعتماد كلمة سر</button>
-              </div>
-            </div>
+        <div class="su-or" aria-hidden="true"><span>أو</span></div>
 
-            <input id="gate-admin-id" type="email" dir="ltr" class="holo-inp num" style="width:100%;padding:7px 10px;" value="majed@trillionaire.sa" />
-
-            <!-- وضع اعتماد / تعيين كلمة السر التي يريدها المالك -->
-            <div id="gate-setup-panel" style="display:flex;flex-direction:column;gap:7px;">
-              <div class="muted" style="color:var(--sec);font-weight:700;">اكتب كلمة السر التي تريد اعتمادها لحسابك:</div>
-              <div style="display:flex;gap:5px;">
-                <input id="gate-new-pass" type="password" dir="ltr" class="holo-inp num" style="flex:1;padding:8px 10px;" placeholder="كلمة السر الجديدة المعتمدة..." />
-                <button type="button" class="btn-3d btn-3d-sm" onclick="ui.togglePassVis('gate-new-pass')" aria-label="إظهار كلمة السر">👁️ إظهار</button>
-              </div>
-              <input id="gate-confirm-pass" type="password" dir="ltr" class="holo-inp num" style="width:100%;padding:8px 10px;" placeholder="تأكيد كلمة السر..." />
-              <button type="button" id="btn-approve-pass" class="btn-3d btn-3d-gold" style="width:100%;padding:9px 12px;" onclick="ui.approveCustomPassword()">
-                ✅ اعتماد كلمة السر والدخول للمنصة
-              </button>
-            </div>
-
-            <!-- وضع الدخول اليومي بكلمة السر المعتمدة -->
-            <div id="gate-login-panel" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
-              <div class="muted">أدخل كلمة السر المعتمدة للدخول إلى المنصة:</div>
-              <div style="display:flex;gap:5px;">
-                <input id="gate-login-pass" type="password" dir="ltr" class="holo-inp num" style="flex:1;padding:8px 10px;" placeholder="كلمة السر المعتمدة..." onkeydown="if(event.key==='Enter')ui.loginWithApprovedPassword()" />
-                <button type="button" class="btn-3d btn-3d-sm" onclick="ui.togglePassVis('gate-login-pass')" aria-label="إظهار كلمة السر">👁️ إظهار</button>
-              </div>
-              <input id="gate-2fa-opt" type="text" maxlength="6" dir="ltr" class="holo-inp num hidden" style="width:100%;text-align:center;letter-spacing:4px;" placeholder="رمز Google Authenticator (6 أرقام)" />
-              <button type="button" id="btn-submit-login" class="btn-3d btn-3d-gold" style="width:100%;padding:9px 12px;" onclick="ui.loginWithApprovedPassword()">
-                🚀 تسجيل الدخول للمنصة
-              </button>
-            </div>
+        <div id="gate-login-panel" class="su-pass-row">
+          <div class="su-inp-wrap">
+            <input id="gate-login-pass" type="password" dir="ltr" class="su-inp num" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر" onkeydown="if(event.key==='Enter')ui.loginWithApprovedPassword()" />
+            <button type="button" class="su-eye" onclick="ui.togglePassVis('gate-login-pass')" aria-label="إظهار كلمة السر">👁</button>
           </div>
-
-          <div class="row-between" style="padding-top:6px;border-top:1px solid rgba(201, 206, 214,0.16);">
-            <button type="button" class="btn-3d btn-3d-sm" onclick="ui.openGaModal()">📲 باركود Google Authenticator</button>
-            <button type="button" class="btn-3d btn-3d-sm" onclick="ui.openRecoveryModal()">🔄 استعادة (جوال / إيميل)</button>
-          </div>
+          <button type="button" id="btn-submit-login" class="su-btn-primary" onclick="ui.loginWithApprovedPassword()">دخول</button>
         </div>
+      </div>
+
+      <details id="su-gate-adv" class="su-gate-adv">
+        <summary><span>خيارات متقدمة</span> <span class="su-caret" aria-hidden="true">▾</span></summary>
+        <div class="su-adv-body">
+          <label class="su-lbl" for="gate-2fa-opt">رمز Google Authenticator (إن كان مفعّلاً)</label>
+          <input id="gate-2fa-opt" type="text" maxlength="6" dir="ltr" inputmode="numeric" class="su-inp num hidden" style="text-align:center;letter-spacing:6px;" placeholder="000000" />
+          <div class="su-adv-row">
+            <button type="button" class="su-btn-ghost" onclick="ui.openGaModal()">📲 باركود Google Authenticator</button>
+            <button type="button" class="su-btn-ghost" onclick="ui.openRecoveryModal()">🔄 استعادة (جوال / إيميل)</button>
+          </div>
+
+          <div class="su-adv-sep"></div>
+          <div class="su-adv-row">
+            <button type="button" id="tab-gate-login" class="su-btn-ghost" onclick="ui.setGatePassMode('login')">الدخول بكلمة السر</button>
+            <button type="button" id="tab-gate-setup" class="su-btn-ghost" onclick="ui.setGatePassMode('setup')">اعتماد كلمة سر جديدة</button>
+          </div>
+          <label class="su-lbl" for="gate-admin-id">البريد</label>
+          <input id="gate-admin-id" type="email" dir="ltr" class="su-inp num" value="majed@trillionaire.sa" />
+
+          <!-- وضع اعتماد / تعيين كلمة السر (أول مرة فقط) -->
+          <div id="gate-setup-panel" class="su-setup-panel">
+            <div class="su-lbl">اكتب كلمة السر التي تريد اعتمادها لحسابك:</div>
+            <div class="su-inp-wrap">
+              <input id="gate-new-pass" type="password" dir="ltr" class="su-inp num" autocomplete="new-password" placeholder="كلمة السر الجديدة" />
+              <button type="button" class="su-eye" onclick="ui.togglePassVis('gate-new-pass')" aria-label="إظهار كلمة السر">👁</button>
+            </div>
+            <input id="gate-confirm-pass" type="password" dir="ltr" class="su-inp num" autocomplete="new-password" placeholder="تأكيد كلمة السر" />
+            <button type="button" id="btn-approve-pass" class="su-btn-primary" onclick="ui.approveCustomPassword()">اعتماد كلمة السر والدخول</button>
+          </div>
+
+          <div class="su-adv-sep"></div>
+          <div class="su-tech-line">حالة الحماية: <span id="gate-security-status" class="su-tech">بصمة الجهاز + كلمة سر مشفّرة</span></div>
+        </div>
+      </details>
+
+      <div class="su-gate-foot">
+        <span>رمز Google Authenticator · الاستعادة · الباركود</span>
+        <span class="su-owner">د. ماجد حمدي <img class="sig-img" data-sig="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="توقيع د. ماجد حمدي" /></span>
       </div>
     </div>
   </section>
 
   <div id="app-cockpit-shell" class="holo-stage hidden">
+    <!-- ===== طبقة الواجهة المبسّطة: شريط الوضع التجريبي + شريط علوي نحيف + ثلاث تبويبات + قائمة «متقدم» ===== -->
+    <div id="su-demo-banner" class="su-demo-banner su-show" role="status" aria-live="polite">
+      <span class="su-demo-ico" aria-hidden="true">!</span>
+      <span>وضع تجريبي، الأموال غير حقيقية</span>
+    </div>
+    <header id="su-topbar" class="su-topbar">
+      <div class="su-tb-brand">
+        <span class="su-logo su-logo-sm"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+        <div class="su-tb-names">
+          <strong>السوداني تريليونير</strong>
+          <span dir="ltr">SUDANESE TRILLIONAIRE</span>
+        </div>
+        <span id="su-mode-pill" class="su-mode-pill" title="وضع التداول">تجريبي</span>
+      </div>
+      <div class="su-tb-kpis">
+        <div class="su-kpi su-kpi-balance">
+          <span class="su-kpi-lbl">الرصيد المتاح</span>
+          <div class="su-kpi-big"><strong id="su-balance" class="num" dir="ltr">0</strong><span class="su-unit">USDT</span></div>
+        </div>
+        <div class="su-kpi">
+          <span class="su-kpi-lbl">الربح/الخسارة اليوم</span>
+          <strong id="su-pnl" class="num su-kpi-mid" dir="ltr">+$0.00</strong>
+        </div>
+        <div class="su-kpi">
+          <span class="su-kpi-lbl">حالة المخاطر</span>
+          <strong id="su-risk" class="su-kpi-mid su-risk-ok"><i class="su-dot" aria-hidden="true"></i><span id="su-risk-txt">آمن</span></strong>
+        </div>
+      </div>
+      <nav class="su-tabs" role="tablist" aria-label="التبويبات الرئيسية">
+        <button type="button" class="su-tab active" data-su-tab="elite90" onclick="su.go('elite90')"><span class="su-tab-ico" aria-hidden="true">📈</span>الفرص</button>
+        <button type="button" class="su-tab" data-su-tab="daily" onclick="su.go('daily')"><span class="su-tab-ico" aria-hidden="true">👛</span>محفظتي</button>
+        <button type="button" class="su-tab" data-su-tab="cfo" onclick="su.go('cfo')"><span class="su-tab-ico" aria-hidden="true">💼</span>المدير المالي</button>
+        <button type="button" class="su-tab su-tab-adv" data-su-adv="1" onclick="su.toggleMenu(event)" aria-haspopup="menu" aria-controls="su-adv-menu">متقدم ⋯</button>
+      </nav>
+    </header>
+
+    <div id="su-adv-menu" class="su-adv-menu hidden" role="menu" aria-label="متقدم">
+      <div class="su-menu-head"><strong>متقدم</strong><button type="button" class="su-x" onclick="su.closeMenu()" aria-label="إغلاق">✕</button></div>
+      <div class="su-menu-grp">
+        <div class="su-menu-ttl">الأقسام</div>
+        <button type="button" role="menuitem" onclick="su.go('boardroom')">🤖 الوكلاء</button>
+        <button type="button" role="menuitem" onclick="su.go('ledger')">📜 السجل</button>
+        <button type="button" role="menuitem" onclick="su.go('settings')">⚙️ الإعدادات</button>
+        <button type="button" role="menuitem" onclick="su.go('stocks')">🏦 الأسهم</button>
+        <button type="button" role="menuitem" onclick="su.go('testnet14')">🧪 المعايرة</button>
+        <button type="button" role="menuitem" onclick="su.go('charts3d')">🗼 مدار 3D</button>
+      </div>
+      <div class="su-menu-grp">
+        <div class="su-menu-ttl">الأدوات</div>
+        <button type="button" role="menuitem" onclick="su.closeMenu();ui.openBinanceModal()">🔑 خزنة مفاتيح Binance</button>
+        <button type="button" role="menuitem" onclick="su.showOps()">📡 الاتصال والتنبيهات</button>
+        <button type="button" role="menuitem" onclick="su.openExecMode('advanced')">🕯️ الشارت المتقدم</button>
+        <button type="button" role="menuitem" onclick="su.openExecMode('longterm')">⏳ الصفقات طويلة الأجل</button>
+        <button type="button" role="menuitem" onclick="su.closeMenu();ui.openNextHourBriefModal()">⏱️ قرارات الساعة القادمة</button>
+        <button type="button" role="menuitem" onclick="su.openTour()">🧭 الجولة التعريفية</button>
+        <button type="button" role="menuitem" id="su-full-toggle" onclick="su.toggleFull()">🧩 عرض الواجهة الكاملة</button>
+      </div>
+      <div class="su-menu-grp">
+        <div class="su-menu-ttl">الأمان</div>
+        <button type="button" role="menuitem" onclick="su.closeMenu();ui.lockCockpit()">🔒 خروج</button>
+        <button type="button" role="menuitem" class="su-danger" onclick="su.closeMenu();ui.triggerKillSwitch()">🛑 إيقاف طوارئ</button>
+      </div>
+    </div>
+    <button type="button" id="su-back-simple" class="su-back-simple" onclick="su.toggleFull()">✨ العودة للواجهة المبسّطة</button>
+
     <!-- 1A. الهيدر الملكي المتناظر (شعار معزول من الجهتين + أزرار متمركزة بهوية لونية موحدة + قرارات الساعة القادمة) -->
     <header class="sovereign-bridge desktop-only">
       <div class="royal-hdr-grid">
@@ -2440,166 +2749,77 @@
           <span class="ico3d ico-emerald" style="width:26px;height:26px;border-radius:7px;" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </span>
-          <span>مسار اليوم (الفرص الحية)</span>
+          <span>الفرص</span>
           <span id="tp-alert-count-badge" class="hex-shield num" style="font-size:10px;padding:1px 7px;color:#E52546;border-color:rgba(200,20,52,0.5);">0 تنبيه</span>
         </button>
         <button type="button" id="mode-btn-longterm" class="exec-mode-tab" onclick="ui.setExecWorkspaceMode('longterm')">
           <span class="ico3d ico-platinum" style="width:26px;height:26px;border-radius:7px;" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
           </span>
-          <span>الصفقات طويلة الأجل (7D / 30D / 90D)</span>
+          <span>طويلة الأجل</span>
         </button>
         <button type="button" id="mode-btn-advanced" class="exec-mode-tab" onclick="ui.setExecWorkspaceMode('advanced')">
           <span class="ico3d" style="width:26px;height:26px;border-radius:7px;" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           </span>
-          <span>قاعة التداول المتقدمة والشارت</span>
+          <span>الشارت</span>
         </button>
       </nav>
 
       <!-- ==============================================================
            صفحة «مسار اليوم» — فرص السوق الفعلية (1..20) + بينج طوكيو/بينانس + تنبيهات + حارس الخسارة
            ============================================================== -->
-      <section id="today-path-view" class="lux3d-panel" style="margin-bottom:12px;">
-        <div class="row-between" style="margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="ico3d ico-emerald" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            </span>
+      <section id="today-path-view" class="opp-page">
+        <header class="opp-head">
+          <div>
+            <h2>الفرص</h2>
+            <p id="tp-market-subtitle">اختر الفرصة، راجع الشارت ورأي الوكلاء، ثم اضغط «نفّذ». الحد الأقصى للأمر 10 USDT.</p>
+          </div>
+          <div class="opp-meta">
+            <span>المتاح <strong id="tp-free-cash" class="num" dir="ltr">$0</strong></span>
+            <span id="tp-dyn-count">0 فرصة</span>
+            <span id="tp-loss-guard-badge">آمن</span>
+          </div>
+        </header>
+        <div class="opp-horizon" role="group" aria-label="الأفق الزمني">
+          <button type="button" class="btn-3d btn-3d-sm btn-3d-gold ghz-btn" data-ghz="1H" onclick="ui.setGlobalSessionHorizon('1H')">ساعة</button>
+          <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="24H" onclick="ui.setGlobalSessionHorizon('24H')">يوم</button>
+          <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="7D" onclick="ui.setGlobalSessionHorizon('7D')">أسبوع</button>
+          <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="30D" onclick="ui.setGlobalSessionHorizon('30D')">شهر</button>
+          <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="1Y" onclick="ui.setGlobalSessionHorizon('1Y')">سنة</button>
+        </div>
+        <div id="tp-loss-halt-banner" class="hidden opp-halt"></div>
+        <div id="tp-live-deals-grid" class="opp-list"></div>
+        <div id="su-opp-pager" class="su-opp-pager hidden" aria-label="التنقل بين الفرص">
+          <button type="button" class="su-pg-btn" data-su-pg="-1" onclick="su.oppStep(-1)" aria-label="الفرصة السابقة">›</button>
+          <span id="su-opp-pos" class="num">الفرصة 1 من 1</span>
+          <button type="button" class="su-pg-btn" data-su-pg="1" onclick="su.oppStep(1)" aria-label="الفرصة التالية">‹</button>
+        </div>
+        <details class="opp-more">
+          <summary>الاتصال والتنبيهات</summary>
+          <div class="opp-ops">
+
             <div>
-              <h2 style="margin:0;font-size:16px;font-weight:900;color:#FFFFFF;">مسار اليوم — التداول الذكي حسب وضع السوق الفعلي</h2>
-              <div id="tp-market-subtitle" class="muted" style="font-size:11px;">يعرض الفرص الحقيقية المتاحة الآن فقط (قد تكون صفقة واحدة أو 2 أو حتى 20 حسب توقع الربح وحالة السوق).</div>
+              <strong id="tp-ready-binance-txt">غير مربوط</strong>
+              <button type="button" id="btn-tp-connect-binance" class="btn-3d btn-3d-sm" onclick="ui.openBinanceModal()">ربط Binance</button>
+              <strong id="tp-ready-agents-txt">1/5 متصل</strong>
+              <button type="button" id="btn-tp-connect-agents" class="btn-3d btn-3d-sm" onclick="ui.tab('settings')">الوكلاء</button>
+              <button type="button" id="btn-tp-ping-now" class="btn-3d btn-3d-sm" onclick="ui.checkTokyoBinancePing(true)">فحص البينج</button>
+              <span id="tp-ping-badge">—</span>
+              <span id="tp-ping-detail"></span>
             </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-            <button type="button" id="btn-tp-ping-now" class="btn-3d btn-3d-sm" style="padding:6px 11px;font-size:11px;" onclick="ui.checkTokyoBinancePing(true)">فحص بينج طوكيو ↔ Binance</button>
-            <button type="button" id="btn-open-quick-flow-tp" class="btn-3d btn-sd-electric-flag btn-3d-sm" style="padding:6px 13px;font-size:11.5px;font-weight:900;" onclick="ui.openQuickDecisionFlow()">جلسة القرار السريع (1-بـ-1)</button>
-          </div>
-        </div>
 
-        <!-- بوابة جاهزية بدء التداول اليوم: ربط Binance Testnet + ربط الـ 5 وكلاء + تحديد فترة التداول الموحدة -->
-        <div id="session-readiness-launchpad" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px;margin-bottom:12px;padding:11px 13px;border-radius:12px;background:linear-gradient(170deg,#12171E,#090C10);border:1px solid rgba(255,255,255,0.12);">
-          <!-- 1. تأكيد ربط Binance Spot Testnet -->
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:#0B0E12;border:1px solid rgba(255,255,255,0.09);">
-            <div style="min-width:0;">
-              <div style="font-size:10.5px;font-weight:800;color:#CBD5E1;">① منصة Binance التجريبية (Testnet)</div>
-              <strong id="tp-ready-binance-txt" style="font-size:11.5px;color:#E52546;">غير مربوط — اضغط للتفعيل</strong>
-            </div>
-            <button type="button" id="btn-tp-connect-binance" class="btn-3d btn-3d-sm" style="padding:5px 10px;font-size:10.5px;white-space:nowrap;" onclick="ui.openBinanceModal()">ربط Binance</button>
+            <div id="tp-alerts-list"></div>
+            <span id="tp-alerts-pill" class="hidden">0</span>
+            <div id="tp-loss-guard-detail"></div>
+            <div>المملوك <strong id="tp-total-held" class="num" dir="ltr">$0</strong> <span id="tp-held-summary"></span></div>
+            <div>المحقق <strong id="tp-realized-val" class="num" dir="ltr">$0</strong></div>
+            <input id="tp-session-budget-inp" type="hidden" value="10" />
+            <input id="tp-session-target-inp" type="hidden" value="1" />
+            <span id="tp-session-plan-summary" class="hidden"></span>
+            <button type="button" id="btn-open-quick-flow-tp" class="btn-3d btn-3d-sm" onclick="ui.openQuickDecisionFlow()">جلسة القرار</button>
           </div>
-
-          <!-- 2. مسار ربط الوكلاء الخمسة قبل بدء التداول -->
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:#0B0E12;border:1px solid rgba(255,255,255,0.09);">
-            <div style="min-width:0;">
-              <div style="font-size:10.5px;font-weight:800;color:#CBD5E1;">② ربط الـ 5 وكلاء بمنصاتهم</div>
-              <strong id="tp-ready-agents-txt" style="font-size:11.5px;color:#F8FAFC;">1/5 متصل (المحرك الكمي)</strong>
-            </div>
-            <button type="button" id="btn-tp-connect-agents" class="btn-3d btn-sd-electric-flag btn-3d-sm" style="padding:5px 10px;font-size:10.5px;white-space:nowrap;" onclick="ui.tab('settings');setTimeout(()=>document.getElementById('ai-agents-bridge-section')?.scrollIntoView({behavior:'smooth',block:'start'}),160)">ربط الوكلاء</button>
-          </div>
-
-          <!-- 3. تحديد فترة التداول الموحدة للجلسة (تربط الشارت والصفقات والوكلاء معاً) -->
-          <div style="display:flex;flex-direction:column;gap:5px;padding:7px 10px;border-radius:9px;background:#0B0E12;border:1px solid rgba(20,138,69,0.35);">
-            <div style="font-size:10.5px;font-weight:800;color:#CBD5E1;">③ فترة التداول للجلسة (تُحدّث الشارت والصفقات معاً):</div>
-            <div class="council-hz-seg" style="grid-template-columns:repeat(5,minmax(0,1fr));width:100%;" role="group" aria-label="فترة التداول الموحدة">
-              <button type="button" class="btn-3d btn-3d-sm btn-3d-gold ghz-btn" data-ghz="1H" onclick="ui.setGlobalSessionHorizon('1H')" style="padding:0 4px !important;font-size:10.2px !important;">ساعي 1H</button>
-              <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="24H" onclick="ui.setGlobalSessionHorizon('24H')" style="padding:0 4px !important;font-size:10.2px !important;">يومي 24H</button>
-              <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="7D" onclick="ui.setGlobalSessionHorizon('7D')" style="padding:0 4px !important;font-size:10.2px !important;">أسبوعي 7D</button>
-              <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="30D" onclick="ui.setGlobalSessionHorizon('30D')" style="padding:0 4px !important;font-size:10.2px !important;">شهري 30D</button>
-              <button type="button" class="btn-3d btn-3d-sm ghz-btn" data-ghz="1Y" onclick="ui.setGlobalSessionHorizon('1Y')" style="padding:0 4px !important;font-size:10.2px !important;">سنوي 1Y</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3 بطاقات قياس حية: البينج الحقيقي | مركز التنبيهات | حارس إيقاف الخسارة التلقائي -->
-        <div class="tp-telemetry-grid">
-          <!-- 1. فحص البينج الحقيقي بين سيرفر طوكيو وBinance -->
-          <div id="tp-ping-card" class="tp-tele-card">
-            <span class="ico3d ico-platinum" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-            </span>
-            <div style="flex:1;min-width:0;">
-              <div class="row-between" style="gap:6px;">
-                <strong style="font-size:11.8px;color:#F8FAFC;">بينج طوكيو ↔ Binance</strong>
-                <span id="tp-ping-badge" class="hex-shield num" style="font-size:10px;padding:1px 7px;color:#C9CED6;">جاري الفحص...</span>
-              </div>
-              <div id="tp-ping-detail" class="muted" style="font-size:10.5px;margin-top:4px;line-height:1.45;">يقيس زمن الاستجابة الحقيقي (RTT) للتحقق من دقة التنبؤ قصير الأجل.</div>
-            </div>
-          </div>
-
-          <!-- 2. مركز التنبيهات الحية (فرص الربح + الوصول لأعلى ربح TP أو خطر خسارة SL) -->
-          <div id="tp-alerts-card" class="tp-tele-card">
-            <span class="ico3d ico-crimson" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            </span>
-            <div style="flex:1;min-width:0;">
-              <div class="row-between" style="gap:6px;">
-                <strong style="font-size:11.8px;color:#F8FAFC;">التنبيهات الحية للفرص والمخاطر</strong>
-                <span id="tp-alerts-pill" class="hex-shield num" style="font-size:10px;padding:1px 7px;color:#E52546;border-color:rgba(200,20,52,0.5);">0 نشط</span>
-              </div>
-              <div id="tp-alerts-list" style="margin-top:5px;display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#CBD5E1;"></div>
-            </div>
-          </div>
-
-          <!-- 3. حارس إيقاف التداول التلقائي عند تجاوز حد الخسارة -->
-          <div id="tp-loss-guard-card" class="tp-tele-card">
-            <span class="ico3d ico-emerald" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </span>
-            <div style="flex:1;min-width:0;">
-              <div class="row-between" style="gap:6px;">
-                <strong style="font-size:11.8px;color:#F8FAFC;">حارس إيقاف الخسارة التلقائي</strong>
-                <span id="tp-loss-guard-badge" class="hex-shield num" style="font-size:10px;padding:1px 7px;color:#22C55E;border-color:rgba(20,138,69,0.5);">آمن • التداول مفعّل</span>
-              </div>
-              <div id="tp-loss-guard-detail" class="muted" style="font-size:10.5px;margin-top:4px;line-height:1.45;">يوقف الشراء تلقائياً إذا تجاوزت الخسارة اليومية الحد المسموح (-2.5%).</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ملخص الحافظة والمبلغ المسموح بالتداول فيه الآن -->
-        <div id="tp-wallet-strip" class="capital-clarity-grid" style="margin-bottom:12px;">
-          <div class="capital-clarity-card cap-free">
-            <span class="cap-lbl">الكاش الحر المسموح بالتداول فيه الآن</span>
-            <strong id="tp-free-cash" class="cap-val num" dir="ltr" style="color:#22C55E;">$0 USDT</strong>
-            <span class="cap-hint">متاح فوراً في حافظة Binance Testnet لشراء صفقات جديدة.</span>
-          </div>
-          <div class="capital-clarity-card cap-held">
-            <span class="cap-lbl">إجمالي الحافظة + العملات المملوكة</span>
-            <strong id="tp-total-held" class="cap-val num" dir="ltr">$0</strong>
-            <span id="tp-held-summary" class="cap-hint">عملات مملوكة حالياً قيد المراقبة للبيع وجني الربح.</span>
-          </div>
-          <div class="capital-clarity-card cap-unreal">
-            <span class="cap-lbl">الفرص الحية المؤهلة الآن (ديناميكي)</span>
-            <strong id="tp-dyn-count" class="cap-val num">0 فرصة</strong>
-            <span class="cap-hint">يتغيّر تلقائياً (1 إلى 20) حسب وضع السوق الفعلي وليس عدداً ثابتاً.</span>
-          </div>
-          <div class="capital-clarity-card cap-real">
-            <span class="cap-lbl">الأرباح المحققة الصافية</span>
-            <strong id="tp-realized-val" class="cap-val num" dir="ltr" style="color:#22C55E;">+$0</strong>
-            <span class="cap-hint">أرباح مُحصَّلة فعلياً ومضافة لرصيدك القابل للاستثمار.</span>
-          </div>
-        </div>
-
-        <!-- مخطّط الجلسة التفاعلي: حدد مبلغ الاستثمار والربح المستهدف لتحديث صافي الربح ورأي الوكيل لحظياً -->
-        <div id="tp-session-planner" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-bottom:12px;padding:10px 12px;border-radius:11px;background:rgba(11,14,18,0.9);border:1px solid rgba(255,255,255,0.10);align-items:end;">
-          <div>
-            <label for="tp-session-budget-inp" style="display:block;font-size:10.5px;font-weight:800;color:#CBD5E1;margin-bottom:4px;">مبلغ الاستثمار المخصص لهذه الجلسة (USDT):</label>
-            <input id="tp-session-budget-inp" type="number" min="50" step="500" value="25000" class="holo-inp num" style="width:100%;height:34px;font-size:13px;" oninput="ui.onTodaySessionPlanChange()" />
-          </div>
-          <div>
-            <label for="tp-session-target-inp" style="display:block;font-size:10.5px;font-weight:800;color:#CBD5E1;margin-bottom:4px;">الربح الصافي المستهدف للجلسة (≥ 3% للصفقة):</label>
-            <input id="tp-session-target-inp" type="number" min="10" step="100" value="1000" class="holo-inp num" style="width:100%;height:34px;font-size:13px;" oninput="ui.onTodaySessionPlanChange()" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:3px;">
-            <span style="font-size:10.5px;font-weight:800;color:#94A3B8;">تقدير خطة الجلسة الحية:</span>
-            <strong id="tp-session-plan-summary" class="num" style="font-size:11.8px;color:#22C55E;">صافي متوقع: +$1,088 (عائد 4.35%)</strong>
-          </div>
-        </div>
-
-        <!-- بانر إيقاف التداول التلقائي (يظهر فقط إذا تجاوزت الخسارة الحد المسموح) -->
-        <div id="tp-loss-halt-banner" class="hidden" style="margin-bottom:12px;padding:11px 14px;border-radius:10px;background:rgba(200,20,52,0.16);border:1px solid rgba(200,20,52,0.6);color:#F8FAFC;font-size:12px;font-weight:800;"></div>
-
-        <!-- قائمة الفرص الحية (أولاً فرص البيع المؤهلة ≥ +3% ربح أو SL، ثم فرص الشراء المرتّبة من الأهم للأقل) -->
-        <div id="tp-live-deals-grid" class="tp-deals-grid"></div>
+        </details>
       </section>
 
       <!-- ==============================================================
@@ -3073,6 +3293,7 @@
          التبويب 5 (الجديد): تفاصيل صفقات اليوم + المشتراة والمباعة + الدخل والمستثمر + استثمار الـ 20% للبوتات
          ================================================================ -->
     <main id="sec-daily" class="holo-prism hidden">
+      <div class="su-daily-links"><button type="button" class="su-btn-ghost" onclick="su.go('ledger')">📜 سجل الأوامر</button></div>
       <div id="server-portfolio-strip" class="holo-chamber" style="margin-bottom:8px;font-size:12.5px;">النقد المتاح والمحجوز يظهران بعد الاتصال بالخادم.</div>
       <div class="row-between" style="margin-bottom:8px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -3327,7 +3548,7 @@
         <section class="holo-chamber" style="display:flex;flex-direction:column;gap:6px;">
           <div class="row-between" style="flex-wrap:wrap;gap:5px;">
             <strong style="font-size:13.2px;color:var(--pri);">📒 دفتر الاستثمار المخصص (2,125 ر.س/شهرياً) وجسر Binance الشخصي</strong>
-            <button type="button" id="btn-cfo-log-2125" class="btn-3d btn-3d-sm btn-3d-gold" onclick="ui.logMonthly2125Allocation()">+ تسجيل دفعة 2,125 ر.س (PAPER)</button>
+            <button type="button" id="btn-cfo-log-2125" class="btn-3d btn-3d-sm btn-3d-gold" onclick="ui.logMonthly2125Allocation()">+ تسجيل دفعة 2,125 ر.س (تجريبي)</button>
           </div>
           <div id="cfo-ledger-summary" class="num" style="font-size:11.3px;color:var(--ok);font-weight:800;"></div>
           <div class="cfo-sleeves-grid">
@@ -3348,14 +3569,14 @@
           <!-- جسر مطابقة حساب Binance الشخصي (Read-Only) وبوابات الاعتماد الثماني -->
           <div style="padding:6px 8px;border-radius:8px;background:rgba(201, 206, 214,0.06);border:1px solid rgba(201, 206, 214,0.28);font-size:11px;">
             <div class="row-between" style="flex-wrap:wrap;gap:5px;">
-              <strong>🔐 جسر مطابقة حساب Binance الشخصي (قراءة فقط • معزول عن PAPER)</strong>
+              <strong>🔐 جسر مطابقة حساب Binance الشخصي (قراءة فقط • معزول عن الوضع التجريبي)</strong>
               <div style="display:flex;gap:4px;">
                 <button type="button" class="btn-3d btn-3d-sm" onclick="ui.simulateBinanceReadOnlySync()">🔄 مزامنة قراءة فقط</button>
                 <button type="button" class="btn-3d btn-3d-sm btn-3d-gold" onclick="document.getElementById('modal-binance-vault').classList.remove('hidden')">🔑 خزنة المفاتيح</button>
               </div>
             </div>
             <div id="cfo-bn-bridge-status" class="muted num" style="margin-top:4px;font-size:10.6px;">
-              المساهم التراكمي: SAR 2,125.00 ($566.67) • صافي ربح السوق بعد الرسوم: +SAR 148.50 • بوابة LIVE_SPOT #8: LOCKED (PAPER SAFE)
+              المساهم التراكمي: SAR 2,125.00 ($566.67) • صافي ربح السوق بعد الرسوم: +SAR 148.50 • التداول الحقيقي: مقفل (الوضع التجريبي آمن)
             </div>
           </div>
         </section>
@@ -3573,6 +3794,29 @@
     </main>
 
   <!-- تنقل الجوال السفلي -->
+  <!-- ===== طبقة الواجهة المبسّطة: تنقّل سفلي للجوال + الجولة التعريفية ===== -->
+  <nav id="su-bottomnav" class="su-bottomnav hidden" aria-label="التنقل السفلي">
+    <button type="button" class="su-bn active" data-su-tab="elite90" onclick="su.go('elite90')"><span aria-hidden="true">📈</span><span>الفرص</span></button>
+    <button type="button" class="su-bn" data-su-tab="daily" onclick="su.go('daily')"><span aria-hidden="true">👛</span><span>محفظتي</span></button>
+    <button type="button" class="su-bn" data-su-tab="cfo" onclick="su.go('cfo')"><span aria-hidden="true">💼</span><span>المدير المالي</span></button>
+    <button type="button" class="su-bn su-tab-adv" data-su-adv="1" onclick="su.toggleMenu(event)"><span aria-hidden="true">⋯</span><span>متقدم</span></button>
+  </nav>
+
+  <div id="su-tour" class="su-tour hidden" role="dialog" aria-modal="true" aria-labelledby="su-tour-title">
+    <div class="su-tour-card">
+      <div id="su-tour-count" class="su-tour-count num">الخطوة 1 من 3</div>
+      <div class="su-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h2 id="su-tour-title">مرحبًا بك، نبدأ بثلاث خطوات</h2>
+      <ol class="su-tour-list">
+        <li data-su-step="0"><b class="num">1</b><div><strong>اختر الصفقة</strong><span>تصفّح الفرص المتاحة واختر ما يناسبك.</span></div></li>
+        <li data-su-step="1"><b class="num">2</b><div><strong>راجع الشارت ورأي الوكلاء الخمسة</strong><span>شاهد الرسم البياني وتوصية كل وكيل قبل القرار.</span></div></li>
+        <li data-su-step="2"><b class="num">3</b><div><strong>نفّذ</strong><span>اضغط زر «نفّذ» مرة واحدة، وكل أمر يمرّ على محرك المخاطر قبل الإرسال.</span></div></li>
+      </ol>
+      <button type="button" id="su-tour-next" class="su-btn-primary" onclick="su.tourNext()">ابدأ</button>
+      <button type="button" class="su-btn-link" onclick="su.closeTour()">تخطّي</button>
+    </div>
+  </div>
+
   <nav id="mob-bottom-bar" class="mobile-bottom-nav mobile-only hidden" aria-label="التنقل السفلي في 5 مجموعات">
     <button type="button" class="mob-tab-btn active" data-mob-group="trading" data-mob-tab="elite90" onclick="ui.tab('elite90')"><span>📈</span><span>الفرص</span></button>
     <button type="button" class="mob-tab-btn" data-mob-group="portfolio" data-mob-tab="daily" onclick="ui.tab('daily')"><span>📊</span><span>محفظتي</span></button>
@@ -7535,6 +7779,20 @@
         const savedId = safeStore.get('htb_webauthn_cred_id');
         const email = (document.getElementById('adm-email')?.value || 'majed@trillionaire.sa').trim();
         const rpId = location.hostname || 'localhost';
+        if (rpId === '127.0.0.1') {
+          location.replace('http://localhost:' + (location.port || '8765') + location.pathname + location.search + location.hash);
+          return { ok: false, reason: 'يتم تحويلك إلى http://localhost:8765 ثم اضغط اعتماد البصمة.' };
+        }
+        try {
+          if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+            if (!available) {
+              return { ok: false, reason: 'هذا المتصفح لا يرى Touch ID. افتح Safari على http://localhost:8765 ثم أعد المحاولة.' };
+            }
+          }
+        } catch (_) {
+          return { ok: false, reason: 'تعذّر الوصول إلى بصمة الجهاز من هذه النافذة. افتح Safari على http://localhost:8765.' };
+        }
         try {
           if (forceRegister || !savedId) {
             const cred = await navigator.credentials.create({
@@ -7574,7 +7832,8 @@
           }
         } catch (err) {
           const name = err?.name || '';
-          if (name === 'NotAllowedError') return { ok: false, reason: 'تم إلغاء نافذة بصمة الجهاز أو انتهت المهلة.' };
+          if (name === 'NotAllowedError') return { ok: false, reason: 'تم إلغاء نافذة البصمة أو أن Touch ID غير متاح في هذا المتصفح. افتح Safari على http://localhost:8765.' };
+          if (name === 'SecurityError') return { ok: false, reason: 'نافذة Cursor لا تصل إلى Touch ID، وعنوان 127.0.0.1 مرفوض من آبل. افتح Safari على http://localhost:8765 ثم اضغط اعتماد البصمة.' };
           if (name === 'InvalidStateError') {
             safeStore.set('htb_passkey_ok', '1');
             return { ok: true, mode: 'verify' };
@@ -9574,7 +9833,7 @@
         if (elFree) elFree.textContent = `$${availUsdt.toLocaleString()} USDT`;
         if (elHeld) elHeld.textContent = `$${Math.round(totalEquity).toLocaleString()} (مملوك $${Math.round(heldVal).toLocaleString()})`;
         if (elHeldSum) elHeldSum.textContent = ownedSyms.length ? `المملوك: ${ownedSyms.join(' • ')} (${waitingSells.length} قيد انتظار ≥3% ربح)` : 'لا توجد عملات مملوكة حالياً.';
-        if (elDyn) elDyn.textContent = `${eligibleSells.length + dynamicBuyDeals.length} فرصة (${eligibleSells.length} بيع ≥3% + ${dynamicBuyDeals.length} شراء)`;
+        if (elDyn) elDyn.textContent = `${eligibleSells.length + dynamicBuyDeals.length} فرصة`;
         if (elReal) elReal.textContent = `${realized >= 0 ? '+' : '-'}$${Math.abs(Math.round(realized)).toLocaleString()}`;
 
         const bindings = (Array.isArray(state.agentBindings) && state.agentBindings.length === 5)
@@ -9586,23 +9845,15 @@
           const freed = Math.round(Number(s.qty) * curPx);
           const isLoss = Boolean(s.eligibleForStopLoss);
           return `
-            <article id="tp-sell-${s.sym}" class="tp-deal-card is-sell-alert">
-              <div class="row-between" style="gap:8px;">
-                <div>
-                  <span class="hex-shield" style="font-size:10px;color:${isLoss ? '#E52546' : '#22C55E'};border-color:${isLoss ? 'rgba(200,20,52,0.55)' : 'rgba(20,138,69,0.55)'};">${isLoss ? 'تنبيه حماية من الخسارة (SL)' : 'جني ربح مؤهل (≥ +3.0%)'}</span>
-                  <h3 style="margin:5px 0 0;font-size:16px;color:#FFFFFF;">${s.sym} • رصيدك: <span class="num">${s.qty}</span></h3>
-                </div>
-                <div style="text-align:left;">
-                  <div class="muted" style="font-size:10px;">صافي الربح / الخسارة</div>
-                  <strong class="num" dir="ltr" style="font-size:16px;color:${isLoss ? '#E52546' : '#22C55E'};">${s.pnlUsd >= 0 ? '+' : '-'}$${Math.abs(Math.round(s.pnlUsd)).toLocaleString()} (${s.pnlPct >= 0 ? '+' : ''}${s.pnlPct.toFixed(2)}%)</strong>
+            <article id="tp-sell-${s.sym}" class="tp-deal-card opp-card">
+              <div>
+                <div class="opp-kicker" style="color:${isLoss ? '#E52546' : '#22C55E'}">${isLoss ? 'حماية من الخسارة' : 'جني ربح'}</div>
+                <h3>${s.sym}</h3>
+                <p class="opp-reason">السعر $${curPx.toLocaleString()} • النتيجة ${s.pnlUsd >= 0 ? '+' : '-'}$${Math.abs(Math.round(s.pnlUsd)).toLocaleString()} (${s.pnlPct.toFixed(2)}%). البيع من المحفظة.</p>
+                <div class="opp-actions">
+                  <button type="button" class="btn-3d btn-3d-buy" data-sp-open-portfolio="1">عرض المركز</button>
                 </div>
               </div>
-              <div class="qdf-metrics-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-                <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">سعر الشراء</div><strong class="num" dir="ltr" style="font-size:12px;">$${Number(s.entryPrice || curPx).toLocaleString()}</strong></div>
-                <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">السعر الحالي</div><strong class="num" dir="ltr" style="font-size:12px;color:#22C55E;">$${curPx.toLocaleString()}</strong></div>
-                <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">الكاش المحرّر</div><strong class="num" dir="ltr" style="font-size:12px;">$${freed.toLocaleString()}</strong></div>
-              </div>
-              <button type="button" class="btn-3d btn-3d-sm" style="height:38px;width:100%;font-size:12px;font-weight:800;" data-sp-open-portfolio="1">عرض المركز للبيع</button>
             </article>
           `;
         }).join('');
@@ -9614,96 +9865,49 @@
           const adjSlPct = Number(d.slPct || 0.012) * ghzMeta.slMult;
           const adjTpPrice = +(Number(d.price || 0) * (1 + adjTpPct)).toFixed(d.price < 10 ? 3 : 2);
           const adjSlPrice = +(Number(d.price || 0) * (1 - adjSlPct)).toFixed(d.price < 10 ? 3 : 2);
-          const feesEst = +(investAmt * 0.0015).toFixed(2);
-          const netExpProfit = Math.max(0, Math.round(investAmt * adjTpPct - feesEst));
-          const sharePct = availUsdt > 0 ? (investAmt / availUsdt) * 100 : 100;
+          const quoteUsd = Math.min(10, Math.max(5, Number(investAmt) || 10));
+          const sharePct = availUsdt > 0 ? (quoteUsd / availUsdt) * 100 : 100;
           const doneToday = todayLog.find((t) => t.dealId === d.id || t.sym === d.sym);
-          const verifiedPack = (state.liveCouncilByDeal && (state.liveCouncilByDeal[`${d.id}_TODAY`] || state.liveCouncilByDeal[`${d.id}_1H`])) || null;
-
-          // تقييم ديناميكي لوكيل «الميزان» يتغيّر لحظياً كلما غيّر المستخدم مبلغ الاستثمار!
-          const mizanValid = investAmt > 0 && investAmt <= availUsdt;
+          const mizanValid = quoteUsd > 0 && (availUsdt <= 0 ? false : quoteUsd <= availUsdt);
           const mizanScoreDyn = !mizanValid ? null
             : (sharePct <= 15 ? Math.round(quantClip(92 - sharePct * 0.6, 78, 96))
               : (sharePct <= 25 ? Math.round(quantClip(74 - (sharePct - 15) * 1.2, 60, 74)) : 48));
-          const mizanStatusDyn = !mizanValid ? 'مبلغ غير صالح'
-            : (sharePct <= 15 ? `موافق (${sharePct.toFixed(1)}%)`
-              : (sharePct <= 25 ? `حذر (${sharePct.toFixed(1)}%)` : `رافض (${sharePct.toFixed(1)}%)`));
+          const mizanStatusDyn = !mizanValid
+            ? `الأمر ${quoteUsd} USDT، والمتاح $${Math.round(availUsdt)}`
+            : (sharePct <= 15 ? 'موافق'
+              : (sharePct <= 25 ? 'حذر' : 'رافض'));
           const mizanColDyn = !mizanValid || sharePct > 25 ? '#E52546' : (sharePct <= 15 ? '#22C55E' : '#F59E0B');
 
           const canBuy = !lossHalted && !doneToday && mizanValid;
           const prefTimeLabel = ghzMeta.label;
 
-          const agentChips = bindings.map((b, idx) => {
-            if (idx === 3) {
-              return `
-                <div class="tp-ag-chip" style="border-color:${mizanColDyn === '#22C55E' ? 'rgba(20,138,69,0.5)' : 'rgba(200,20,52,0.5)'};">
-                  <span style="font-size:9.5px;font-weight:800;color:#F1F5F9;">${b.agentName.split('(')[0].trim()}</span>
-                  <span style="font-size:8.5px;color:#94A3B8;">كمّي محلي</span>
-                  <strong class="num" style="font-size:11.5px;color:${mizanColDyn};">${mizanScoreDyn !== null ? mizanScoreDyn + '%' : '—'}</strong>
-                  <span style="font-size:8.2px;color:${mizanColDyn};">${mizanStatusDyn}</span>
-                </div>
-              `;
-            }
-            const va = verifiedPack && Array.isArray(verifiedPack.agents) ? verifiedPack.agents.find((x) => Number(x.agentIndex) === idx) : null;
-            const isCloudLive = va && va.mode === 'LIVE_CLOUD';
-            const statusLbl = isCloudLive
-              ? `حي ${va.latencyMs || 0}ms`
-              : (b.connected ? 'مربوط (اضغط توثيق)' : 'غير مفعّل');
-            const scoreTxt = va && Number.isFinite(Number(va.score)) ? `${Math.round(Number(va.score))}%` : '—';
-            const chipCol = isCloudLive ? '#22C55E' : '#94A3B8';
-            return `
-              <div class="tp-ag-chip" style="border-color:${isCloudLive ? 'rgba(20,138,69,0.55)' : 'rgba(255,255,255,0.09)'};">
-                <span style="font-size:9.5px;font-weight:800;color:#F1F5F9;">${b.agentName.split('(')[0].trim()}</span>
-                <span style="font-size:8.5px;color:#94A3B8;">${b.providerShort}</span>
-                <strong class="num" style="font-size:11.5px;color:${chipCol};">${scoreTxt}</strong>
-                <span style="font-size:8.2px;color:${chipCol};">${statusLbl}</span>
-              </div>
-            `;
-          }).join('');
+          const pairName = (d.name.split('•')[1] || d.name).trim();
+          const mizanLine = `الميزان: ${mizanStatusDyn}${mizanScoreDyn !== null ? ' • ' + mizanScoreDyn + '%' : ''}`;
 
           return `
-            <article id="tp-buy-${d.id}" class="tp-deal-card">
-              <div class="row-between" style="gap:8px;">
-                <div>
-                  <span class="hex-shield num" style="font-size:10px;color:#22C55E;border-color:rgba(20,138,69,0.5);">الأولوية #${rankIdx + 1} • الإطار: ${prefTimeLabel}</span>
-                  <h3 style="margin:5px 0 0;font-size:16px;color:#FFFFFF;">${d.sym} <span class="muted" style="font-size:12px;">(${(d.name.split('•')[1] || d.name).trim()})</span></h3>
-                </div>
-                <div style="text-align:left;">
-                  <div class="muted" style="font-size:10px;">السعر الحالي</div>
-                  <strong class="num" dir="ltr" style="font-size:16.5px;color:#FFFFFF;">$${Number(d.price || 0).toLocaleString()}</strong>
-                </div>
-              </div>
-              <div class="qdf-metrics-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-                <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">هدف الربح (≥ 3%)</div><strong class="num" dir="ltr" style="font-size:12px;color:#22C55E;">$${adjTpPrice} (+${(adjTpPct * 100).toFixed(2)}%)</strong></div>
-                <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">وقف الخسارة SL</div><strong class="num" dir="ltr" style="font-size:12px;color:#E52546;">$${adjSlPrice} (-${(adjSlPct * 100).toFixed(2)}%)</strong></div>
-                <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">صافي الربح المتوقع</div><strong class="num" dir="ltr" style="font-size:12.5px;color:#22C55E;">+$${netExpProfit.toLocaleString()}</strong></div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:#0A0D10;border:1px solid rgba(255,255,255,0.08);">
-                <span style="font-size:10.5px;font-weight:800;color:#CBD5E1;">مبلغ الاستثمار (عدّل لترى الربح ورأي الميزان):</span>
-                <div style="display:flex;align-items:center;gap:4px;">
-                  <button type="button" class="admin-amt-btn" onclick="ui.setTodayDealInvest('${d.id}', ${Math.max(100, investAmt - 1000)})">−</button>
-                  <input type="number" class="admin-amt-inp num" value="${investAmt}" min="50" step="500" style="width:82px;font-size:12px;" onchange="ui.setTodayDealInvest('${d.id}', this.value)" />
-                  <button type="button" class="admin-amt-btn" onclick="ui.setTodayDealInvest('${d.id}', ${investAmt + 1000})">+</button>
-                </div>
-              </div>
+            <article id="tp-buy-${d.id}" class="tp-deal-card opp-card">
               <div>
-                <div class="row-between" style="margin-bottom:4px;">
-                  <span style="font-size:10.3px;font-weight:800;color:#CBD5E1;">رأي الـ 5 وكلاء (موثّق بوقت البينج — يتغيّر الميزان مع المبلغ):</span>
+                <div class="opp-kicker">#${rankIdx + 1} • ${prefTimeLabel} • ثقة ${d.conf}%</div>
+                <h3>${pairName} <span class="num" dir="ltr" style="font-size:15px;color:#C9CED6;">${d.sym} $${Number(d.price || 0).toLocaleString()}</span></h3>
+                <canvas data-opp-chart="${d.id}" width="680" height="168" aria-hidden="true"></canvas>
+                <p class="opp-reason">الهدف +${(adjTpPct * 100).toFixed(1)}% عند $${adjTpPrice}. الوقف −${(adjSlPct * 100).toFixed(1)}% عند $${adjSlPrice}.</p>
+                <p class="opp-agent">${mizanLine}</p>
+                <div class="opp-actions">
+                  ${doneToday
+                    ? `<button type="button" class="btn-3d btn-3d-buy" data-sp-open-portfolio="1">عرض المركز</button>`
+                    : `<button type="button" class="btn-3d btn-3d-buy" ${canBuy ? '' : 'disabled'} style="${canBuy ? '' : 'opacity:0.45;cursor:not-allowed;'}" data-sp-buy="${d.id}">نفّذ · <span dir="ltr">${quoteUsd} USDT</span></button>`}
+                  <button type="button" class="btn-3d btn-3d-sm" onclick="ui.openDealChart('${d.id}')">الشارت ورأي الوكلاء الخمسة</button>
                 </div>
-                <div class="tp-agents-verify-strip">${agentChips}</div>
-              </div>
-              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.75fr;gap:6px;">
-                ${doneToday
-                  ? `<button type="button" class="btn-3d" disabled style="height:36px;opacity:0.55;cursor:not-allowed;">تم التنفيذ اليوم ✓</button>`
-                  : `<button type="button" class="btn-3d btn-3d-buy" ${canBuy ? '' : 'disabled'} style="height:36px;font-size:11px;font-weight:800;${canBuy ? '' : 'opacity:0.45;cursor:not-allowed;'}" data-sp-buy="${d.id}">شراء ($${investAmt.toLocaleString()})</button>`}
-                <button type="button" id="tp-verify-btn-${d.id}" class="btn-3d btn-sd-electric-flag" style="height:36px;font-size:10.5px;font-weight:800;" onclick="ui.verifyDealFiveAgentsLive('${d.id}')">توثيق الـ 5 وكلاء</button>
-                <button type="button" class="btn-3d" style="height:36px;font-size:10.5px;font-weight:800;" onclick="ui.openDealChart('${d.id}')">الشموع</button>
               </div>
             </article>
           `;
         }).join('');
 
-        grid.innerHTML = (sellCardsHtml + buyCardsHtml) || `<div class="muted" style="grid-column:1/-1;text-align:center;padding:24px;">لا توجد فرص مؤهلة حالياً حسب شروط السوق (≥ +3.0% ربح متوقع) — سيصلك تنبيه فور ظهور فرصة مرتفعة.</div>`;
+        grid.innerHTML = (sellCardsHtml + buyCardsHtml) || `<div class="muted" style="padding:28px 8px;font-size:14px;">لا توجد فرصة مؤهلة على هذا الأفق.</div>`;
+        grid.querySelectorAll('canvas[data-opp-chart]').forEach((cv) => {
+          const deal = ALL_CANDIDATE_DEALS.find((x) => x.id === cv.getAttribute('data-opp-chart'));
+          if (deal) drawCandlestickCanvas(cv, deal, 22, '1h', false);
+        });
       },
 
       setLongTermHorizon(hz) {
@@ -9839,6 +10043,280 @@
       <div id="nexthour-modal-body"></div>
     </div>
   </div>
+
+  <script>
+  /* =====================================================================
+     طبقة الواجهة المبسّطة — السوداني تريليونير (SUDANESE TRILLIONAIRE)
+     طبقة عرض فقط: لا تغيّر منطق الأوامر أو المخاطر أو الحدود. زر «نفّذ» يستخدم نفس
+     معالج الشراء الحالي (data-sp-buy) ونفس حالات «جارٍ التحقق» / «عرض المركز».
+     ===================================================================== */
+  (function suSimpleLayer() {
+    'use strict';
+    var html = document.documentElement;
+    var LS_TOUR = 'su_tour_done_v1';
+    var LS_FULL = 'su_full_ui_v1';
+    var PRIMARY = ['elite90', 'daily', 'cfo'];
+    var ls = {
+      get: function (k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+      set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
+    };
+    var $ = function (id) { return document.getElementById(id); };
+    if (ls.get(LS_FULL) !== '1') html.classList.add('su-on');
+
+    var oppIdx = 0;
+    var oppCurId = null;
+    var tourStep = 0;
+
+    function getUi() { return (typeof window.ui === 'object' && window.ui) ? window.ui : null; }
+    function getState() { try { return (typeof state === 'object' && state) ? state : null; } catch (_) { return null; } }
+
+    function closeMenu() { var m = $('su-adv-menu'); if (m) m.classList.add('hidden'); }
+
+    function syncTabs(id) {
+      var isPrimary = PRIMARY.indexOf(id) !== -1;
+      document.querySelectorAll('[data-su-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-su-tab') === id); });
+      document.querySelectorAll('[data-su-adv]').forEach(function (b) { b.classList.toggle('active', !isPrimary); });
+    }
+
+    // ---------- الجولة التعريفية ----------
+    function renderTour() {
+      var labels = ['ابدأ', 'التالي', 'تم، لنبدأ'];
+      var cnt = $('su-tour-count'); if (cnt) cnt.textContent = 'الخطوة ' + (tourStep + 1) + ' من 3';
+      document.querySelectorAll('#su-tour .su-dots i').forEach(function (d, i) { d.classList.toggle('on', i === tourStep); });
+      document.querySelectorAll('#su-tour [data-su-step]').forEach(function (li) { li.classList.toggle('on', Number(li.getAttribute('data-su-step')) === tourStep); });
+      var nx = $('su-tour-next'); if (nx) nx.textContent = labels[tourStep];
+    }
+
+    // ---------- بطاقة فرصة واحدة في كل مرة ----------
+    function oppCards() {
+      var grid = $('tp-live-deals-grid');
+      if (!grid) return [];
+      return Array.prototype.filter.call(grid.children, function (el) { return el.classList && el.classList.contains('opp-card'); });
+    }
+    function applyPager() {
+      var cards = oppCards();
+      var pager = $('su-opp-pager');
+      var n = cards.length;
+      if (!n) { if (pager) pager.classList.add('hidden'); return; }
+      var idx = oppCurId ? cards.findIndex(function (c) { return c.id === oppCurId; }) : -1;
+      if (idx < 0) idx = Math.min(Math.max(oppIdx, 0), n - 1);
+      oppIdx = idx;
+      oppCurId = cards[idx].id || null;
+      cards.forEach(function (c, i) { c.classList.toggle('su-hide', i !== idx); });
+      if (pager) {
+        pager.classList.toggle('hidden', n < 2);
+        var pos = $('su-opp-pos'); if (pos) pos.textContent = 'الفرصة ' + (idx + 1) + ' من ' + n;
+        var prev = pager.querySelector('[data-su-pg="-1"]'); if (prev) prev.disabled = idx === 0;
+        var next = pager.querySelector('[data-su-pg="1"]'); if (next) next.disabled = idx === n - 1;
+      }
+    }
+
+    // ---------- إخفاء المصطلحات التقنية عن الشاشات الرئيسية (نص العرض فقط) ----------
+    var JARGON = [
+      [/Argon2id\s*\(64MB,\s*t=3(?:,\s*Salt)?\)\s*(?:\+\s*Passkey)?/g, 'تشفير قوي'],
+      [/Argon2id/g, 'تشفير قوي'],
+      [/PBKDF2-HMAC-SHA256|HMAC-SHA256|HMAC/g, 'توقيع آمن'],
+      [/Ed25519/g, 'مفتاح توقيع'],
+      [/recvWindow\s*\d*\s*(?:ms)?/g, 'مهلة الطلب'],
+      [/Idempotent(?:\s*Replay)?/gi, 'بدون تكرار'],
+      [/clientOrderId/g, 'رقم الأمر'],
+      [/PostgreSQL/g, 'قاعدة البيانات'],
+      [/Binance\s+Spot\s+Testnet/g, 'حساب Binance التجريبي'],
+      [/\bTESTNET\b|\bTestnet\b/g, 'تجريبي'],
+      [/\bPAPER SAFE\b/g, 'تجريبي آمن'],
+      [/LIVE_SPOT(?:\s*#\d+)?|LIVE_CLOUD|\bLIVE\b/g, 'حقيقي'],
+      [/\bPAPER\b/g, 'تجريبي'],
+      [/\bLOCKED\b/g, 'مقفل']
+    ];
+    var JARGON_TEST = /Argon2id|HMAC|Ed25519|recvWindow|Idempotent|clientOrderId|PostgreSQL|Testnet|TESTNET|PAPER|LIVE|LOCKED/i;
+    function rewriteText(node) {
+      if (!html.classList.contains('su-on')) return;
+      var v = node.nodeValue;
+      if (!v || !JARGON_TEST.test(v)) return;
+      var p = node.parentNode;
+      if (p && /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|CODE)$/.test(p.nodeName)) return;
+      var out = v;
+      for (var i = 0; i < JARGON.length; i++) out = out.replace(JARGON[i][0], JARGON[i][1]);
+      if (out !== v) node.nodeValue = out;
+    }
+    function rewriteTree(root) {
+      if (!root) return;
+      if (root.nodeType === 3) { rewriteText(root); return; }
+      if (root.nodeType !== 1) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var n; while ((n = w.nextNode())) rewriteText(n);
+    }
+    var JARGON_ROOTS = ['today-path-view', 'sec-daily', 'sec-cfo', 'toast-msg', 'sovereign-login-gate'];
+    function watchJargon() {
+      JARGON_ROOTS.forEach(function (id) {
+        var root = $(id);
+        if (!root) return;
+        rewriteTree(root);
+        new MutationObserver(function (muts) {
+          muts.forEach(function (m) {
+            if (m.type === 'characterData') rewriteText(m.target);
+            else m.addedNodes.forEach(rewriteTree);
+          });
+        }).observe(root, { childList: true, subtree: true, characterData: true });
+      });
+    }
+
+    // ---------- الشريط العلوي: الرصيد + ربح اليوم + حالة المخاطر + الوضع ----------
+    function isLiveMode() {
+      var s = getState();
+      if (!s) return false;
+      var armed = !!(s.serverBudget && s.serverBudget.live_armed);
+      return armed || String(s.tradingMode || '').toUpperCase() === 'LIVE';
+    }
+    function syncTopbar() {
+      var s = getState();
+      var bal = $('su-balance');
+      if (bal) {
+        var raw = ($('tp-free-cash') && $('tp-free-cash').textContent) || '';
+        var num = raw.replace(/[^\d.,\-]/g, '');
+        if (!num && s && Number.isFinite(Number(s.equity))) num = Math.max(0, Math.round(Number(s.equity))).toLocaleString('en-US');
+        bal.textContent = num || '0';
+      }
+      var pnl = $('su-pnl');
+      if (pnl) {
+        var pv = (($('kpi-daily-realized') && $('kpi-daily-realized').textContent) || '+$0.00').trim();
+        pnl.textContent = pv;
+        var neg = /^[-−]/.test(pv);
+        var zero = !/[1-9]/.test(pv);
+        pnl.classList.toggle('su-neg', neg && !zero);
+        pnl.classList.toggle('su-pos', !neg && !zero);
+      }
+      var rk = $('su-risk'), rkTxt = $('su-risk-txt');
+      if (rk && rkTxt) {
+        var lg = (($('tp-loss-guard-badge') && $('tp-loss-guard-badge').textContent) || 'آمن').trim();
+        var halted = /^متوقف/.test(lg) || !!(s && s.killSwitch);
+        rkTxt.textContent = halted ? 'متوقف' : 'آمن';
+        rk.title = lg;
+        rk.classList.toggle('su-risk-bad', halted);
+        rk.classList.toggle('su-risk-ok', !halted);
+      }
+      var live = isLiveMode();
+      var banner = $('su-demo-banner'); if (banner) banner.classList.toggle('su-show', !live);
+      var pill = $('su-mode-pill');
+      if (pill) { pill.textContent = live ? 'حقيقي' : 'تجريبي'; pill.classList.toggle('su-live', live); }
+    }
+
+    var su = {
+      go: function (id) {
+        closeMenu();
+        var u = getUi(); if (!u) return;
+        if (id === 'elite90') {
+          u.tab('elite90');
+          try { u.setExecWorkspaceMode('today'); } catch (_) {}
+        } else {
+          u.tab(id);
+        }
+      },
+      closeMenu: closeMenu,
+      toggleMenu: function (ev) {
+        if (ev) ev.stopPropagation();
+        var m = $('su-adv-menu'); if (m) m.classList.toggle('hidden');
+      },
+      showOps: function () {
+        html.classList.add('su-show-ops');
+        su.go('elite90');
+        var d = document.querySelector('#today-path-view > .opp-more');
+        if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 90); }
+      },
+      openExecMode: function (mode) {
+        closeMenu();
+        var u = getUi(); if (!u) return;
+        u.tab('elite90');
+        try { u.setExecWorkspaceMode(mode); } catch (_) {}
+      },
+      toggleFull: function () {
+        closeMenu();
+        var on = html.classList.toggle('su-on');
+        ls.set(LS_FULL, on ? '0' : '1');
+        var t = $('su-full-toggle'); if (t) t.textContent = on ? '🧩 عرض الواجهة الكاملة' : '✨ الواجهة المبسّطة';
+        if (on) { applyPager(); JARGON_ROOTS.forEach(function (id) { rewriteTree($(id)); }); }
+        else oppCards().forEach(function (c) { c.classList.remove('su-hide'); });
+        var u = getUi();
+        setTimeout(function () { try { if (u) u.renderAllCardCandles(); } catch (_) {} }, 60);
+      },
+      openTour: function () {
+        closeMenu();
+        tourStep = 0; renderTour();
+        var t = $('su-tour'); if (t) t.classList.remove('hidden');
+      },
+      closeTour: function () {
+        var t = $('su-tour'); if (t) t.classList.add('hidden');
+        ls.set(LS_TOUR, '1');
+      },
+      tourNext: function () {
+        if (tourStep < 2) { tourStep++; renderTour(); return; }
+        su.closeTour();
+        su.go('elite90');
+      },
+      oppStep: function (d) {
+        var cards = oppCards(); if (!cards.length) return;
+        oppIdx = Math.min(Math.max(oppIdx + d, 0), cards.length - 1);
+        oppCurId = cards[oppIdx].id || null;
+        applyPager();
+        var card = cards[oppIdx];
+        if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    window.su = su;
+
+    // ---------- ربط خفيف بالدوال الحالية (بدون تغيير منطقها) ----------
+    var u0 = getUi();
+    if (u0) {
+      var origTab = u0.tab;
+      u0.tab = function (id) { var r = origTab.apply(this, arguments); syncTabs(id); return r; };
+      var origUnlock = u0.unlockCockpit;
+      u0.unlockCockpit = function () {
+        var r = origUnlock.apply(this, arguments);
+        var bn = $('su-bottomnav'); if (bn) bn.classList.remove('hidden');
+        var s = getState(); syncTabs((s && s.activeTab) || 'elite90');
+        syncTopbar();
+        if (ls.get(LS_TOUR) !== '1' && html.classList.contains('su-on')) setTimeout(su.openTour, 650);
+        return r;
+      };
+      var origLock = u0.lockCockpit;
+      u0.lockCockpit = function () {
+        closeMenu();
+        var bn = $('su-bottomnav'); if (bn) bn.classList.add('hidden');
+        var t = $('su-tour'); if (t) t.classList.add('hidden');
+        return origLock.apply(this, arguments);
+      };
+      var origSetMode = u0.setGatePassMode;
+      u0.setGatePassMode = function (mode) {
+        var r = origSetMode.apply(this, arguments);
+        if (mode === 'setup') { var adv = $('su-gate-adv'); if (adv) adv.open = true; }
+        return r;
+      };
+    }
+
+    document.addEventListener('click', function (ev) {
+      var m = $('su-adv-menu');
+      if (!m || m.classList.contains('hidden')) return;
+      if (m.contains(ev.target) || (ev.target.closest && ev.target.closest('[data-su-adv]'))) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      closeMenu();
+      var t = $('su-tour'); if (t && !t.classList.contains('hidden')) su.closeTour();
+    });
+
+    var grid = $('tp-live-deals-grid');
+    if (grid) new MutationObserver(applyPager).observe(grid, { childList: true });
+    applyPager();
+    watchJargon();
+    syncTopbar();
+    setInterval(syncTopbar, 1500);
+    var st0 = getState();
+    if (st0 && st0.authenticated) { var bn0 = $('su-bottomnav'); if (bn0) bn0.classList.remove('hidden'); }
+    syncTabs((st0 && st0.activeTab) || 'elite90');
+    var ft = $('su-full-toggle'); if (ft && !html.classList.contains('su-on')) ft.textContent = '✨ الواجهة المبسّطة';
+  })();
+  </script>
 
 </body>
 </html>
