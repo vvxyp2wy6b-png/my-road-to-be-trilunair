@@ -1970,7 +1970,7 @@
                  linear-gradient(180deg,#050A15 0%,#0A1530 100%);
       position:relative;z-index:2;
     }
-    .su-gate .su-gate-shell{width:min(440px,100%);background:transparent;border:0;box-shadow:none;padding:10px 4px;gap:16px}
+    .su-gate .su-gate-shell{width:min(1120px,100%);background:transparent;border:0;box-shadow:none;padding:10px 4px;gap:16px}
     .su-brand{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
     .su-logo{width:66px;height:66px;border-radius:19px;display:grid;place-items:center;
       background:linear-gradient(135deg,#46A3FF 0%,#1560E6 100%);
@@ -2127,6 +2127,7 @@
     .su-opp-pager.hidden{display:none !important}
     html:not(.su-on) .su-opp-pager{display:none !important}
     .su-pg-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--su-border2);background:var(--su-glass2);color:#fff;font:900 20px/1 'Cairo',sans-serif;cursor:pointer}
+    .su-pg-btn{display:grid;place-items:center;padding:0}
     .su-pg-btn:disabled{opacity:.35;cursor:default}
     html.su-on .holo-prism{border-radius:var(--su-radius)}
     .su-daily-links{display:flex;justify-content:flex-end;margin-bottom:8px}
@@ -2189,7 +2190,7 @@
     html.su-nogl .su-flag-gl{display:none}
     .su-flag-fb{display:none;position:absolute;inset:0;opacity:.62;
       background:linear-gradient(45deg,#0B0D12 0 31%,#060B17 31% 32.2%,#EEF3FA 32.2% 65.8%,#060B17 65.8% 67%,#D21034 67% 100%)}
-    .su-flag-fb::before{content:"";position:absolute;inset:0;background:#007229;clip-path:polygon(100% 100%,100% 38%,38% 100%)}
+    .su-flag-fb::before{content:"";position:absolute;inset:0;background:#007229;clip-path:polygon(34% 34%,145% 55%,55% 145%)}
     .su-flag-fb::after{content:"";position:absolute;inset:-20%;background:linear-gradient(135deg,transparent 40%,rgba(205,225,255,.28) 50%,transparent 60%);background-size:240% 100%;animation:suFbSheen 12s linear infinite}
     @keyframes suFbSheen{from{transform:translate(-18%,18%)}to{transform:translate(18%,-18%)}}
     html.su-nogl .su-flag-fb{display:block}
@@ -2200,34 +2201,64 @@
     html.su-on .su-gate.login-gate-screen{background:none}
     html.su-on .holo-stage{background:transparent}
 
-    /* ---------- العلامة: SUDANESE TRILLIONAIRE بالإنجليزية فقط + أعلام ---------- */
-    .su-wordmark{margin:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;
-      font-family:'Montserrat','Inter','Cairo',sans-serif;font-weight:900;text-transform:uppercase;line-height:1.04;
-      font-size:clamp(28px,8.4vw,40px);letter-spacing:.14em;color:#fff;text-shadow:0 4px 28px rgba(47,140,255,.45)}
-    .su-wm-line{display:flex;align-items:center;gap:.32em;white-space:nowrap}
-    .su-wm-line.l2{margin-top:.8em}
-    .su-ire{position:relative;display:inline-block}
-    .su-ire .su-flag-flutter{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:1.5em;height:.94em;margin-bottom:.1em;-webkit-text-fill-color:initial}
-    .su-wm-line.l2{background:linear-gradient(90deg,#8CC4FF,#2F8CFF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-    .su-wm-line.l2 .su-flag-flutter{-webkit-text-fill-color:initial}
-    .su-flag-ico{height:.66em;width:1.32em;flex:0 0 auto;border-radius:.07em;box-shadow:0 3px 12px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12);display:block}
+    /* ---------- العلامة: TRILLIONAIRE مجسّم ثلاثي الأبعاد + علم واحد + جرس ---------- */
+    .su-hero{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+    .su-hero-top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(10px,2vw,28px);max-width:100%}
+    .su-wordmark{margin:0;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,22px);max-width:100%}
+    .su-title3d{position:relative;isolation:isolate;display:inline-block;padding:.06em .14em .16em .06em;
+      font-family:'Cairo','Inter',sans-serif;font-weight:900;text-transform:uppercase;line-height:1;white-space:nowrap;
+      font-size:clamp(26px,7.1vw,86px);letter-spacing:.05em;color:transparent}
+    .su-title3d::before{content:attr(data-t);position:absolute;left:.06em;top:.06em;z-index:-1;pointer-events:none;
+      color:#0B3A8C;white-space:nowrap;letter-spacing:inherit;
+      text-shadow:.012em .014em 0 #0E4BAE,.024em .028em 0 #0D45A2,.036em .042em 0 #0C3F96,.048em .056em 0 #0B398A,.06em .07em 0 #0A337E,.072em .084em 0 #092D72,.084em .098em 0 #082766,.096em .112em 0 #07215A,.108em .126em 0 #061C4E,.12em .14em 0 #051642,.14em .26em .12em rgba(2,6,20,.55),.18em .42em .35em rgba(2,6,20,.55)}
+    .su-t-fill{position:relative;display:inline-block;color:transparent;
+      background:linear-gradient(180deg,#FFFFFF 0%,#EAF3FF 28%,#A9D2FF 55%,#4A9BFF 80%,#2A7BF0 100%);
+      -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -.012em 0 rgba(235,245,255,.9))}
+    .su-t-fill::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;white-space:nowrap;letter-spacing:inherit;
+      color:transparent;-webkit-text-stroke:0;
+      background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) 140% 0/260% 100% no-repeat;
+      -webkit-background-clip:text;background-clip:text;animation:suTitleSweep 6.5s ease-in-out infinite}
+    @keyframes suTitleSweep{0%,12%{background-position:140% 0}58%,100%{background-position:-60% 0}}
+    @media (prefers-reduced-motion:reduce){.su-t-fill::after{animation:none;background:none}}
+    .su-hero-flag{display:block;width:clamp(34px,5.2vw,74px);flex:0 0 auto}
+    .su-hero-flag .su-flag-flutter{width:100%;height:auto;aspect-ratio:1.6;display:block}
+    .su-hero .su-logo{width:clamp(44px,5vw,66px);height:clamp(44px,5vw,66px);border-radius:clamp(13px,1.6vw,19px);flex:0 0 auto}
+    .su-hero .su-logo svg{width:52%;height:52%}
+    .su-bell{position:relative}
     .su-flag-flutter{height:.86em;width:1.38em;flex:0 0 auto;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
     .su-tagline{display:block;margin:12px 0 0;max-width:26em;text-align:center;color:#C3D2EE;font:700 17px/1.9 'Cairo',sans-serif;text-shadow:0 1px 10px rgba(5,10,22,.9)}
     .su-tb-brand{min-width:0;flex-wrap:wrap}
     .su-tb-word{display:flex;align-items:center;gap:.5em;font-family:'Montserrat','Inter','Cairo',sans-serif;font-weight:900;font-size:15px;letter-spacing:.2em;color:#fff;white-space:nowrap}
-        .su-tb-word{padding-top:.85em}
-    .su-tb-word .su-ire .su-flag-flutter{width:1.5em;height:.94em}
+        
     @media (max-width:820px){.su-tb-word{font-size:11.5px;letter-spacing:.12em;gap:.4em}.su-topbar>*{min-width:0}}
     html.su-on .su-gate-foot{text-shadow:0 1px 6px #050A16,0 0 12px #050A16}
-    @media (min-width:1024px){
-      html:not([data-layout="mobile"]) .su-gate .su-gate-shell{width:min(1180px,100%);display:grid;grid-template-columns:1fr 440px;grid-template-areas:"brand card" "brand adv" "brand foot";column-gap:96px;row-gap:16px;align-items:center}
-      html:not([data-layout="mobile"]) .su-gate .su-brand{grid-area:brand;align-items:flex-start;text-align:right}
-      html:not([data-layout="mobile"]) .su-gate .su-login-card{grid-area:card}
-      html:not([data-layout="mobile"]) .su-gate .su-gate-adv{grid-area:adv}
-      html:not([data-layout="mobile"]) .su-gate .su-gate-foot{grid-area:foot}
-      html:not([data-layout="mobile"]) .su-gate .su-logo{width:80px;height:80px;border-radius:23px}
-      html:not([data-layout="mobile"]) .su-gate .su-wordmark{align-items:flex-start;font-size:clamp(40px,4.6vw,66px);margin-top:26px}
-      html:not([data-layout="mobile"]) .su-gate .su-tagline{display:block;text-align:right}
+    .su-tagline{max-width:min(54em,100%);margin:6px auto 0;text-wrap:balance}
+    .su-gate-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:10px;align-items:stretch;direction:ltr}
+    .su-gate-row>*{direction:rtl;min-width:0}
+    .su-col-login{display:flex;flex-direction:column;gap:14px}
+    .su-film{order:-1;position:relative;min-height:220px;border-radius:26px;overflow:hidden;border:1px solid var(--su-border,rgba(120,170,255,.25));background:#060D1F;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+    .su-film-poster,.su-film-video{position:absolute;inset:0;width:100%;height:100%}
+    .su-film-poster{display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:20px;
+      background:radial-gradient(ellipse at 30% 20%,rgba(47,140,255,.28),transparent 60%),linear-gradient(160deg,#07142E,#050B1A)}
+    .su-film-glass{position:absolute;inset:0;opacity:.55;
+      background:linear-gradient(45deg,#0B0D12 0 31%,#060B17 31% 32%,#E9F0FA 32% 66%,#060B17 66% 67%,#C8102E 67% 100%);mix-blend-mode:screen;filter:saturate(.8) blur(.3px);opacity:.28}
+    .su-film-glass::after{content:"";position:absolute;inset:0;background:#007229;clip-path:polygon(34% 34%,145% 55%,55% 145%);opacity:.9}
+    .su-film-play-ico{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(47,140,255,.35);border:1px solid rgba(160,205,255,.6);box-shadow:0 0 34px rgba(47,140,255,.5)}
+    .su-film-soon{position:relative;font:900 clamp(15px,2vw,22px)/1.6 'Cairo',sans-serif;color:#fff;text-shadow:0 2px 14px rgba(5,10,22,.9)}
+    .su-film-video{object-fit:cover;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
+    .su-film.ready .su-film-video{opacity:1;pointer-events:auto}
+    .su-film.ready .su-film-poster{display:none}
+    .su-film-ctl{position:absolute;inset-inline-start:12px;bottom:12px;display:flex;gap:8px;z-index:3}
+    .su-film-ctl[hidden]{display:none}
+    .su-film-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(160,205,255,.5);background:rgba(8,16,36,.6);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
+    .su-film-btn svg{width:20px;height:20px}
+    @media (min-width:768px){
+      .su-gate-row{grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:28px;direction:ltr}
+      .su-film{order:0;min-height:0}
+    }
+    @media (max-width:767.98px){
+      .su-gate-row{grid-template-columns:minmax(0,1fr)}
+      .su-film{aspect-ratio:16/9;min-height:0}
     }
 
   </style>
@@ -2246,12 +2277,16 @@
   <section id="sovereign-login-gate" class="login-gate-screen su-gate">
     <!-- بوابة الدخول المبسّطة: زر بصمة كبير + كلمة السر فقط، وكل الباقي تحت «خيارات متقدمة» -->
     <div class="login-gate-shell su-gate-shell">
-      <div class="su-brand">
-        <div class="su-logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
-        <h1 class="su-wordmark" dir="ltr" aria-label="SUDANESE TRILLIONAIRE"><span class="su-wm-line l1">SUDANESE</span><span class="su-wm-line l2"><span>TRILLIONA<span class="su-ire">IRE<svg class="su-flag-flutter" viewBox="-2 -5 64 40" aria-hidden="true" focusable="false"><path d="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z" fill="#D21034"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z;M0.0,-2.4 L4.0,-2.1 L8.0,-1.2 L12.0,0.0 L16.0,1.2 L20.0,2.1 L24.0,2.4 L28.0,2.1 L32.0,1.2 L36.0,0.0 L40.0,-1.2 L44.0,-2.1 L48.0,-2.4 L52.0,-2.1 L56.0,-1.2 L60.0,-0.0 L60.0,5.0 L60.0,10.0 L56.0,8.8 L52.0,7.9 L48.0,7.6 L44.0,7.9 L40.0,8.8 L36.0,10.0 L32.0,11.2 L28.0,12.1 L24.0,12.4 L20.0,12.1 L16.0,11.2 L12.0,10.0 L8.0,8.8 L4.0,7.9 L0.0,7.6 L0.0,2.6 Z;M0.0,-0.0 L4.0,-1.2 L8.0,-2.1 L12.0,-2.4 L16.0,-2.1 L20.0,-1.2 L24.0,0.0 L28.0,1.2 L32.0,2.1 L36.0,2.4 L40.0,2.1 L44.0,1.2 L48.0,0.0 L52.0,-1.2 L56.0,-2.1 L60.0,-2.4 L60.0,2.6 L60.0,7.6 L56.0,7.9 L52.0,8.8 L48.0,10.0 L44.0,11.2 L40.0,12.1 L36.0,12.4 L32.0,12.1 L28.0,11.2 L24.0,10.0 L20.0,8.8 L16.0,7.9 L12.0,7.6 L8.0,7.9 L4.0,8.8 L0.0,10.0 L0.0,5.0 Z;M0.0,2.4 L4.0,2.1 L8.0,1.2 L12.0,-0.0 L16.0,-1.2 L20.0,-2.1 L24.0,-2.4 L28.0,-2.1 L32.0,-1.2 L36.0,0.0 L40.0,1.2 L44.0,2.1 L48.0,2.4 L52.0,2.1 L56.0,1.2 L60.0,0.0 L60.0,5.0 L60.0,10.0 L56.0,11.2 L52.0,12.1 L48.0,12.4 L44.0,12.1 L40.0,11.2 L36.0,10.0 L32.0,8.8 L28.0,7.9 L24.0,7.6 L20.0,7.9 L16.0,8.8 L12.0,10.0 L8.0,11.2 L4.0,12.1 L0.0,12.4 L0.0,7.4 Z;M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,-0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z"/></path><path d="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z" fill="#FFFFFF"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z;M0.0,7.6 L4.0,7.9 L8.0,8.8 L12.0,10.0 L16.0,11.2 L20.0,12.1 L24.0,12.4 L28.0,12.1 L32.0,11.2 L36.0,10.0 L40.0,8.8 L44.0,7.9 L48.0,7.6 L52.0,7.9 L56.0,8.8 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,18.8 L52.0,17.9 L48.0,17.6 L44.0,17.9 L40.0,18.8 L36.0,20.0 L32.0,21.2 L28.0,22.1 L24.0,22.4 L20.0,22.1 L16.0,21.2 L12.0,20.0 L8.0,18.8 L4.0,17.9 L0.0,17.6 L0.0,12.6 Z;M0.0,10.0 L4.0,8.8 L8.0,7.9 L12.0,7.6 L16.0,7.9 L20.0,8.8 L24.0,10.0 L28.0,11.2 L32.0,12.1 L36.0,12.4 L40.0,12.1 L44.0,11.2 L48.0,10.0 L52.0,8.8 L56.0,7.9 L60.0,7.6 L60.0,12.6 L60.0,17.6 L56.0,17.9 L52.0,18.8 L48.0,20.0 L44.0,21.2 L40.0,22.1 L36.0,22.4 L32.0,22.1 L28.0,21.2 L24.0,20.0 L20.0,18.8 L16.0,17.9 L12.0,17.6 L8.0,17.9 L4.0,18.8 L0.0,20.0 L0.0,15.0 Z;M0.0,12.4 L4.0,12.1 L8.0,11.2 L12.0,10.0 L16.0,8.8 L20.0,7.9 L24.0,7.6 L28.0,7.9 L32.0,8.8 L36.0,10.0 L40.0,11.2 L44.0,12.1 L48.0,12.4 L52.0,12.1 L56.0,11.2 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,21.2 L52.0,22.1 L48.0,22.4 L44.0,22.1 L40.0,21.2 L36.0,20.0 L32.0,18.8 L28.0,17.9 L24.0,17.6 L20.0,17.9 L16.0,18.8 L12.0,20.0 L8.0,21.2 L4.0,22.1 L0.0,22.4 L0.0,17.4 Z;M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z"/></path><path d="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z" fill="#0A0A0A"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z;M0.0,17.6 L4.0,17.9 L8.0,18.8 L12.0,20.0 L16.0,21.2 L20.0,22.1 L24.0,22.4 L28.0,22.1 L32.0,21.2 L36.0,20.0 L40.0,18.8 L44.0,17.9 L48.0,17.6 L52.0,17.9 L56.0,18.8 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,28.8 L52.0,27.9 L48.0,27.6 L44.0,27.9 L40.0,28.8 L36.0,30.0 L32.0,31.2 L28.0,32.1 L24.0,32.4 L20.0,32.1 L16.0,31.2 L12.0,30.0 L8.0,28.8 L4.0,27.9 L0.0,27.6 L0.0,22.6 Z;M0.0,20.0 L4.0,18.8 L8.0,17.9 L12.0,17.6 L16.0,17.9 L20.0,18.8 L24.0,20.0 L28.0,21.2 L32.0,22.1 L36.0,22.4 L40.0,22.1 L44.0,21.2 L48.0,20.0 L52.0,18.8 L56.0,17.9 L60.0,17.6 L60.0,22.6 L60.0,27.6 L56.0,27.9 L52.0,28.8 L48.0,30.0 L44.0,31.2 L40.0,32.1 L36.0,32.4 L32.0,32.1 L28.0,31.2 L24.0,30.0 L20.0,28.8 L16.0,27.9 L12.0,27.6 L8.0,27.9 L4.0,28.8 L0.0,30.0 L0.0,25.0 Z;M0.0,22.4 L4.0,22.1 L8.0,21.2 L12.0,20.0 L16.0,18.8 L20.0,17.9 L24.0,17.6 L28.0,17.9 L32.0,18.8 L36.0,20.0 L40.0,21.2 L44.0,22.1 L48.0,22.4 L52.0,22.1 L56.0,21.2 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,31.2 L52.0,32.1 L48.0,32.4 L44.0,32.1 L40.0,31.2 L36.0,30.0 L32.0,28.8 L28.0,27.9 L24.0,27.6 L20.0,27.9 L16.0,28.8 L12.0,30.0 L8.0,31.2 L4.0,32.1 L0.0,32.4 L0.0,27.4 Z;M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z"/></path><path d="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z" fill="#007229"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,-2.4 L3.3,0.3 L6.7,3.5 L10.0,6.9 L13.3,10.4 L16.7,13.9 L20.0,17.1 L16.7,18.9 L13.3,20.4 L10.0,21.9 L6.7,23.5 L3.3,25.3 L0.0,27.6 L0.0,23.3 L0.0,19.0 L0.0,14.7 L0.0,10.5 L0.0,6.2 L0.0,1.9 Z;M0.0,-0.0 L3.3,1.5 L6.7,3.2 L10.0,5.2 L13.3,7.6 L16.7,10.5 L20.0,13.8 L16.7,15.5 L13.3,17.6 L10.0,20.2 L6.7,23.2 L3.3,26.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,2.4 L3.3,4.7 L6.7,6.5 L10.0,8.1 L13.3,9.6 L16.7,11.1 L20.0,12.9 L16.7,16.1 L13.3,19.6 L10.0,23.1 L6.7,26.5 L3.3,29.7 L0.0,32.4 L0.0,28.1 L0.0,23.8 L0.0,19.5 L0.0,15.3 L0.0,11.0 L0.0,6.7 Z;M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z"/></path></svg></span></span></span></h1>
+      <header class="su-hero">
+        <div class="su-hero-top">
+          <span class="su-logo su-bell"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <h1 class="su-wordmark" dir="ltr" aria-label="TRILLIONAIRE"><span class="su-title3d" data-t="TRILLIONAIRE"><span class="su-t-fill" data-t="TRILLIONAIRE">TRILLIONAIRE</span></span><span class="su-hero-flag"><svg class="su-flag-flutter" viewBox="-2 -5 64 40" aria-hidden="true" focusable="false"><path d="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z" fill="#D21034"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z;M0.0,-2.4 L4.0,-2.1 L8.0,-1.2 L12.0,0.0 L16.0,1.2 L20.0,2.1 L24.0,2.4 L28.0,2.1 L32.0,1.2 L36.0,0.0 L40.0,-1.2 L44.0,-2.1 L48.0,-2.4 L52.0,-2.1 L56.0,-1.2 L60.0,-0.0 L60.0,5.0 L60.0,10.0 L56.0,8.8 L52.0,7.9 L48.0,7.6 L44.0,7.9 L40.0,8.8 L36.0,10.0 L32.0,11.2 L28.0,12.1 L24.0,12.4 L20.0,12.1 L16.0,11.2 L12.0,10.0 L8.0,8.8 L4.0,7.9 L0.0,7.6 L0.0,2.6 Z;M0.0,-0.0 L4.0,-1.2 L8.0,-2.1 L12.0,-2.4 L16.0,-2.1 L20.0,-1.2 L24.0,0.0 L28.0,1.2 L32.0,2.1 L36.0,2.4 L40.0,2.1 L44.0,1.2 L48.0,0.0 L52.0,-1.2 L56.0,-2.1 L60.0,-2.4 L60.0,2.6 L60.0,7.6 L56.0,7.9 L52.0,8.8 L48.0,10.0 L44.0,11.2 L40.0,12.1 L36.0,12.4 L32.0,12.1 L28.0,11.2 L24.0,10.0 L20.0,8.8 L16.0,7.9 L12.0,7.6 L8.0,7.9 L4.0,8.8 L0.0,10.0 L0.0,5.0 Z;M0.0,2.4 L4.0,2.1 L8.0,1.2 L12.0,-0.0 L16.0,-1.2 L20.0,-2.1 L24.0,-2.4 L28.0,-2.1 L32.0,-1.2 L36.0,0.0 L40.0,1.2 L44.0,2.1 L48.0,2.4 L52.0,2.1 L56.0,1.2 L60.0,0.0 L60.0,5.0 L60.0,10.0 L56.0,11.2 L52.0,12.1 L48.0,12.4 L44.0,12.1 L40.0,11.2 L36.0,10.0 L32.0,8.8 L28.0,7.9 L24.0,7.6 L20.0,7.9 L16.0,8.8 L12.0,10.0 L8.0,11.2 L4.0,12.1 L0.0,12.4 L0.0,7.4 Z;M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,-0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z"/></path><path d="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z" fill="#FFFFFF"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z;M0.0,7.6 L4.0,7.9 L8.0,8.8 L12.0,10.0 L16.0,11.2 L20.0,12.1 L24.0,12.4 L28.0,12.1 L32.0,11.2 L36.0,10.0 L40.0,8.8 L44.0,7.9 L48.0,7.6 L52.0,7.9 L56.0,8.8 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,18.8 L52.0,17.9 L48.0,17.6 L44.0,17.9 L40.0,18.8 L36.0,20.0 L32.0,21.2 L28.0,22.1 L24.0,22.4 L20.0,22.1 L16.0,21.2 L12.0,20.0 L8.0,18.8 L4.0,17.9 L0.0,17.6 L0.0,12.6 Z;M0.0,10.0 L4.0,8.8 L8.0,7.9 L12.0,7.6 L16.0,7.9 L20.0,8.8 L24.0,10.0 L28.0,11.2 L32.0,12.1 L36.0,12.4 L40.0,12.1 L44.0,11.2 L48.0,10.0 L52.0,8.8 L56.0,7.9 L60.0,7.6 L60.0,12.6 L60.0,17.6 L56.0,17.9 L52.0,18.8 L48.0,20.0 L44.0,21.2 L40.0,22.1 L36.0,22.4 L32.0,22.1 L28.0,21.2 L24.0,20.0 L20.0,18.8 L16.0,17.9 L12.0,17.6 L8.0,17.9 L4.0,18.8 L0.0,20.0 L0.0,15.0 Z;M0.0,12.4 L4.0,12.1 L8.0,11.2 L12.0,10.0 L16.0,8.8 L20.0,7.9 L24.0,7.6 L28.0,7.9 L32.0,8.8 L36.0,10.0 L40.0,11.2 L44.0,12.1 L48.0,12.4 L52.0,12.1 L56.0,11.2 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,21.2 L52.0,22.1 L48.0,22.4 L44.0,22.1 L40.0,21.2 L36.0,20.0 L32.0,18.8 L28.0,17.9 L24.0,17.6 L20.0,17.9 L16.0,18.8 L12.0,20.0 L8.0,21.2 L4.0,22.1 L0.0,22.4 L0.0,17.4 Z;M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z"/></path><path d="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z" fill="#0A0A0A"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z;M0.0,17.6 L4.0,17.9 L8.0,18.8 L12.0,20.0 L16.0,21.2 L20.0,22.1 L24.0,22.4 L28.0,22.1 L32.0,21.2 L36.0,20.0 L40.0,18.8 L44.0,17.9 L48.0,17.6 L52.0,17.9 L56.0,18.8 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,28.8 L52.0,27.9 L48.0,27.6 L44.0,27.9 L40.0,28.8 L36.0,30.0 L32.0,31.2 L28.0,32.1 L24.0,32.4 L20.0,32.1 L16.0,31.2 L12.0,30.0 L8.0,28.8 L4.0,27.9 L0.0,27.6 L0.0,22.6 Z;M0.0,20.0 L4.0,18.8 L8.0,17.9 L12.0,17.6 L16.0,17.9 L20.0,18.8 L24.0,20.0 L28.0,21.2 L32.0,22.1 L36.0,22.4 L40.0,22.1 L44.0,21.2 L48.0,20.0 L52.0,18.8 L56.0,17.9 L60.0,17.6 L60.0,22.6 L60.0,27.6 L56.0,27.9 L52.0,28.8 L48.0,30.0 L44.0,31.2 L40.0,32.1 L36.0,32.4 L32.0,32.1 L28.0,31.2 L24.0,30.0 L20.0,28.8 L16.0,27.9 L12.0,27.6 L8.0,27.9 L4.0,28.8 L0.0,30.0 L0.0,25.0 Z;M0.0,22.4 L4.0,22.1 L8.0,21.2 L12.0,20.0 L16.0,18.8 L20.0,17.9 L24.0,17.6 L28.0,17.9 L32.0,18.8 L36.0,20.0 L40.0,21.2 L44.0,22.1 L48.0,22.4 L52.0,22.1 L56.0,21.2 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,31.2 L52.0,32.1 L48.0,32.4 L44.0,32.1 L40.0,31.2 L36.0,30.0 L32.0,28.8 L28.0,27.9 L24.0,27.6 L20.0,27.9 L16.0,28.8 L12.0,30.0 L8.0,31.2 L4.0,32.1 L0.0,32.4 L0.0,27.4 Z;M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z"/></path><path d="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z" fill="#007229"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,-2.4 L3.3,0.3 L6.7,3.5 L10.0,6.9 L13.3,10.4 L16.7,13.9 L20.0,17.1 L16.7,18.9 L13.3,20.4 L10.0,21.9 L6.7,23.5 L3.3,25.3 L0.0,27.6 L0.0,23.3 L0.0,19.0 L0.0,14.7 L0.0,10.5 L0.0,6.2 L0.0,1.9 Z;M0.0,-0.0 L3.3,1.5 L6.7,3.2 L10.0,5.2 L13.3,7.6 L16.7,10.5 L20.0,13.8 L16.7,15.5 L13.3,17.6 L10.0,20.2 L6.7,23.2 L3.3,26.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,2.4 L3.3,4.7 L6.7,6.5 L10.0,8.1 L13.3,9.6 L16.7,11.1 L20.0,12.9 L16.7,16.1 L13.3,19.6 L10.0,23.1 L6.7,26.5 L3.3,29.7 L0.0,32.4 L0.0,28.1 L0.0,23.8 L0.0,19.5 L0.0,15.3 L0.0,11.0 L0.0,6.7 Z;M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z"/></path></svg></span></h1>
+        </div>
         <p class="su-tagline">حقق الأرباح مهما كان رأس مالك، وتعلم التداول من خبراء سودانيين حققوا المليارات من وراء هذه الصفقات.</p>
-      </div>
+      </header>
 
+      <div class="su-gate-row">
+      <div class="su-col-login">
       <div class="login-card su-login-card">
         <div id="gate-fp-ring" class="gate-fp-orb su-fp-orb" role="button" tabindex="0" aria-label="الدخول بالبصمة"
              onclick="ui.triggerGateBiometricLogin()"
@@ -2314,6 +2349,21 @@
         </div>
       </details>
 
+      </div>
+      <aside id="su-film" class="su-film" aria-label="فيلم العلامة">
+        <div class="su-film-poster" id="su-film-poster">
+          <div class="su-film-glass"></div>
+          <div class="su-film-play-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="su-film-soon">قريبًا: قصة <span dir="ltr">SUDANESE TRILLIONAIRE</span></div>
+        </div>
+        <video id="su-film-video" class="su-film-video" data-src="/static/film/sudanese-trillionaire.mp4" muted playsinline loop autoplay preload="metadata" aria-label="قصة SUDANESE TRILLIONAIRE"></video>
+        <div class="su-film-ctl" id="su-film-ctl" hidden>
+          <button type="button" id="su-film-pp" class="su-film-btn" aria-label="تشغيل / إيقاف"></button>
+          <button type="button" id="su-film-snd" class="su-film-btn" aria-label="تشغيل الصوت"></button>
+        </div>
+      </aside>
+      </div>
+
       <div class="su-gate-foot">
         <span>رمز Google Authenticator · الاستعادة · الباركود</span>
         <span class="su-owner">د. ماجد حمدي <img class="sig-img" data-sig="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="توقيع د. ماجد حمدي" /></span>
@@ -2329,8 +2379,8 @@
     </div>
     <header id="su-topbar" class="su-topbar">
       <div class="su-tb-brand">
-        <span class="su-logo su-logo-sm"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
-        <strong class="su-tb-word" dir="ltr" aria-label="SUDANESE TRILLIONAIRE"><span>SUDANESE TRILLIONA<span class="su-ire">IRE<svg class="su-flag-flutter" viewBox="-2 -5 64 40" aria-hidden="true" focusable="false"><path d="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z" fill="#D21034"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z;M0.0,-2.4 L4.0,-2.1 L8.0,-1.2 L12.0,0.0 L16.0,1.2 L20.0,2.1 L24.0,2.4 L28.0,2.1 L32.0,1.2 L36.0,0.0 L40.0,-1.2 L44.0,-2.1 L48.0,-2.4 L52.0,-2.1 L56.0,-1.2 L60.0,-0.0 L60.0,5.0 L60.0,10.0 L56.0,8.8 L52.0,7.9 L48.0,7.6 L44.0,7.9 L40.0,8.8 L36.0,10.0 L32.0,11.2 L28.0,12.1 L24.0,12.4 L20.0,12.1 L16.0,11.2 L12.0,10.0 L8.0,8.8 L4.0,7.9 L0.0,7.6 L0.0,2.6 Z;M0.0,-0.0 L4.0,-1.2 L8.0,-2.1 L12.0,-2.4 L16.0,-2.1 L20.0,-1.2 L24.0,0.0 L28.0,1.2 L32.0,2.1 L36.0,2.4 L40.0,2.1 L44.0,1.2 L48.0,0.0 L52.0,-1.2 L56.0,-2.1 L60.0,-2.4 L60.0,2.6 L60.0,7.6 L56.0,7.9 L52.0,8.8 L48.0,10.0 L44.0,11.2 L40.0,12.1 L36.0,12.4 L32.0,12.1 L28.0,11.2 L24.0,10.0 L20.0,8.8 L16.0,7.9 L12.0,7.6 L8.0,7.9 L4.0,8.8 L0.0,10.0 L0.0,5.0 Z;M0.0,2.4 L4.0,2.1 L8.0,1.2 L12.0,-0.0 L16.0,-1.2 L20.0,-2.1 L24.0,-2.4 L28.0,-2.1 L32.0,-1.2 L36.0,0.0 L40.0,1.2 L44.0,2.1 L48.0,2.4 L52.0,2.1 L56.0,1.2 L60.0,0.0 L60.0,5.0 L60.0,10.0 L56.0,11.2 L52.0,12.1 L48.0,12.4 L44.0,12.1 L40.0,11.2 L36.0,10.0 L32.0,8.8 L28.0,7.9 L24.0,7.6 L20.0,7.9 L16.0,8.8 L12.0,10.0 L8.0,11.2 L4.0,12.1 L0.0,12.4 L0.0,7.4 Z;M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,-0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z"/></path><path d="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z" fill="#FFFFFF"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z;M0.0,7.6 L4.0,7.9 L8.0,8.8 L12.0,10.0 L16.0,11.2 L20.0,12.1 L24.0,12.4 L28.0,12.1 L32.0,11.2 L36.0,10.0 L40.0,8.8 L44.0,7.9 L48.0,7.6 L52.0,7.9 L56.0,8.8 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,18.8 L52.0,17.9 L48.0,17.6 L44.0,17.9 L40.0,18.8 L36.0,20.0 L32.0,21.2 L28.0,22.1 L24.0,22.4 L20.0,22.1 L16.0,21.2 L12.0,20.0 L8.0,18.8 L4.0,17.9 L0.0,17.6 L0.0,12.6 Z;M0.0,10.0 L4.0,8.8 L8.0,7.9 L12.0,7.6 L16.0,7.9 L20.0,8.8 L24.0,10.0 L28.0,11.2 L32.0,12.1 L36.0,12.4 L40.0,12.1 L44.0,11.2 L48.0,10.0 L52.0,8.8 L56.0,7.9 L60.0,7.6 L60.0,12.6 L60.0,17.6 L56.0,17.9 L52.0,18.8 L48.0,20.0 L44.0,21.2 L40.0,22.1 L36.0,22.4 L32.0,22.1 L28.0,21.2 L24.0,20.0 L20.0,18.8 L16.0,17.9 L12.0,17.6 L8.0,17.9 L4.0,18.8 L0.0,20.0 L0.0,15.0 Z;M0.0,12.4 L4.0,12.1 L8.0,11.2 L12.0,10.0 L16.0,8.8 L20.0,7.9 L24.0,7.6 L28.0,7.9 L32.0,8.8 L36.0,10.0 L40.0,11.2 L44.0,12.1 L48.0,12.4 L52.0,12.1 L56.0,11.2 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,21.2 L52.0,22.1 L48.0,22.4 L44.0,22.1 L40.0,21.2 L36.0,20.0 L32.0,18.8 L28.0,17.9 L24.0,17.6 L20.0,17.9 L16.0,18.8 L12.0,20.0 L8.0,21.2 L4.0,22.1 L0.0,22.4 L0.0,17.4 Z;M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z"/></path><path d="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z" fill="#0A0A0A"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z;M0.0,17.6 L4.0,17.9 L8.0,18.8 L12.0,20.0 L16.0,21.2 L20.0,22.1 L24.0,22.4 L28.0,22.1 L32.0,21.2 L36.0,20.0 L40.0,18.8 L44.0,17.9 L48.0,17.6 L52.0,17.9 L56.0,18.8 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,28.8 L52.0,27.9 L48.0,27.6 L44.0,27.9 L40.0,28.8 L36.0,30.0 L32.0,31.2 L28.0,32.1 L24.0,32.4 L20.0,32.1 L16.0,31.2 L12.0,30.0 L8.0,28.8 L4.0,27.9 L0.0,27.6 L0.0,22.6 Z;M0.0,20.0 L4.0,18.8 L8.0,17.9 L12.0,17.6 L16.0,17.9 L20.0,18.8 L24.0,20.0 L28.0,21.2 L32.0,22.1 L36.0,22.4 L40.0,22.1 L44.0,21.2 L48.0,20.0 L52.0,18.8 L56.0,17.9 L60.0,17.6 L60.0,22.6 L60.0,27.6 L56.0,27.9 L52.0,28.8 L48.0,30.0 L44.0,31.2 L40.0,32.1 L36.0,32.4 L32.0,32.1 L28.0,31.2 L24.0,30.0 L20.0,28.8 L16.0,27.9 L12.0,27.6 L8.0,27.9 L4.0,28.8 L0.0,30.0 L0.0,25.0 Z;M0.0,22.4 L4.0,22.1 L8.0,21.2 L12.0,20.0 L16.0,18.8 L20.0,17.9 L24.0,17.6 L28.0,17.9 L32.0,18.8 L36.0,20.0 L40.0,21.2 L44.0,22.1 L48.0,22.4 L52.0,22.1 L56.0,21.2 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,31.2 L52.0,32.1 L48.0,32.4 L44.0,32.1 L40.0,31.2 L36.0,30.0 L32.0,28.8 L28.0,27.9 L24.0,27.6 L20.0,27.9 L16.0,28.8 L12.0,30.0 L8.0,31.2 L4.0,32.1 L0.0,32.4 L0.0,27.4 Z;M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z"/></path><path d="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z" fill="#007229"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,-2.4 L3.3,0.3 L6.7,3.5 L10.0,6.9 L13.3,10.4 L16.7,13.9 L20.0,17.1 L16.7,18.9 L13.3,20.4 L10.0,21.9 L6.7,23.5 L3.3,25.3 L0.0,27.6 L0.0,23.3 L0.0,19.0 L0.0,14.7 L0.0,10.5 L0.0,6.2 L0.0,1.9 Z;M0.0,-0.0 L3.3,1.5 L6.7,3.2 L10.0,5.2 L13.3,7.6 L16.7,10.5 L20.0,13.8 L16.7,15.5 L13.3,17.6 L10.0,20.2 L6.7,23.2 L3.3,26.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,2.4 L3.3,4.7 L6.7,6.5 L10.0,8.1 L13.3,9.6 L16.7,11.1 L20.0,12.9 L16.7,16.1 L13.3,19.6 L10.0,23.1 L6.7,26.5 L3.3,29.7 L0.0,32.4 L0.0,28.1 L0.0,23.8 L0.0,19.5 L0.0,15.3 L0.0,11.0 L0.0,6.7 Z;M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z"/></path></svg></span></span></strong>
+        <span class="su-logo su-logo-sm"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <strong class="su-tb-word" dir="ltr" aria-label="SUDANESE TRILLIONAIRE"><span>SUDANESE TRILLIONAIRE</span></strong>
         <span id="su-mode-pill" class="su-mode-pill" title="وضع التداول">تجريبي</span>
       </div>
       <div class="su-tb-kpis">
@@ -2836,9 +2886,9 @@
         <div id="tp-loss-halt-banner" class="hidden opp-halt"></div>
         <div id="tp-live-deals-grid" class="opp-list"></div>
         <div id="su-opp-pager" class="su-opp-pager hidden" aria-label="التنقل بين الفرص">
-          <button type="button" class="su-pg-btn" data-su-pg="-1" onclick="su.oppStep(-1)" aria-label="الفرصة السابقة">›</button>
+          <button type="button" class="su-pg-btn" data-su-pg="-1" onclick="su.oppStep(-1)" aria-label="الفرصة السابقة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           <span id="su-opp-pos" class="num">الفرصة 1 من 1</span>
-          <button type="button" class="su-pg-btn" data-su-pg="1" onclick="su.oppStep(1)" aria-label="الفرصة التالية">‹</button>
+          <button type="button" class="su-pg-btn" data-su-pg="1" onclick="su.oppStep(1)" aria-label="الفرصة التالية"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         </div>
         <details class="opp-more">
           <summary>الاتصال والتنبيهات</summary>
@@ -10411,7 +10461,7 @@
       '  float mW=smoothstep(-0.3333+gw-aa,-0.3333+gw+aa,Vd)*(1.0-smoothstep(0.3333-gw-aa,0.3333-gw+aa,Vd));',
       '  float mB=1.0-smoothstep(-0.3333-gw-aa,-0.3333-gw+aa,Vd);',
       // المثلث الأخضر عند الصاري (أسفل اليمين) رأسه نحو المركز
-      '  float tri=-0.20-S-1.45*abs(Vd);',
+      '  float tri=(0.30-S)*0.62-abs(Vd);',
       '  float mG=smoothstep(gw*1.3-aa,gw*1.3+aa,tri);',
       '  float outside=1.0-smoothstep(-gw*1.3-aa,-gw*1.3+aa,tri);',
       '  mR*=outside;mW*=outside;mB*=outside;',
@@ -10488,6 +10538,44 @@
     window.suFlagGL = { setTime: function (t) { stop(); tFix = t; draw(t); }, resume: function () { tFix = null; start(); }, ok: true };
     draw(reduce ? 3.0 : 0.0);
     if (!reduce) start();
+  })();
+  </script>
+
+  <script>
+  /* =====================================================================
+     SUDANESE TRILLIONAIRE — شريحة فيلم العلامة في شاشة الدخول
+     المسار قابل للضبط: window.SU_FILM_SRC أو السمة data-src على <video id="su-film-video">
+     (الافتراضي /static/film/sudanese-trillionaire.mp4). تشغيل تلقائي صامت، زر صوت وزر تشغيل/إيقاف،
+     وإن لم يوجد الملف أو تعذّر تشغيله تبقى صورة «قريبًا: قصة SUDANESE TRILLIONAIRE».
+     ===================================================================== */
+  (function suFilm() {
+    'use strict';
+    var box = document.getElementById('su-film'), v = document.getElementById('su-film-video');
+    if (!box || !v) return;
+    var ctl = document.getElementById('su-film-ctl'), pp = document.getElementById('su-film-pp'), sn = document.getElementById('su-film-snd');
+    var ICON = {
+      play: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',
+      sound: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="#fff"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>'
+    };
+    function sync() {
+      pp.innerHTML = v.paused ? ICON.play : ICON.pause; pp.setAttribute('aria-label', v.paused ? 'تشغيل' : 'إيقاف مؤقت');
+      sn.innerHTML = v.muted ? ICON.mute : ICON.sound; sn.setAttribute('aria-label', v.muted ? 'تشغيل الصوت' : 'كتم الصوت');
+    }
+    function fail() { box.classList.remove('ready'); ctl.hidden = true; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {} }
+    var src = window.SU_FILM_SRC || v.getAttribute('data-src');
+    if (!src) return;
+    var timer = setTimeout(function () { if (!box.classList.contains('ready')) fail(); }, 6000);
+    v.addEventListener('error', function () { clearTimeout(timer); fail(); });
+    v.addEventListener('loadeddata', function () { clearTimeout(timer); box.classList.add('ready'); ctl.hidden = false; sync(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('volumechange', sync);
+    pp.addEventListener('click', function () { if (v.paused) v.play().catch(function () {}); else v.pause(); });
+    sn.addEventListener('click', function () { v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(function () {}); });
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+    v.muted = true; v.loop = true; v.autoplay = !reduce;
+    v.src = src;
+    document.addEventListener('visibilitychange', function () { if (!box.classList.contains('ready')) return; if (document.hidden) v.pause(); else if (!reduce) v.play().catch(function () {}); });
   })();
   </script>
 
