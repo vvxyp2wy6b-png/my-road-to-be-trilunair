@@ -2220,8 +2220,8 @@
       -webkit-background-clip:text;background-clip:text;animation:suTitleSweep 6.5s ease-in-out infinite}
     @keyframes suTitleSweep{0%,12%{background-position:140% 0}58%,100%{background-position:-60% 0}}
     @media (prefers-reduced-motion:reduce){.su-t-fill::after{animation:none;background:none}}
-    .su-hero-flag{display:block;width:clamp(34px,5.2vw,74px);flex:0 0 auto}
-    .su-hero-flag .su-flag-flutter{width:100%;height:auto;aspect-ratio:1.6;display:block}
+    .su-hero-flag{display:block;width:clamp(56px,7vw,104px);flex:0 0 auto}
+    .su-flag3d{display:block;width:100%;height:auto;aspect-ratio:200/130;filter:drop-shadow(0 6px 10px rgba(2,6,20,.55))}
     .su-hero .su-logo{width:clamp(44px,5vw,66px);height:clamp(44px,5vw,66px);border-radius:clamp(13px,1.6vw,19px);flex:0 0 auto}
     .su-hero .su-logo svg{width:52%;height:52%}
     .su-bell{position:relative}
@@ -2235,7 +2235,9 @@
     .su-tagline{max-width:min(54em,100%);margin:6px auto 0;text-wrap:balance}
     .su-gate-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:10px;align-items:stretch;direction:ltr}
     .su-gate-row>*{direction:rtl;min-width:0}
-    .su-col-login{display:flex;flex-direction:column;gap:14px}
+    .su-col-login{display:flex;flex-direction:column}
+    .su-col-login>.su-login-card{flex:1 1 auto;height:100%}
+    .su-login-card>.su-gate-adv{margin-top:14px}
     .su-film{order:-1;position:relative;min-height:220px;border-radius:26px;overflow:hidden;border:1px solid var(--su-border,rgba(120,170,255,.25));background:#060D1F;box-shadow:0 18px 50px rgba(0,0,0,.45)}
     .su-film-poster,.su-film-video{position:absolute;inset:0;width:100%;height:100%}
     .su-film-poster{display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:20px;
@@ -2253,13 +2255,83 @@
     .su-film-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(160,205,255,.5);background:rgba(8,16,36,.6);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}
     .su-film-btn svg{width:20px;height:20px}
     @media (min-width:768px){
-      .su-gate-row{grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:28px;direction:ltr}
+      .su-gate-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;direction:ltr;align-items:stretch}
       .su-film{order:0;min-height:0}
     }
     @media (max-width:767.98px){
       .su-gate-row{grid-template-columns:minmax(0,1fr)}
       .su-film{aspect-ratio:16/9;min-height:0}
     }
+
+    /* ---------- إصلاحات لوحة الدخول: ثابتة 100%، مقعّرة، بلا طبقات خلفها ---------- */
+    html.su-on body::before,html.su-on body::after{display:none !important;content:none !important}
+    .su-gate-row{gap:12px}
+    @media (min-width:768px){.su-gate-row{gap:1px !important}}
+    .su-login-card,.su-col-login,.su-gate-row,.su-film{transform:none !important;animation:none !important;transition:none !important}
+    .su-gate .su-fp-orb.gate-fp-orb,.su-gate .su-fp-orb.gate-fp-orb:hover,.su-gate .su-fp-orb.gate-fp-orb:active{transform:none !important;animation:none !important}
+    .su-gate .su-login-card.login-card,.su-film{
+      background:radial-gradient(ellipse 85% 75% at 50% 42%,rgba(5,12,28,1) 0%,rgba(10,24,52,1) 55%,rgba(22,48,98,1) 100%) !important;
+      border:1px solid rgba(150,190,255,.20) !important;
+      box-shadow:inset 0 22px 46px rgba(0,0,0,.60),inset 0 -14px 34px rgba(110,165,255,.12),inset 14px 0 30px rgba(0,0,0,.28),inset -14px 0 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(5,10,24,.9),0 1px 0 rgba(150,190,255,.14) !important;
+      -webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+    .su-film{background:radial-gradient(ellipse 85% 75% at 50% 42%,rgba(5,12,28,1) 0%,rgba(10,24,52,1) 55%,rgba(22,48,98,1) 100%) !important}
+    .su-gate-foot .su-owner{display:flex;justify-content:center;width:100%}
+    .su-gate-foot .su-owner .sig-img{margin:0 auto;display:block}
+
+    /* ---------- «إنشاء تريليونير جديد» ---------- */
+    .su-gate-adv.su-newt{width:100%;margin-top:14px}
+    .su-newt>summary.su-newt-sum{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;position:relative;overflow:hidden;
+      width:auto;max-width:none;margin:0;padding:14px 16px 12px;border-radius:18px;border:1px solid rgba(120,175,255,.38);text-align:right;
+      background:linear-gradient(135deg,rgba(21,96,230,.34),rgba(8,20,48,.92) 62%),radial-gradient(circle at 12% 0%,rgba(63,156,255,.35),transparent 55%);
+      box-shadow:inset 0 1px 0 rgba(200,225,255,.25),0 8px 26px rgba(6,20,60,.5)}
+    .su-newt>summary.su-newt-sum::-webkit-details-marker{display:none}
+    .su-newt-sum::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#D21034 0 33%,#F4F7FB 33% 66%,#0B0B0D 66% 100%);opacity:.9}
+    .su-newt-tri{width:0;height:0;border-style:solid;border-width:15px 0 15px 22px;border-color:transparent transparent transparent #007A3D;align-self:center}
+    .su-newt-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .su-newt-title{font:900 17px/1.3 'Cairo',sans-serif;color:#fff}
+    .su-newt-demo{font:700 11px/1.3 'Cairo',sans-serif;color:#9FB6DA}
+    .su-newt-count{grid-column:1 / -1;justify-self:center;font:900 clamp(19px,3.3vw,30px)/1.1 'Cairo',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap;
+      background:linear-gradient(180deg,#fff,#A9D2FF 60%,#4A9BFF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 8px rgba(47,140,255,.55))}
+    .su-newt-sum .su-caret{grid-column:3;grid-row:1;color:#CFE3FF}
+    .su-newt[open]>summary .su-caret{transform:rotate(180deg)}
+    .su-newt-start{width:100%;margin:2px 0 4px}
+    /* ---------- دخول المالك ---------- */
+    .su-owner-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;margin:0 0 6px;padding:8px 18px;border-radius:999px;cursor:pointer;
+      font:900 14px 'Cairo',sans-serif;color:#E8F2FF;border:1px solid rgba(125,185,255,.55);background:linear-gradient(135deg,rgba(21,96,230,.55),rgba(10,28,70,.9));box-shadow:0 4px 16px rgba(21,96,230,.35)}
+    .su-owner-btn.on{background:linear-gradient(135deg,#1F7BFF,#1560E6);color:#fff;border-color:#9CCBFF}
+    .su-owner-note{margin:0 0 8px;padding:8px 12px;border-radius:12px;font:700 12px/1.7 'Cairo',sans-serif;color:#CFE0FA;background:rgba(21,96,230,.14);border:1px solid rgba(120,175,255,.3);text-align:center}
+    .su-owner-float{position:fixed;top:10px;inset-inline-start:12px;z-index:140;display:flex;gap:8px;align-items:center}
+    .su-owner-float.hidden{display:none}
+    .su-owner-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:900 12px 'Cairo',sans-serif;color:#fff;background:linear-gradient(135deg,#1F7BFF,#1560E6);border:1px solid #9CCBFF}
+    .su-add-user{padding:6px 12px;border-radius:999px;font:900 12px 'Cairo',sans-serif;color:#E8F2FF;background:rgba(8,20,48,.92);border:1px solid rgba(125,185,255,.5);cursor:pointer}
+    /* ---------- مسار التسجيل KYC ---------- */
+    .su-kyc{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:14px;background:rgba(3,7,16,.78);backdrop-filter:blur(6px);overflow:auto}
+    .su-kyc.hidden{display:none}
+    .su-kyc-card{width:min(520px,100%);max-height:calc(100dvh - 28px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:24px;border:1px solid rgba(130,185,255,.35);
+      background:radial-gradient(ellipse 90% 70% at 50% 30%,#0A1A3C,#050C1E);box-shadow:0 26px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(200,225,255,.18);color:#E8F0FF;text-align:right}
+    .su-kyc-head{display:flex;align-items:center;justify-content:space-between;font:900 19px 'Cairo',sans-serif}
+    .su-stepper{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:rtl}
+    .su-stepper li{display:flex;flex-direction:column;align-items:center;gap:4px;font:800 11px 'Cairo',sans-serif;color:#7F95BA;position:relative}
+    .su-stepper li i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 13px 'Cairo',sans-serif;border:1px solid rgba(120,160,230,.4);background:#0B1832}
+    .su-stepper li.cur{color:#fff}.su-stepper li.cur i{background:linear-gradient(135deg,#3E9CFF,#1560E6);border-color:#9CCBFF;color:#fff}
+    .su-stepper li.done{color:#7FD7A0}.su-stepper li.done i{background:#0A5A31;border-color:#2FBF71;color:#fff}
+    .su-kyc-kycnote{font:700 12px/1.8 'Cairo',sans-serif;color:#B9CCEA;background:rgba(21,96,230,.12);border:1px solid rgba(120,175,255,.28);border-radius:12px;padding:8px 12px}
+    .su-kyc-body section{display:flex;flex-direction:column;gap:10px}
+    .su-kyc-body section[hidden]{display:none}
+    .su-code{text-align:center;letter-spacing:8px;font-size:20px}
+    .su-file{font:700 13px 'Cairo',sans-serif;color:#CFE0FA}
+    .su-photo-prev{height:170px;border-radius:16px;border:1px dashed rgba(130,185,255,.45);display:grid;place-items:center;overflow:hidden;background:#071228;color:#7F95BA;font:700 13px 'Cairo',sans-serif}
+    .su-photo-prev img{width:100%;height:100%;object-fit:cover}
+    .su-idmask{font:900 22px 'Cairo',sans-serif;letter-spacing:4px;color:#CFE3FF;text-align:center;padding:8px;border-radius:12px;background:rgba(21,96,230,.12)}
+    .su-kyc-opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:700 12px 'Cairo',sans-serif;color:#B9CCEA}
+    .su-kyc-done{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:rgba(10,90,49,.25);border:1px solid #2FBF71;font:700 13px/1.8 'Cairo',sans-serif}
+    .su-kyc-msg{min-height:20px;font:800 13px/1.6 'Cairo',sans-serif}
+    .su-kyc-msg.err{color:#FF8A8A}.su-kyc-msg.ok{color:#7FD7A0}
+    .su-kyc-foot{display:flex;gap:10px;justify-content:space-between}
+    .su-kyc-foot button{flex:1}
+    .su-kyc-foot button:disabled{opacity:.45;cursor:not-allowed}
+    /* لا أعلام في ترويسة الصفحة الرئيسية (الواجهة الكاملة أيضًا): علم واحد فقط بجانب TRILLIONAIRE في شاشة الدخول */
+    .sd-brand-strip .sd-flag,.sd-brand-strip .sd-brand-rule{display:none !important}
 
   </style>
 </head>
@@ -2280,7 +2352,7 @@
       <header class="su-hero">
         <div class="su-hero-top">
           <span class="su-logo su-bell"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
-          <h1 class="su-wordmark" dir="ltr" aria-label="TRILLIONAIRE"><span class="su-title3d" data-t="TRILLIONAIRE"><span class="su-t-fill" data-t="TRILLIONAIRE">TRILLIONAIRE</span></span><span class="su-hero-flag"><svg class="su-flag-flutter" viewBox="-2 -5 64 40" aria-hidden="true" focusable="false"><path d="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z" fill="#D21034"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,-0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z;M0.0,-2.4 L4.0,-2.1 L8.0,-1.2 L12.0,0.0 L16.0,1.2 L20.0,2.1 L24.0,2.4 L28.0,2.1 L32.0,1.2 L36.0,0.0 L40.0,-1.2 L44.0,-2.1 L48.0,-2.4 L52.0,-2.1 L56.0,-1.2 L60.0,-0.0 L60.0,5.0 L60.0,10.0 L56.0,8.8 L52.0,7.9 L48.0,7.6 L44.0,7.9 L40.0,8.8 L36.0,10.0 L32.0,11.2 L28.0,12.1 L24.0,12.4 L20.0,12.1 L16.0,11.2 L12.0,10.0 L8.0,8.8 L4.0,7.9 L0.0,7.6 L0.0,2.6 Z;M0.0,-0.0 L4.0,-1.2 L8.0,-2.1 L12.0,-2.4 L16.0,-2.1 L20.0,-1.2 L24.0,0.0 L28.0,1.2 L32.0,2.1 L36.0,2.4 L40.0,2.1 L44.0,1.2 L48.0,0.0 L52.0,-1.2 L56.0,-2.1 L60.0,-2.4 L60.0,2.6 L60.0,7.6 L56.0,7.9 L52.0,8.8 L48.0,10.0 L44.0,11.2 L40.0,12.1 L36.0,12.4 L32.0,12.1 L28.0,11.2 L24.0,10.0 L20.0,8.8 L16.0,7.9 L12.0,7.6 L8.0,7.9 L4.0,8.8 L0.0,10.0 L0.0,5.0 Z;M0.0,2.4 L4.0,2.1 L8.0,1.2 L12.0,-0.0 L16.0,-1.2 L20.0,-2.1 L24.0,-2.4 L28.0,-2.1 L32.0,-1.2 L36.0,0.0 L40.0,1.2 L44.0,2.1 L48.0,2.4 L52.0,2.1 L56.0,1.2 L60.0,0.0 L60.0,5.0 L60.0,10.0 L56.0,11.2 L52.0,12.1 L48.0,12.4 L44.0,12.1 L40.0,11.2 L36.0,10.0 L32.0,8.8 L28.0,7.9 L24.0,7.6 L20.0,7.9 L16.0,8.8 L12.0,10.0 L8.0,11.2 L4.0,12.1 L0.0,12.4 L0.0,7.4 Z;M0.0,0.0 L4.0,1.2 L8.0,2.1 L12.0,2.4 L16.0,2.1 L20.0,1.2 L24.0,-0.0 L28.0,-1.2 L32.0,-2.1 L36.0,-2.4 L40.0,-2.1 L44.0,-1.2 L48.0,0.0 L52.0,1.2 L56.0,2.1 L60.0,2.4 L60.0,7.4 L60.0,12.4 L56.0,12.1 L52.0,11.2 L48.0,10.0 L44.0,8.8 L40.0,7.9 L36.0,7.6 L32.0,7.9 L28.0,8.8 L24.0,10.0 L20.0,11.2 L16.0,12.1 L12.0,12.4 L8.0,12.1 L4.0,11.2 L0.0,10.0 L0.0,5.0 Z"/></path><path d="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z" fill="#FFFFFF"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z;M0.0,7.6 L4.0,7.9 L8.0,8.8 L12.0,10.0 L16.0,11.2 L20.0,12.1 L24.0,12.4 L28.0,12.1 L32.0,11.2 L36.0,10.0 L40.0,8.8 L44.0,7.9 L48.0,7.6 L52.0,7.9 L56.0,8.8 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,18.8 L52.0,17.9 L48.0,17.6 L44.0,17.9 L40.0,18.8 L36.0,20.0 L32.0,21.2 L28.0,22.1 L24.0,22.4 L20.0,22.1 L16.0,21.2 L12.0,20.0 L8.0,18.8 L4.0,17.9 L0.0,17.6 L0.0,12.6 Z;M0.0,10.0 L4.0,8.8 L8.0,7.9 L12.0,7.6 L16.0,7.9 L20.0,8.8 L24.0,10.0 L28.0,11.2 L32.0,12.1 L36.0,12.4 L40.0,12.1 L44.0,11.2 L48.0,10.0 L52.0,8.8 L56.0,7.9 L60.0,7.6 L60.0,12.6 L60.0,17.6 L56.0,17.9 L52.0,18.8 L48.0,20.0 L44.0,21.2 L40.0,22.1 L36.0,22.4 L32.0,22.1 L28.0,21.2 L24.0,20.0 L20.0,18.8 L16.0,17.9 L12.0,17.6 L8.0,17.9 L4.0,18.8 L0.0,20.0 L0.0,15.0 Z;M0.0,12.4 L4.0,12.1 L8.0,11.2 L12.0,10.0 L16.0,8.8 L20.0,7.9 L24.0,7.6 L28.0,7.9 L32.0,8.8 L36.0,10.0 L40.0,11.2 L44.0,12.1 L48.0,12.4 L52.0,12.1 L56.0,11.2 L60.0,10.0 L60.0,15.0 L60.0,20.0 L56.0,21.2 L52.0,22.1 L48.0,22.4 L44.0,22.1 L40.0,21.2 L36.0,20.0 L32.0,18.8 L28.0,17.9 L24.0,17.6 L20.0,17.9 L16.0,18.8 L12.0,20.0 L8.0,21.2 L4.0,22.1 L0.0,22.4 L0.0,17.4 Z;M0.0,10.0 L4.0,11.2 L8.0,12.1 L12.0,12.4 L16.0,12.1 L20.0,11.2 L24.0,10.0 L28.0,8.8 L32.0,7.9 L36.0,7.6 L40.0,7.9 L44.0,8.8 L48.0,10.0 L52.0,11.2 L56.0,12.1 L60.0,12.4 L60.0,17.4 L60.0,22.4 L56.0,22.1 L52.0,21.2 L48.0,20.0 L44.0,18.8 L40.0,17.9 L36.0,17.6 L32.0,17.9 L28.0,18.8 L24.0,20.0 L20.0,21.2 L16.0,22.1 L12.0,22.4 L8.0,22.1 L4.0,21.2 L0.0,20.0 L0.0,15.0 Z"/></path><path d="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z" fill="#0A0A0A"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z;M0.0,17.6 L4.0,17.9 L8.0,18.8 L12.0,20.0 L16.0,21.2 L20.0,22.1 L24.0,22.4 L28.0,22.1 L32.0,21.2 L36.0,20.0 L40.0,18.8 L44.0,17.9 L48.0,17.6 L52.0,17.9 L56.0,18.8 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,28.8 L52.0,27.9 L48.0,27.6 L44.0,27.9 L40.0,28.8 L36.0,30.0 L32.0,31.2 L28.0,32.1 L24.0,32.4 L20.0,32.1 L16.0,31.2 L12.0,30.0 L8.0,28.8 L4.0,27.9 L0.0,27.6 L0.0,22.6 Z;M0.0,20.0 L4.0,18.8 L8.0,17.9 L12.0,17.6 L16.0,17.9 L20.0,18.8 L24.0,20.0 L28.0,21.2 L32.0,22.1 L36.0,22.4 L40.0,22.1 L44.0,21.2 L48.0,20.0 L52.0,18.8 L56.0,17.9 L60.0,17.6 L60.0,22.6 L60.0,27.6 L56.0,27.9 L52.0,28.8 L48.0,30.0 L44.0,31.2 L40.0,32.1 L36.0,32.4 L32.0,32.1 L28.0,31.2 L24.0,30.0 L20.0,28.8 L16.0,27.9 L12.0,27.6 L8.0,27.9 L4.0,28.8 L0.0,30.0 L0.0,25.0 Z;M0.0,22.4 L4.0,22.1 L8.0,21.2 L12.0,20.0 L16.0,18.8 L20.0,17.9 L24.0,17.6 L28.0,17.9 L32.0,18.8 L36.0,20.0 L40.0,21.2 L44.0,22.1 L48.0,22.4 L52.0,22.1 L56.0,21.2 L60.0,20.0 L60.0,25.0 L60.0,30.0 L56.0,31.2 L52.0,32.1 L48.0,32.4 L44.0,32.1 L40.0,31.2 L36.0,30.0 L32.0,28.8 L28.0,27.9 L24.0,27.6 L20.0,27.9 L16.0,28.8 L12.0,30.0 L8.0,31.2 L4.0,32.1 L0.0,32.4 L0.0,27.4 Z;M0.0,20.0 L4.0,21.2 L8.0,22.1 L12.0,22.4 L16.0,22.1 L20.0,21.2 L24.0,20.0 L28.0,18.8 L32.0,17.9 L36.0,17.6 L40.0,17.9 L44.0,18.8 L48.0,20.0 L52.0,21.2 L56.0,22.1 L60.0,22.4 L60.0,27.4 L60.0,32.4 L56.0,32.1 L52.0,31.2 L48.0,30.0 L44.0,28.8 L40.0,27.9 L36.0,27.6 L32.0,27.9 L28.0,28.8 L24.0,30.0 L20.0,31.2 L16.0,32.1 L12.0,32.4 L8.0,32.1 L4.0,31.2 L0.0,30.0 L0.0,25.0 Z"/></path><path d="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z" fill="#007229"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,-2.4 L3.3,0.3 L6.7,3.5 L10.0,6.9 L13.3,10.4 L16.7,13.9 L20.0,17.1 L16.7,18.9 L13.3,20.4 L10.0,21.9 L6.7,23.5 L3.3,25.3 L0.0,27.6 L0.0,23.3 L0.0,19.0 L0.0,14.7 L0.0,10.5 L0.0,6.2 L0.0,1.9 Z;M0.0,-0.0 L3.3,1.5 L6.7,3.2 L10.0,5.2 L13.3,7.6 L16.7,10.5 L20.0,13.8 L16.7,15.5 L13.3,17.6 L10.0,20.2 L6.7,23.2 L3.3,26.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z;M0.0,2.4 L3.3,4.7 L6.7,6.5 L10.0,8.1 L13.3,9.6 L16.7,11.1 L20.0,12.9 L16.7,16.1 L13.3,19.6 L10.0,23.1 L6.7,26.5 L3.3,29.7 L0.0,32.4 L0.0,28.1 L0.0,23.8 L0.0,19.5 L0.0,15.3 L0.0,11.0 L0.0,6.7 Z;M0.0,0.0 L3.3,3.5 L6.7,6.8 L10.0,9.8 L13.3,12.4 L16.7,14.5 L20.0,16.2 L16.7,19.5 L13.3,22.4 L10.0,24.8 L6.7,26.8 L3.3,28.5 L0.0,30.0 L0.0,25.7 L0.0,21.4 L0.0,17.1 L0.0,12.9 L0.0,8.6 L0.0,4.3 Z"/></path></svg></span></h1>
+          <h1 class="su-wordmark" dir="ltr" aria-label="TRILLIONAIRE"><span class="su-title3d" data-t="TRILLIONAIRE"><span class="su-t-fill" data-t="TRILLIONAIRE">TRILLIONAIRE</span></span><span class="su-hero-flag"><canvas id="su-hero-flagcv" class="su-flag3d" role="img" aria-label="علم السودان"></canvas></span></h1>
         </div>
         <p class="su-tagline">حقق الأرباح مهما كان رأس مالك، وتعلم التداول من خبراء سودانيين حققوا المليارات من وراء هذه الصفقات.</p>
       </header>
@@ -2288,6 +2360,8 @@
       <div class="su-gate-row">
       <div class="su-col-login">
       <div class="login-card su-login-card">
+        <button type="button" id="su-owner-btn" class="su-owner-btn" onclick="suOwner.enter()" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.2 8.6-7 10-3.8-1.4-7-5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>دخول المالك</span></button>
+        <div id="su-owner-note" class="su-owner-note hidden" role="status">دخول المالك: يتخطى مسار التسجيل (KYC) فقط، ولا يتخطى المصادقة — يلزم البصمة أو كلمة السر المعتمدة (ورمز Google Authenticator إن كان مفعّلاً).</div>
         <div id="gate-fp-ring" class="gate-fp-orb su-fp-orb" role="button" tabindex="0" aria-label="الدخول بالبصمة"
              onclick="ui.triggerGateBiometricLogin()"
              onmousedown="ui.startGateFpHold()" onmouseup="ui.endGateFpHold()"
@@ -2313,11 +2387,21 @@
           </div>
           <button type="button" id="btn-submit-login" class="su-btn-primary" onclick="ui.loginWithApprovedPassword()">دخول</button>
         </div>
-      </div>
+      
 
-      <details id="su-gate-adv" class="su-gate-adv">
-        <summary><span>خيارات متقدمة</span> <span class="su-caret" aria-hidden="true">▾</span></summary>
+      <details id="su-gate-adv" class="su-gate-adv su-newt">
+        <summary class="su-newt-sum">
+          <span class="su-newt-tri" aria-hidden="true"></span>
+          <span class="su-newt-l">
+            <span class="su-newt-title">إنشاء تريليونير جديد</span>
+            <span class="su-newt-demo">عرض توضيحي — ليس عائدًا متوقعًا</span>
+          </span>
+          <span class="su-newt-count" dir="ltr" aria-hidden="true"><span id="su-newt-digits">1,000,000,000,000</span></span>
+          <span class="su-caret" aria-hidden="true">▾</span>
+        </summary>
         <div class="su-adv-body">
+          <button type="button" class="su-btn-primary su-newt-start" onclick="suKyc.open()">ابدأ التسجيل — البريد، الصورة، الاسم، الهوية</button>
+          <div class="su-adv-sep"></div>
           <label class="su-lbl" for="gate-2fa-opt">رمز Google Authenticator (إن كان مفعّلاً)</label>
           <input id="gate-2fa-opt" type="text" maxlength="6" dir="ltr" inputmode="numeric" class="su-inp num hidden" style="text-align:center;letter-spacing:6px;" placeholder="000000" />
           <div class="su-adv-row">
@@ -2348,6 +2432,7 @@
           <div class="su-tech-line">حالة الحماية: <span id="gate-security-status" class="su-tech">بصمة الجهاز + كلمة سر مشفّرة</span></div>
         </div>
       </details>
+      </div>
 
       </div>
       <aside id="su-film" class="su-film" aria-label="فيلم العلامة">
@@ -2366,10 +2451,68 @@
 
       <div class="su-gate-foot">
         <span>رمز Google Authenticator · الاستعادة · الباركود</span>
-        <span class="su-owner">د. ماجد حمدي <img class="sig-img" data-sig="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="توقيع د. ماجد حمدي" /></span>
+        <span class="su-owner"><img class="sig-img" data-sig="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="توقيع د. ماجد حمدي" /></span>
       </div>
     </div>
   </section>
+
+  <div id="su-kyc" class="su-kyc hidden" role="dialog" aria-modal="true" aria-labelledby="su-kyc-title">
+    <div class="su-kyc-card">
+      <div class="su-kyc-head">
+        <strong id="su-kyc-title">إنشاء تريليونير جديد</strong>
+        <button type="button" class="su-x" onclick="suKyc.close()" aria-label="إغلاق">×</button>
+      </div>
+      <ol class="su-stepper" id="su-stepper" aria-label="خطوات التسجيل">
+        <li data-s="1"><i>1</i><span>البريد</span></li>
+        <li data-s="2"><i>2</i><span>الصورة</span></li>
+        <li data-s="3"><i>3</i><span>الاسم</span></li>
+        <li data-s="4"><i>4</i><span>الهوية</span></li>
+        <li data-s="5"><i>5</i><span>الحساب</span></li>
+      </ol>
+      <div class="su-kyc-kycnote">بيانات الهوية مطلوبة لاحقًا لسحب أو تحويل الأرباح. وضع تجريبي: لا يُرسَل بريد حقيقي ولا تُحفظ البيانات بعد.</div>
+      <div class="su-kyc-body">
+        <section data-p="1">
+          <label class="su-lbl" for="kyc-email">البريد الإلكتروني</label>
+          <input id="kyc-email" class="su-inp num" type="email" dir="ltr" inputmode="email" autocomplete="email" placeholder="name@example.com" />
+          <button type="button" class="su-btn-ghost" id="kyc-send" onclick="suKyc.sendCode()">إرسال رمز التحقق</button>
+          <label class="su-lbl" for="kyc-code">رمز التحقق (6 أرقام) — إلزامي للمتابعة</label>
+          <input id="kyc-code" class="su-inp num su-code" type="text" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+          <button type="button" class="su-btn-ghost" id="kyc-verify" onclick="suKyc.verifyCode()">تأكيد الرمز</button>
+        </section>
+        <section data-p="2" hidden>
+          <label class="su-lbl" for="kyc-photo">صورتك الشخصية (JPEG / PNG / WebP — حتى 1.4 ميغابايت)</label>
+          <input id="kyc-photo" class="su-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="suKyc.pickPhoto(this)" />
+          <div class="su-photo-prev" id="kyc-prev" aria-live="polite"><span>لا توجد صورة بعد</span></div>
+        </section>
+        <section data-p="3" hidden>
+          <label class="su-lbl" for="kyc-name">الاسم الكامل (كما في الهوية)</label>
+          <input id="kyc-name" class="su-inp" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الأول واسم العائلة" />
+        </section>
+        <section data-p="4" hidden>
+          <label class="su-lbl" for="kyc-id">رقم الهوية الوطنية (أرقام فقط)</label>
+          <input id="kyc-id" class="su-inp num" type="text" dir="ltr" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="0000000000" />
+          <div class="su-idmask" id="kyc-idmask" dir="ltr" aria-live="polite">—</div>
+        </section>
+        <section data-p="5" hidden>
+          <label class="su-lbl" for="kyc-pass">كلمة سر جديدة (10 أحرف على الأقل، 3 أنواع)</label>
+          <input id="kyc-pass" class="su-inp num" type="password" dir="ltr" autocomplete="new-password" />
+          <input id="kyc-pass2" class="su-inp num" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيد كلمة السر" />
+          <div class="su-kyc-opt">اختياري بعد إنشاء الحساب:
+            <button type="button" class="su-btn-ghost" onclick="ui.openGaModal()">📲 Google Authenticator</button>
+            <button type="button" class="su-btn-ghost" onclick="ui.openRecoveryModal()">🔄 رمز الاستعادة</button>
+          </div>
+        </section>
+        <section data-p="6" hidden>
+          <div class="su-kyc-done"><strong>تم الإنشاء (وضع تجريبي)</strong><span id="kyc-done-note"></span></div>
+        </section>
+      </div>
+      <div id="kyc-msg" class="su-kyc-msg" role="alert" aria-live="assertive"></div>
+      <div class="su-kyc-foot">
+        <button type="button" class="su-btn-ghost" id="kyc-back" onclick="suKyc.back()">رجوع</button>
+        <button type="button" class="su-btn-primary" id="kyc-next" onclick="suKyc.next()">التالي</button>
+      </div>
+    </div>
+  </div>
 
   <div id="app-cockpit-shell" class="holo-stage hidden">
     <!-- ===== طبقة الواجهة المبسّطة: شريط الوضع التجريبي + شريط علوي نحيف + ثلاث تبويبات + قائمة «متقدم» ===== -->
@@ -2377,6 +2520,8 @@
       <span class="su-demo-ico" aria-hidden="true">!</span>
       <span>وضع تجريبي، الأموال غير حقيقية</span>
     </div>
+    <div id="su-owner-float" class="su-owner-float hidden" role="group" aria-label="أدوات المالك"><span id="su-owner-badge" class="su-owner-badge hidden"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.2 8.6-7 10-3.8-1.4-7-5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>وضع المالك</span></span>
+        <button type="button" id="su-add-user" class="su-add-user hidden" onclick="suOwner.openAddUser()">👥 إضافة مستخدم</button></div>
     <header id="su-topbar" class="su-topbar">
       <div class="su-tb-brand">
         <span class="su-logo su-logo-sm"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
@@ -2405,6 +2550,15 @@
       </nav>
     </header>
 
+    
+    <div id="su-adduser" class="su-kyc hidden" role="dialog" aria-modal="true" aria-labelledby="su-adduser-title">
+      <div class="su-kyc-card" style="max-width:420px">
+        <div class="su-kyc-head"><strong id="su-adduser-title">إضافة مستخدم</strong><button type="button" class="su-x" onclick="suOwner.closeAddUser()" aria-label="إغلاق">×</button></div>
+        <div class="su-kyc-kycnote">هيكل واجهة فقط (قريبًا): لا يُنشأ أي مستخدم ولا تُرسَل دعوات الآن. سيُربط لاحقًا بمسار التسجيل الموثّق (البريد + الهوية).</div>
+        <div class="su-kyc-body"><label class="su-lbl" for="au-email">بريد المستخدم</label><input id="au-email" class="su-inp num" type="email" dir="ltr" disabled placeholder="قريبًا" /></div>
+        <div class="su-kyc-foot"><button type="button" class="su-btn-primary" disabled>إرسال دعوة (قريبًا)</button></div>
+      </div>
+    </div>
     <div id="su-adv-menu" class="su-adv-menu hidden" role="menu" aria-label="متقدم">
       <div class="su-menu-head"><strong>متقدم</strong><button type="button" class="su-x" onclick="su.closeMenu()" aria-label="إغلاق">✕</button></div>
       <div class="su-menu-grp">
@@ -10576,6 +10730,270 @@
     v.muted = true; v.loop = true; v.autoplay = !reduce;
     v.src = src;
     document.addEventListener('visibilitychange', function () { if (!box.classList.contains('ready')) return; if (document.hidden) v.pause(); else if (!reduce) v.play().catch(function () {}); });
+  })();
+  </script>
+
+  <script>
+  /* =====================================================================
+     SUDANESE TRILLIONAIRE — علم السودان ثلاثي الأبعاد يرفرف (canvas 2D خفيف، بلا مكتبات)
+     أحمر/أبيض/أسود أفقياً + مثلث أخضر عند الصاري يشير للداخل + سارية فضية.
+     تشويه موجي بالأعمدة + تظليل وتوهج؛ سقف 30 إطارًا/ث، يتوقف عند إخفاء التبويب،
+     وإطار ثابت عند prefers-reduced-motion.
+     ===================================================================== */
+  (function suFlag3D() {
+    'use strict';
+    var cv = document.getElementById('su-hero-flagcv');
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d');
+    var LW = 200, LH = 130;                 // أبعاد منطقية
+    var CX = 16, CY = 12, CW = 172, CH = 86; // موضع القماش وحجمه (2:1)
+    var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1)) * 1.5;
+    cv.width = Math.round(LW * dpr); cv.height = Math.round(LH * dpr);
+
+    // قماش العلم على لوح خارجي (دقة أعلى)
+    var S = 2, off = document.createElement('canvas'); off.width = CW * S; off.height = CH * S;
+    var o = off.getContext('2d'); o.scale(S, S);
+    o.fillStyle = '#D21034'; o.fillRect(0, 0, CW, CH / 3 + 0.5);
+    o.fillStyle = '#FFFFFF'; o.fillRect(0, CH / 3, CW, CH / 3 + 0.5);
+    o.fillStyle = '#0B0B0D'; o.fillRect(0, 2 * CH / 3, CW, CH / 3);
+    o.fillStyle = '#007A3D'; o.beginPath(); o.moveTo(0, 0); o.lineTo(CW * 0.43, CH / 2); o.lineTo(0, CH); o.closePath(); o.fill();
+
+    function draw(t) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // السارية
+      var pg = ctx.createLinearGradient(5, 0, 13, 0);
+      pg.addColorStop(0, '#6E7C93'); pg.addColorStop(0.45, '#F4F8FF'); pg.addColorStop(1, '#5A667B');
+      ctx.fillStyle = pg; ctx.fillRect(6, 6, 6, LH - 8);
+      var bg = ctx.createRadialGradient(8, 5, 0.5, 9, 6, 6);
+      bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, '#8FA2BF');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(9, 5, 4.4, 0, 6.2832); ctx.fill();
+      // القماش: شرائح عمودية مزاحة بموجة تزداد سعتها بعيداً عن السارية
+      var step = 1, n = Math.ceil(CW / step);
+      for (var i = 0; i < n; i++) {
+        var x = i * step, k = x / CW;
+        var ph = x * 0.062 - t * 3.4;
+        var amp = 1 + 7.5 * k;
+        var dy = amp * Math.sin(ph) + 0.35 * amp * Math.sin(ph * 2.2 - t * 1.9);
+        var slope = amp * 0.062 * Math.cos(ph) + 0.35 * amp * 0.136 * Math.cos(ph * 2.2 - t * 1.9);
+        var dx = CX + x - 2.2 * k * (1 + Math.sin(ph));      // انكماش أفقي خفيف عند الطيّات
+        ctx.drawImage(off, x * S, 0, step * S + 1, CH * S, dx, CY + dy, step + 0.7, CH);
+        var sh = -slope * 1.1;                                 // ميل السطح → ظل/ضوء
+        if (sh > 0) ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.42, sh * 0.55).toFixed(3) + ')';
+        else ctx.fillStyle = 'rgba(0,8,30,' + Math.min(0.5, -sh * 0.75).toFixed(3) + ')';
+        ctx.fillRect(dx, CY + dy, step + 0.7, CH);
+      }
+      // لمعة زجاجية تنساب على القماش
+      var gx = CX + ((t * 38) % (CW + 60)) - 30;
+      var lg = ctx.createLinearGradient(gx - 14, 0, gx + 14, 0);
+      lg.addColorStop(0, 'rgba(210,230,255,0)'); lg.addColorStop(0.5, 'rgba(235,245,255,0.22)'); lg.addColorStop(1, 'rgba(210,230,255,0)');
+      ctx.save(); ctx.beginPath();
+      ctx.rect(CX, CY - 10, CW, CH + 20); ctx.clip();
+      ctx.fillStyle = lg; ctx.fillRect(gx - 14, CY - 10, 28, CH + 20);
+      ctx.restore();
+    }
+
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+    var T0 = performance.now(), last = 0, raf = 0, running = false, tFix = null;
+    function frame(now) {
+      raf = 0; if (!running) return;
+      if (now - last >= 33) { last = now; draw(tFix != null ? tFix : (now - T0) / 1000); }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() { if (running || reduce || document.hidden) return; running = true; raf = requestAnimationFrame(frame); }
+    function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    window.suFlagIcon = { setTime: function (t) { stop(); tFix = t; draw(t); }, resume: function () { tFix = null; start(); } };
+    draw(reduce ? 1.2 : 0); if (!reduce) start();
+  })();
+  </script>
+
+  <script>
+  /* =====================================================================
+     SUDANESE TRILLIONAIRE — «إنشاء تريليونير جديد»
+     1) عدّاد زخرفي بحت (ليس عدد عملاء ولا أرباحًا ولا عائدًا متوقعًا) — يحترم prefers-reduced-motion.
+     2) مسار التسجيل KYC بخمس خطوات عبر /api/register/* (dev/stub في الخادم: لا بريد حقيقي ولا قاعدة بيانات).
+     3) دخول المالك: يتخطى مسار KYC فقط ولا يتخطى المصادقة؛ ثم لوحة المالك الكاملة + مدخل «إضافة مستخدم» (هيكل واجهة فقط).
+     ===================================================================== */
+  (function suNewTrillionaire() {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var html = document.documentElement;
+
+    // ------------------------------------------------ 1) العدّاد الزخرفي
+    (function counter() {
+      var el = $('su-newt-digits'); if (!el) return;
+      var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+      var FINAL = '1,000,000,000,000';
+      if (reduce) { el.textContent = FINAL; return; }
+      var fmt = function (n) { return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+      var T0 = performance.now(), last = 0, raf = 0, PERIOD = 9000, GROW = 6800;
+      function frame(now) {
+        raf = requestAnimationFrame(frame);
+        if (now - last < 50) return; last = now;
+        var t = (now - T0) % PERIOD;
+        if (t >= GROW) { el.textContent = FINAL; return; }
+        var p = t / GROW, e = 1 - Math.pow(1 - p, 2.2);        // تسارع ثم تباطؤ
+        el.textContent = fmt(Math.pow(10, 12 * e));
+      }
+      function start() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+      function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+      start();
+    })();
+
+    // ------------------------------------------------ 2) مسار التسجيل KYC
+    var K = { step: 1, token: '', verified: false, photoOk: false, photoData: '', name: '', idMask: '', busy: false };
+    var MAX_PHOTO = 1400000;
+    function msg(t, ok) { var m = $('kyc-msg'); if (!m) return; m.textContent = t || ''; m.className = 'su-kyc-msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+    function api(path, body) {
+      return fetch('/api/register/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+        .catch(function () { return { ok: false, status: 0, j: {} }; });
+    }
+    function errText(r) {
+      if (r.status === 404 || r.status === 0) return 'خدمة التسجيل غير متاحة على هذا الخادم بعد (الواجهة الخلفية غير مُفعّلة).';
+      var d = r.j && r.j.detail; return typeof d === 'string' ? d : 'تعذّر تنفيذ الطلب (' + r.status + ').';
+    }
+    function setBusy(b) { K.busy = b; ['kyc-send', 'kyc-verify', 'kyc-next', 'kyc-back'].forEach(function (i) { var e = $(i); if (e) e.disabled = b; }); if (!b) gate(); }
+    function gate() {
+      var nxt = $('kyc-next'), back = $('kyc-back'); if (!nxt) return;
+      back.style.visibility = (K.step === 1 || K.step === 6) ? 'hidden' : 'visible';
+      nxt.textContent = K.step === 5 ? 'إنشاء الحساب' : (K.step === 6 ? 'إغلاق' : 'التالي');
+      var ok = true;
+      if (K.step === 1) ok = K.verified;
+      nxt.disabled = !ok || K.busy;
+    }
+    function show(step) {
+      K.step = step;
+      document.querySelectorAll('#su-kyc [data-p]').forEach(function (s) { s.hidden = String(step) !== s.getAttribute('data-p'); });
+      document.querySelectorAll('#su-stepper li').forEach(function (li) {
+        var n = +li.getAttribute('data-s'); li.className = n < step ? 'done' : (n === step ? 'cur' : '');
+      });
+      msg(''); gate();
+    }
+    var kyc = window.suKyc = {
+      open: function () { var m = $('su-kyc'); if (!m) return; m.classList.remove('hidden'); show(K.verified ? Math.max(2, K.step) : 1); setTimeout(function () { var e = $('kyc-email'); if (e && K.step === 1) e.focus(); }, 50); },
+      close: function () { var m = $('su-kyc'); if (m) m.classList.add('hidden'); },
+      sendCode: function () {
+        var em = ($('kyc-email').value || '').trim();
+        if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(em)) { msg('اكتب بريدًا إلكترونيًا صحيحًا.'); return; }
+        setBusy(true); msg('جارٍ توليد الرمز…', true);
+        api('email/start', { email: em }).then(function (r) {
+          setBusy(false);
+          if (!r.ok) { msg(errText(r)); return; }
+          var note = (r.j && r.j.delivered) ? 'أُرسل الرمز إلى بريدك.' : 'وُلِّد الرمز. وضع تجريبي: لم يُرسَل بريد حقيقي (لا مزوّد بريد مُهيّأ).';
+          if (r.j && r.j.devCode) { note += ' رمز التطوير: ' + r.j.devCode; }
+          msg(note, true);
+        });
+      },
+      verifyCode: function () {
+        var em = ($('kyc-email').value || '').trim(), code = ($('kyc-code').value || '').trim();
+        if (!/^\d{6}$/.test(code)) { msg('اكتب الرمز المكوّن من 6 أرقام.'); return; }
+        setBusy(true);
+        api('email/verify', { email: em, code: code }).then(function (r) {
+          setBusy(false);
+          if (!r.ok) { msg(errText(r)); return; }
+          K.verified = true; K.token = r.j.registrationToken || ''; msg('تم التحقق من البريد ✔', true); gate();
+        });
+      },
+      pickPhoto: function (inp) {
+        var f = inp.files && inp.files[0]; K.photoOk = false; K.photoData = '';
+        var prev = $('kyc-prev'); prev.innerHTML = '<span>لا توجد صورة بعد</span>';
+        if (!f) return;
+        if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { msg('نوع الملف غير مدعوم: صور JPEG أو PNG أو WebP فقط.'); inp.value = ''; return; }
+        if (f.size > MAX_PHOTO) { msg('حجم الصورة يتجاوز 1.4 ميغابايت.'); inp.value = ''; return; }
+        var rd = new FileReader();
+        rd.onload = function () { K.photoData = String(rd.result); K.photoOk = true; prev.innerHTML = ''; var im = new Image(); im.alt = 'معاينة الصورة'; im.src = K.photoData; prev.appendChild(im); msg(''); };
+        rd.readAsDataURL(f);
+      },
+      next: function () {
+        if (K.busy) return;
+        if (K.step === 6) { kyc.close(); return; }
+        if (K.step === 1) { if (!K.verified) { msg('أدخل رمز التحقق الصحيح للمتابعة.'); return; } show(2); return; }
+        if (K.step === 2) {
+          if (!K.photoOk) { msg('اختر صورتك الشخصية أولًا.'); return; }
+          setBusy(true);
+          api('photo', { registrationToken: K.token, imageDataUrl: K.photoData }).then(function (r) { setBusy(false); if (!r.ok) { msg(errText(r)); return; } show(3); });
+          return;
+        }
+        if (K.step === 3) {
+          var nm = ($('kyc-name').value || '').split(/\s+/).filter(Boolean).join(' ');
+          if (nm.length < 5 || nm.split(' ').length < 2 || !/^[\u0600-\u06FFA-Za-z][\u0600-\u06FFA-Za-z .'\-]+$/.test(nm)) { msg('اكتب الاسم الكامل (كلمتان على الأقل، حروف فقط).'); return; }
+          K.name = nm; show(4); return;
+        }
+        if (K.step === 4) {
+          var id = ($('kyc-id').value || '').replace(/\D/g, '');
+          if (!/^\d{8,20}$/.test(id)) { msg('رقم الهوية أرقام فقط (8 إلى 20 رقمًا).'); return; }
+          setBusy(true);
+          api('profile', { registrationToken: K.token, fullName: K.name, nationalId: id }).then(function (r) {
+            setBusy(false); if (!r.ok) { msg(errText(r)); return; }
+            K.idMask = r.j.maskedNationalId || ''; $('kyc-id').value = ''; show(5);
+          });
+          return;
+        }
+        if (K.step === 5) {
+          var p1 = $('kyc-pass').value, p2 = $('kyc-pass2').value;
+          if (p1 !== p2) { msg('كلمتا السر غير متطابقتين.'); return; }
+          setBusy(true);
+          api('complete', { registrationToken: K.token, password: p1 }).then(function (r) {
+            setBusy(false); if (!r.ok) { msg(errText(r)); return; }
+            $('kyc-pass').value = ''; $('kyc-pass2').value = '';
+            var dn = $('kyc-done-note'); dn.textContent = (r.j.note || '') + ' الهوية: '; var mk = document.createElement('span'); mk.dir = 'ltr'; mk.textContent = K.idMask; dn.appendChild(mk);
+            show(6);
+          });
+        }
+      },
+      back: function () { if (K.step > 2) show(K.step - 1); else if (K.step === 2) show(1); }
+    };
+    var idEl = $('kyc-id');
+    if (idEl) idEl.addEventListener('input', function () {
+      var d = idEl.value.replace(/\D/g, ''); if (d !== idEl.value) idEl.value = d;
+      $('kyc-idmask').textContent = d ? ('•'.repeat(Math.max(0, d.length - 3)) + d.slice(-3)) : '—';
+    });
+    var codeEl = $('kyc-code');
+    if (codeEl) codeEl.addEventListener('input', function () { var d = codeEl.value.replace(/\D/g, '').slice(0, 6); if (d !== codeEl.value) codeEl.value = d; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { kyc.close(); owner.closeAddUser(); } });
+
+    // ------------------------------------------------ 3) دخول المالك + إضافة مستخدم (هيكل)
+    var OWNER_KEY = 'su_owner_entry';
+    var owner = window.suOwner = {
+      enter: function () {
+        try { sessionStorage.setItem(OWNER_KEY, '1'); } catch (_) {}
+        var b = $('su-owner-btn'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+        var n = $('su-owner-note'); if (n) n.classList.remove('hidden');
+        kyc.close();
+        var adv = $('su-gate-adv'); if (adv) adv.open = false;
+        var mail = $('gate-admin-id'); if (mail && !mail.value) mail.value = 'majed@trillionaire.sa';
+        var pw = $('gate-login-pass'); if (pw) pw.focus();
+      },
+      applyAfterLogin: function () {
+        var on = false; try { on = sessionStorage.getItem(OWNER_KEY) === '1'; } catch (_) {}
+        if (!on) return;
+        html.classList.add('su-owner-mode');
+        var f = $('su-owner-float'); if (f) { f.classList.remove('hidden'); ['su-owner-badge', 'su-add-user'].forEach(function (i) { var e = $(i); if (e) e.classList.remove('hidden'); }); }
+        if (html.classList.contains('su-on') && window.su && su.toggleFull) { try { su.toggleFull(); } catch (_) {} }   // لوحة المالك الكاملة
+      },
+      openAddUser: function () { var m = $('su-adduser'); if (m) m.classList.remove('hidden'); },
+      closeAddUser: function () { var m = $('su-adduser'); if (m) m.classList.add('hidden'); }
+    };
+    // بعد نجاح المصادقة فقط (unlockCockpit تُستدعى بعد التحقق) — لا تجاوز للمصادقة
+    var u = window.ui;
+    if (u && u.unlockCockpit) {
+      var prev = u.unlockCockpit;
+      u.unlockCockpit = function () { var r = prev.apply(this, arguments); setTimeout(owner.applyAfterLogin, 400); return r; };
+    }
+    if (u && u.lockCockpit) {
+      var prevLock = u.lockCockpit;
+      u.lockCockpit = function () {
+        var f = $('su-owner-float'); if (f) f.classList.add('hidden');
+        html.classList.remove('su-owner-mode');
+        try { sessionStorage.removeItem(OWNER_KEY); } catch (_) {}
+        var b = $('su-owner-btn'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
+        var n = $('su-owner-note'); if (n) n.classList.add('hidden');
+        return prevLock.apply(this, arguments);
+      };
+    }
   })();
   </script>
 

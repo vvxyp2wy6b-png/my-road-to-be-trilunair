@@ -1142,6 +1142,8 @@ app.include_router(binance_personal_router)
 app.include_router(spot_execution_router)
 app.include_router(executive_router)
 app.include_router(single_path_router)
+from app.registration_flow import registration_router  # dev/stub KYC registration (in-memory; no DB, no real email)
+app.include_router(registration_router)
 
 
 _configure_optional_spa_serving(app)

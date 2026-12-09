@@ -868,7 +868,7 @@ import json
 import os
 import time as _time
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id as _CryptoArgon2id
-from fastapi import HTTPException, Response
+from fastapi import HTTPException, Request, Response
 
 from app.database import append_audit_log, db_session, is_postgres_active, utc_now_iso
 from app.safety_gateway import set_kill_switch
@@ -892,7 +892,13 @@ from app.quant_core import (
     twap_slices,
     validate_spot_signal,
 )
-from app.security import create_admin_session, set_session_cookie
+from app.security import (
+    ADMIN_SESSION_COOKIE,
+    HOST_ONLY_PRODUCTION_SESSION_COOKIE,
+    create_admin_session,
+    set_session_cookie,
+    verify_session_token,
+)
 
 _QUANT_CONSENSUS = ConsensusEngine(["AI1", "AI2", "AI3"])
 _QUANT_CALIBRATOR = IsotonicCalibrator().fit(
@@ -1061,14 +1067,69 @@ class ShadowOutcomeInput(BaseModel):
     netPnlUsd: float = 210.0
 
 
+class ApprovePasswordInput(Argon2PasswordInput):
+    """currentPassword: مطلوب (أو جلسة مسؤول سارية) لتغيير كلمة سر مالك موجودة."""
+
+    currentPassword: str | None = Field(default=None, max_length=128)
+
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
+_PROXY_HEADERS = ("x-forwarded-for", "x-real-ip", "cf-connecting-ip", "forwarded", "x-forwarded-host")
+
+
+def _is_direct_loopback_request(request: Request) -> bool:
+    """True فقط إن جاء الطلب مباشرة من نفس الجهاز (بدون وكيل/نفق عكسي يُظهر عنوان المصدر كمحلي)."""
+    host = (request.client.host if request.client else "") or ""
+    if host not in _LOOPBACK_HOSTS:
+        return False
+    return not any(request.headers.get(h) for h in _PROXY_HEADERS)
+
+
+def _admin_session_claims(request: Request) -> dict[str, Any] | None:
+    auth_header = request.headers.get("authorization", "").strip()
+    bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else None
+    cookie = request.cookies.get(HOST_ONLY_PRODUCTION_SESSION_COOKIE) or request.cookies.get(ADMIN_SESSION_COOKIE)
+    return verify_session_token(bearer or cookie)
+
+
 @executive_router.post("/auth/approve-password")
-def approve_owner_password_argon2id(payload: Argon2PasswordInput, response: Response) -> dict[str, Any]:
+def approve_owner_password_argon2id(payload: ApprovePasswordInput, request: Request, response: Response) -> dict[str, Any]:
+    """
+    اعتماد/تغيير كلمة سر المالك (Argon2id) — أُغلقت ثغرة الكتابة فوق كلمة السر دون مصادقة:
+    - إن وُجدت أي كلمة سر معتمدة مسبقًا: يلزم جلسة مسؤول سارية، أو currentPassword صحيحة لنفس البريد.
+    - الإعداد لأول مرة (لا توجد أي كلمة سر معتمدة): مسموح فقط من الجهاز نفسه (loopback مباشر بلا وكيل).
+    """
     ensure_phase1_quant_tables()
-    phc = hash_password_argon2id(payload.password)
     email_norm = payload.email.lower().strip()
+    with db_session() as conn:
+        total_row = conn.execute("SELECT COUNT(*) AS cnt FROM quant_owner_credentials").fetchone()
+        total = int(total_row["cnt"]) if total_row else 0
+        existing = conn.execute(
+            "SELECT email, argon2_phc FROM quant_owner_credentials WHERE email = ?", (email_norm,)
+        ).fetchone()
+    if total == 0:
+        if not _is_direct_loopback_request(request):
+            raise HTTPException(status_code=403, detail="الإعداد الأول لكلمة سر المالك مسموح فقط من الجهاز نفسه (localhost).")
+    else:
+        authorized = _admin_session_claims(request) is not None
+        if not authorized and existing is not None and payload.currentPassword:
+            authorized = verify_password_argon2id(payload.currentPassword, str(existing["argon2_phc"]))
+        if not authorized:
+            append_audit_log(
+                actor="UNAUTHENTICATED",
+                source="AUTH",
+                action="OWNER_PASSWORD_CHANGE_DENIED",
+                severity="WARNING",
+                details_ar="رُفض طلب اعتماد/تغيير كلمة سر المالك دون جلسة أو كلمة سر حالية.",
+                details_en="Rejected owner password approve/change request without a session or current password.",
+            )
+            raise HTTPException(
+                status_code=403,
+                detail="كلمة سر المالك معتمدة مسبقًا: لتغييرها يلزم تسجيل الدخول أو إدخال كلمة السر الحالية.",
+            )
+    phc = hash_password_argon2id(payload.password)
     now = utc_now_iso()
     with db_session() as conn:
-        existing = conn.execute("SELECT email FROM quant_owner_credentials WHERE email = ?", (email_norm,)).fetchone()
         if existing is None:
             conn.execute(
                 "INSERT INTO quant_owner_credentials (email, argon2_phc, updated_at) VALUES (?, ?, ?)",
