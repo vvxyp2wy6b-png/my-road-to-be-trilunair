@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SUDANESE TRILLIONAIRE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#070b14; --card:#10182a; --line:rgba(244,247,251,.18);
+      --text:#f4f7fb; --muted:#c5d0e4; --green:#16b853; --ink:#052414; --gold:#e6c36a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--text); font-family: "Cairo","Geeza Pro",sans-serif; background: #050A16; }
+    .flag { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #050A16; }
+    .flag-fb { position: absolute; inset: 0; opacity: .72;
+      background: linear-gradient(45deg,#0B0D12 0 31%,#060B17 31% 32.2%,#EEF3FA 32.2% 65.8%,#060B17 65.8% 67%,#D21034 67% 100%); }
+    .flag-fb::before { content: ""; position: absolute; inset: 0; background: #007229; clip-path: polygon(34% 34%,145% 55%,55% 145%); }
+    .flag-veil { position: absolute; inset: 0;
+      background: radial-gradient(ellipse 75% 65% at 50% 48%,rgba(4,8,16,.46),rgba(4,8,16,.2) 70%,rgba(4,8,16,.1)),
+        linear-gradient(180deg,rgba(5,10,22,.36),rgba(5,10,22,.12) 30%,rgba(5,10,22,.46)); }
+    .wrap, .gate { position: relative; z-index: 1; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 56px; }
+    .wrap[hidden], .gate[hidden] { display: none; }
+    .mast { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 12px 14px 14px; border-radius: 28px; overflow: hidden;
+      border: 1px solid rgba(228,234,244,.32);
+      background: radial-gradient(circle at 8% -10%,rgba(210,16,52,.28),transparent 32%), radial-gradient(circle at 96% 120%,rgba(0,114,41,.32),transparent 38%), linear-gradient(160deg,rgba(14,20,34,.92),rgba(7,10,18,.84));
+      box-shadow: inset 0 4px 0 #D21034; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .crest { width: 42px; height: 48px; flex: none; }
+    .name { font: 900 15px/1.2 'Cairo',sans-serif; letter-spacing: .16em; color: #fff; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #FCD9A0; border: 1px solid rgba(245,165,36,.5); background: rgba(245,165,36,.14); }
+    .gate { max-width: 520px; margin: 0 auto; padding: 28px 16px 40px; text-align: center; }
+    .word { margin: 0; font: 900 clamp(28px,7vw,64px)/1 'Cairo',sans-serif; letter-spacing: .06em;
+      background: linear-gradient(180deg,#fff 0%,#EAF3FF 40%,#4A9BFF 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 10px 0 rgba(11,58,140,.35); }
+    .tag { color: #C3D2EE; font: 700 16px/1.8 'Cairo',sans-serif; }
+    .login { margin-top: 16px; padding: 22px 18px; border-radius: 26px; text-align: center;
+      background: rgba(10,18,36,.72); border: 1px solid rgba(228,234,244,.22); backdrop-filter: blur(16px); }
+    .fp { width: 120px; height: 120px; margin: 8px auto; border: 0; border-radius: 50%; cursor: pointer; color: #fff;
+      background: radial-gradient(circle at 50% 32%,#58AEFF,#1560E6 78%);
+      box-shadow: 0 0 0 12px rgba(47,140,255,.13), 0 18px 44px rgba(21,96,230,.45); }
+    .fp-title { background: none; border: 0; color: #fff; font: 900 22px 'Cairo',sans-serif; cursor: pointer; }
+    .hint, .fp-status { color: #8FA3C4; font-size: 13px; font-weight: 700; }
+    .or { display: flex; align-items: center; gap: 10px; color: #6F84A8; margin: 12px 0; }
+    .or::before, .or::after { content: ""; flex: 1; height: 1px; background: rgba(120,165,255,.28); }
+    .pass { display: flex; flex-direction: column; gap: 8px; }
+    .pass input { height: 50px; border-radius: 15px; border: 1px solid rgba(228,234,244,.28); background: rgba(4,10,24,.72); color: #fff; font: 700 16px 'Cairo',sans-serif; padding: 0 14px; }
+    .enter, .owner { min-height: 48px; border-radius: 16px; border: 0; cursor: pointer; font: 900 16px 'Cairo',sans-serif; }
+    .enter { background: linear-gradient(135deg,#3E9CFF,#1560E6); color: #fff; }
+    .owner { margin-bottom: 8px; background: transparent; color: #F6E7C1; border: 1px solid rgba(246,231,193,.4); }
+    .links { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .links button, .links a { background: none; border: 0; color: #8FA3C4; font: 800 13px 'Cairo',sans-serif; cursor: pointer; text-decoration: none; }
+    .sec { display: grid; gap: 4px; margin-top: 12px; color: #9FB3D6; font-size: 12px; font-weight: 800; text-align: right; }
+    details { margin-top: 12px; text-align: right; }
+    summary { cursor: pointer; color: #D6E3FF; font-weight: 800; }
+    .adv { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .adv a { color: #D6E3FF; font-weight: 800; }
+    .note { color: #F6E7C1; font-size: 13px; font-weight: 800; }
+    .banner { margin: 0 0 12px; color: var(--gold); font-size: 13px; font-weight: 800; }
+    .bal { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+    .bal div { background: #10182a; border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+    .bal span { display: block; color: var(--muted); font-size: 12px; font-weight: 800; }
+    .bal b { font-size: 28px; }
+    .nav, .tabs { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+    .nav { grid-template-columns: repeat(3,1fr); }
+    .tabs { grid-template-columns: 1fr 1fr; }
+    .nav button, .tabs button {
+      width: 100%; min-height: 48px; border-radius: 14px; cursor: pointer;
+      border: 1px solid var(--line); background: #121826; color: var(--muted);
+      font: 800 16px "Cairo",sans-serif;
+    }
+    .nav li.on button, .tabs li.on button { background: #f4f7fb; color: #090b0c; }
+    .role { margin: 0 0 10px; color: var(--muted); font-weight: 800; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 14px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    .rec { display: inline-block; margin: 0 0 6px; padding: 4px 10px; border-radius: 999px; font-weight: 900; }
+    .rec.wait { background: #2a2412; color: var(--gold); }
+    .rec.buy { background: #0c2418; color: #86efac; }
+    .rec.sell { background: #2a1016; color: #fda4af; }
+    .say { margin: 0 0 8px; line-height: 1.65; }
+    .chart { background: #0b1220; border-radius: 12px; margin: 8px 0; }
+    .money { margin: 8px 0; padding: 10px; border-radius: 14px; background: #0b1220; }
+    .money b { color: var(--green); }
+    .money.lose b { color: #fb7185; }
+    .go, .ghost {
+      width: 100%; min-height: 46px; margin-top: 8px; border-radius: 12px; cursor: pointer;
+      font: 900 15px "Cairo",sans-serif;
+    }
+    .go { border: 0; background: var(--green); color: var(--ink); }
+    .go:disabled { background: #243044; color: var(--muted); cursor: default; }
+    .ghost { background: transparent; color: var(--gold); border: 1px solid var(--line); }
+    .page { display: none; }
+    .page.show { display: block; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: right; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; border-top: 0; }
+    .empty { color: var(--muted); font-weight: 800; line-height: 1.7; }
+    @media (max-width: 760px) { .grid, .bal { grid-template-columns: 1fr; } .bal b { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="flag" aria-hidden="true"><div class="flag-fb"></div><div class="flag-veil"></div></div>
+  <main class="wrap">
+    <header class="mast">
+      <div class="brand">
+        <svg class="crest" viewBox="0 0 64 72" aria-hidden="true"><polygon points="32,2 62,18 62,54 32,70 2,54 2,18" fill="#090B0C" stroke="#F4F7FB" stroke-width="2"/><polygon points="32,11 53,23 53,49 32,61 11,49 11,23" fill="none" stroke="#16B853" stroke-width="1.5"/><path d="M16 28h32l-5 7H35v18h-6V35H21z" fill="#F4F7FB"/></svg>
+        <strong class="name" dir="ltr">SUDANESE TRILLIONAIRE</strong>
+      </div>
+      <span class="pill">تجريبي</span>
+    </header>
+    <p class="banner">عينة ثلاث شاشات. الأزرار لا ترسل أمرًا ولا تخصم من ميزانية الثلاثين دولارًا. صفحة الدخول في المنصة لم تُستبدل.</p>
+    <section class="bal" id="bal"></section>
+    <ol class="nav" id="nav">
+      <li class="on"><button type="button" data-page="today">اليوم</button></li>
+      <li><button type="button" data-page="book">محفظتي</button></li>
+      <li><button type="button" data-page="log">السجل</button></li>
+    </ol>
+    <section class="page show" id="today">
+      <p class="role">كم لديك، ثم ماذا تراجع: الساعة القادمة أو بقية اليوم.</p>
+      <ol class="tabs" id="tabs">
+        <li class="on"><button type="button" data-tab="hour">الساعة القادمة</button></li>
+        <li><button type="button" data-tab="day">بقية اليوم</button></li>
+      </ol>
+      <div class="grid" id="today-list"></div>
+    </section>
+    <section class="page" id="book"><div id="book-body"></div></section>
+    <section class="page" id="log"><div id="log-body"></div></section>
+  </main>
+  <script>
+    var MARKETS = [
+      { sym: 'BTCUSDT', ar: 'بيتكوين' },
+      { sym: 'ETHUSDT', ar: 'إيثيريوم' },
+      { sym: 'SOLUSDT', ar: 'سولانا' },
+      { sym: 'XRPUSDT', ar: 'ريبل' },
+      { sym: 'BNBUSDT', ar: 'بي إن بي' },
+      { sym: 'LINKUSDT', ar: 'تشين لينك' },
+      { sym: 'PAXGUSDT', ar: 'ذهب' }
+    ];
+    var books = {};
+    var owned = null;
+    var ledger = [];
+    var reminders = {};
+    var priceAlerts = {};
+    var page = 'today';
+    var tab = 'hour';
+    var REC = { wait: 'انتظر', buy: 'راجع الشراء', sell: 'راجع البيع' };
+
+    function money(n) {
+      var v = Number(n);
+      if (!isFinite(v)) return '—';
+      var d = v >= 1000 ? 2 : v >= 1 ? 2 : 4;
+      return v.toLocaleString('en-US', { maximumFractionDigits: d });
+    }
+    function legOf(rows, from) {
+      var last = rows[rows.length - 1].close;
+      var slice = rows.slice(from);
+      var ref = from < 0 ? slice.reduce(function (s, c) { return s + c.close; }, 0) / slice.length : rows[0].close;
+      var sum = 0;
+      for (var i = 1; i < slice.length; i++) {
+        var prev = slice[i - 1].close;
+        sum += Math.max(slice[i].high - slice[i].low, Math.abs(slice[i].high - prev), Math.abs(slice[i].low - prev));
+      }
+      var atr = sum / Math.max(1, slice.length - 1);
+      var bias = last > ref * 1.001 ? 'up' : last < ref * 0.999 ? 'down' : 'flat';
+      var profit = 10 * (1.5 * atr) / last;
+      var loss = 10 * atr / last;
+      return { last: last, bias: bias, profit: profit, loss: loss, pct: profit / 10 * 100, lossPct: loss / 10 * 100, target: last + 1.5 * atr, stop: Math.max(0, last - atr) };
+    }
+    function study(rows) {
+      if (!rows || rows.length < 8) return null;
+      return { hour: legOf(rows, -8), day: legOf(rows, 0), last: rows[rows.length - 1].close };
+    }
+    function svg(rows) {
+      if (!rows || !rows.length) return '';
+      var hi = Math.max.apply(null, rows.map(function (c) { return c.high; }));
+      var lo = Math.min.apply(null, rows.map(function (c) { return c.low; }));
+      var span = (hi - lo) || 1, h = 72, w = Math.max(160, rows.length * 12), gap = w / rows.length, bw = Math.max(3, gap * 0.6);
+      var body = rows.map(function (c, i) {
+        var x = i * gap + gap / 2;
+        var y = function (p) { return ((hi - p) / span) * (h - 8) + 4; };
+        var color = c.close >= c.open ? '#16b853' : '#d21034';
+        var top = Math.min(y(c.open), y(c.close));
+        return '<line x1="' + x + '" y1="' + y(c.high) + '" x2="' + x + '" y2="' + y(c.low) + '" stroke="' + color + '"/>' +
+          '<rect x="' + (x - bw / 2) + '" y="' + top + '" width="' + bw + '" height="' + Math.max(1.4, Math.abs(y(c.close) - y(c.open))) + '" fill="' + color + '"/>';
+      }).join('');
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + body + '</svg>';
+    }
+    function nowRiyadh() {
+      return new Intl.DateTimeFormat('ar-SA', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    }
+    function clock(which) {
+      var shift = 3 * 3600000;
+      var wall = Date.now() + shift;
+      var boundary = which === 'hour'
+        ? (Math.floor(wall / 3600000) + 1) * 3600000
+        : (Math.floor(wall / 86400000) + 1) * 86400000;
+      return new Intl.DateTimeFormat('ar-SA', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(boundary - shift));
+    }
+    function view(asset, which) {
+      var st = study(books[asset.sym]);
+      if (!st) return null;
+      var leg = st[which];
+      var mine = owned && owned.coin.sym === asset.sym;
+      var rec = 'wait';
+      if (leg.bias === 'up' && !mine) rec = 'buy';
+      else if (leg.bias === 'down' && mine) rec = 'sell';
+      var why = leg.bias === 'up' ? 'الإغلاق فوق مرجع هذه المدة.' : leg.bias === 'down' ? 'الإغلاق تحت مرجع هذه المدة.' : 'السعر ملاصق لمرجعه.';
+      if (rec === 'sell') why = 'تنبيه الوكيل: القراءة هبوط. قرار البيع يبقى لك.';
+      if (rec === 'wait' && leg.bias === 'down' && !mine) why = 'القراءة هبوط، ولا حيازة تجريبية للبيع.';
+      return { st: st, leg: leg, rec: rec, why: why };
+    }
+    function mark() {
+      if (!owned) return 0;
+      var st = study(books[owned.coin.sym]);
+      return st ? owned.qty * st.last : owned.paid;
+    }
+    function paintBal() {
+      var invested = owned ? owned.paid : 0;
+      var available = owned ? 990 : 1000;
+      var have = available + (owned ? mark() : 0);
+      document.getElementById('bal').innerHTML =
+        '<div><span>كم لديّ؟</span><b>' + money(have) + '</b></div>' +
+        '<div><span>كم استثمرت؟</span><b>' + money(invested) + '</b></div>' +
+        '<div><span>كم متاح؟</span><b>' + money(available) + '</b></div>';
+    }
+    function effect(v) {
+      return '<p class="money">ربح تقديري عند بلوغ الهدف، قبل الرسوم: <b>' + v.leg.pct.toFixed(2) + '%</b>، أي <b>' + v.leg.profit.toFixed(2) + '</b> دولار على مبلغ 10 دولارات.</p>' +
+        '<p class="money lose">الخسارة المقدّرة إذا فشلت الفرصة: <b>' + v.leg.lossPct.toFixed(2) + '%</b>، أي <b>' + v.leg.loss.toFixed(2) + '</b> دولار على مبلغ 10 دولارات.</p>';
+    }
+    function card(asset, which) {
+      var v = view(asset, which);
+      if (!v) return '';
+      var when = clock(which);
+      var key = asset.sym + ':' + which;
+      var px = money(v.leg.target);
+      var btn = '';
+      if (v.rec === 'buy' && !owned) btn = '<button class="go" type="button" data-buy="' + asset.sym + '" data-which="' + which + '">راجع الشراء · 10 دولارات</button>';
+      var remind = '<button class="ghost" type="button" data-remind="' + key + '">' +
+        (reminders[key] ? ('التذكير مضبوط: الساعة ' + when + ' بتوقيت الرياض') : ('ذكّرني الساعة ' + when + ' بتوقيت الرياض')) + '</button>';
+      var price = '<button class="ghost" type="button" data-price="' + key + '">' +
+        (priceAlerts[key] ? ('تنبيه السعر مضبوط: إذا وصل إلى ' + px) : ('نبّهني إذا وصل السعر إلى ' + px)) + '</button>';
+      var badge = v.rec === 'sell' ? 'تنبيه الوكيل: راجع البيع' : REC[v.rec];
+      return '<article class="card"><span class="rec ' + v.rec + '">' + badge + '</span><h1>' + asset.ar + '</h1>' +
+        '<div class="chart">' + svg((books[asset.sym] || []).slice(-20)) + '</div>' +
+        '<p class="say">' + v.why + ' متى أفتح المنصة؟ الساعة ' + when + ' بتوقيت الرياض.</p>' +
+        effect(v) + btn + remind + price + '</article>';
+    }
+    function paintToday() {
+      var html = MARKETS.map(function (m) { return card(m, tab); }).join('');
+      document.getElementById('today-list').innerHTML = html || '<p class="empty">جاري قراءة الأسواق…</p>';
+    }
+    function paintBook() {
+      var box = document.getElementById('book-body');
+      if (!owned) {
+        box.innerHTML = '<p class="role">ما العملات التي تملكها، وكم دفعت، وكم تساوي الآن.</p><article class="card"><h1>لا حيازة تجريبية بعد</h1><p class="say">المتاح 1,000 دولار. المعاينة لا تشتري عملة من بينانس.</p></article>';
+        return;
+      }
+      var st = study(books[owned.coin.sym]);
+      var now = st ? owned.qty * st.last : owned.paid;
+      var day = view(owned.coin, 'day');
+      var agent = day && day.rec === 'sell'
+        ? '<span class="rec sell">تنبيه الوكيل: راجع البيع</span><p class="say">' + day.why + '</p>'
+        : '<span class="rec wait">تنبيه الوكيل: انتظر</span><p class="say">لا إشارة هبوط الآن. الخروج يبقى قرارك.</p>';
+      box.innerHTML = '<p class="role">الحيازة التجريبية ليست شراءً حقيقيًا. مراجعة البيع متاحة بجانبها كلما أردت الخروج.</p><article class="card"><h1>' + owned.coin.ar + '</h1>' +
+        '<table><tr><th>حيازة تجريبية</th><th>دفعت</th><th>تساوي الآن</th><th>الزمن</th></tr><tr><td dir="ltr">' +
+        owned.qty.toLocaleString('en-US', { maximumFractionDigits: 6 }) + '</td><td>10</td><td>' + money(now) + '</td><td>' + owned.horizon + '</td></tr></table>' +
+        agent + '<button class="go" type="button" data-sell="1">مراجعة بيع</button></article>';
+    }
+    function statusWord(s) {
+      if (s === 'PARTIALLY_FILLED') return 'نُفّذ جزئيًا';
+      if (s === 'FILLED') return 'اكتمل';
+      if (s === 'PREVIEW') return 'معاينة · لم يُرسل';
+      return 'جارٍ التحقق';
+    }
+    function paintLog() {
+      var rows = ledger.map(function (r) {
+        return '<tr><td>' + r.side + '</td><td>' + r.name + '</td><td>' + r.when + '</td><td>' + r.amount + '</td><td>' + r.fee + '</td><td>' + statusWord(r.status) + '</td></tr>';
+      }).join('');
+      document.getElementById('log-body').innerHTML = '<p class="role">ماذا اشتريت أو بعت، متى، وبكم. الرسوم لا تُكتب قبل تأكيد الأمر.</p>' +
+        (rows ? '<article class="card"><table><tr><th>العمل</th><th>السوق</th><th>الوقت</th><th>المبلغ</th><th>بعد الرسوم</th><th>الحالة</th></tr>' + rows + '</table></article>'
+          : '<article class="card"><p class="empty">لا صف في السجل. الحالات عند وجود أمر حقيقي: جارٍ التحقق، نُفّذ جزئيًا، أو اكتمل.</p></article>');
+    }
+    function show(id) {
+      page = id;
+      ['today', 'book', 'log'].forEach(function (n, i) {
+        document.getElementById(n).classList.toggle('show', n === id);
+        document.querySelectorAll('#nav li')[i].classList.toggle('on', n === id);
+      });
+      paintBal();
+      paintToday();
+      paintBook();
+      paintLog();
+    }
+    document.addEventListener('click', function (ev) {
+      var tabBtn = ev.target.closest('[data-tab]');
+      if (tabBtn) {
+        tab = tabBtn.getAttribute('data-tab');
+        document.querySelectorAll('#tabs li').forEach(function (li, i) { li.classList.toggle('on', (i === 0 ? 'hour' : 'day') === tab); });
+        paintToday();
+        return;
+      }
+      var pageBtn = ev.target.closest('[data-page]');
+      if (pageBtn) { show(pageBtn.getAttribute('data-page')); return; }
+      var remind = ev.target.closest('[data-remind]');
+      if (remind) { reminders[remind.getAttribute('data-remind')] = true; paintToday(); return; }
+      var price = ev.target.closest('[data-price]');
+      if (price) { priceAlerts[price.getAttribute('data-price')] = true; paintToday(); return; }
+      var buy = ev.target.closest('[data-buy]');
+      if (buy && !owned) {
+        var asset = MARKETS.filter(function (m) { return m.sym === buy.getAttribute('data-buy'); })[0];
+        var which = buy.getAttribute('data-which');
+        var v = view(asset, which);
+        owned = { coin: asset, qty: 10 / v.st.last, paid: 10, horizon: which === 'hour' ? 'الساعة القادمة' : 'بقية اليوم' };
+        ledger.unshift({ side: 'حيازة تجريبية', name: asset.ar, when: nowRiyadh(), amount: '10', fee: 'قبل الرسوم', status: 'PREVIEW' });
+        show('book');
+        return;
+      }
+      if (ev.target.closest('[data-sell]') && owned) {
+        ledger.unshift({ side: 'بيع', name: owned.coin.ar, when: nowRiyadh(), amount: '10', fee: 'غير مؤكد', status: 'PREVIEW' });
+        owned = null;
+        show('log');
+      }
+    });
+    Promise.all(MARKETS.map(function (m) {
+      return fetch('/api/executive/testnet/klines/' + m.sym + '?interval=1h&limit=48')
+        .then(function (r) { return r.json(); })
+        .then(function (j) { books[m.sym] = (j && j.candles) || []; })
+        .catch(function () { books[m.sym] = []; });
+    })).then(function () { show('today'); });
+  </script>
+</body>
+</html>
