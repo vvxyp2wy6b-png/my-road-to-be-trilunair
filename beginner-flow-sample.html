@@ -76,6 +76,8 @@
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 14px; }
     h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 12px 0 8px; font-size: 20px; }
+    #plan-result .card, #book-body .card, #log-body .card { margin-bottom: 10px; }
     .rec { display: inline-block; margin: 0 0 6px; padding: 4px 10px; border-radius: 999px; font-weight: 900; }
     .rec.wait { background: #2a2412; color: var(--gold); }
     .rec.buy { background: #0c2418; color: #86efac; }
@@ -98,6 +100,26 @@
     th, td { text-align: right; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
     th { color: var(--muted); font-size: 12px; border-top: 0; }
     .empty { color: var(--muted); font-weight: 800; line-height: 1.7; }
+    .src { margin: 0 0 8px; color: var(--gold); font-size: 12.5px; font-weight: 800; }
+    .sheet { position: fixed; inset: 0; z-index: 5; background: rgba(5,10,22,.72); display: grid; place-items: end center; padding: 16px; }
+    .sheet[hidden] { display: none; }
+    .sheet .card { width: min(520px, 100%); margin-bottom: 12px; }
+    .mode { display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #FCD9A0; border: 1px solid rgba(245,165,36,.5); }
+    .screen-title { font-size: 28px; line-height: 1.35; }
+    label { display: block; margin: 12px 0 6px; font-weight: 800; }
+    input[type="number"] { width: 100%; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: #0b1220; color: var(--text); font: 800 18px "Cairo", sans-serif; padding: 0 12px; }
+    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .chips button { min-height: 48px; }
+    .meter { height: 12px; border-radius: 999px; background: #0b1220; overflow: hidden; margin: 8px 0; }
+    .meter i { display: block; height: 100%; background: var(--green); }
+    .steps, .path { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+    .steps li, .path li { padding: 8px 10px; border-radius: 12px; background: #0b1220; color: var(--muted); font-weight: 800; }
+    .steps li.run, .path li.on { color: var(--gold); }
+    .steps li.ok, .path li.done { color: #d5deee; }
+    .steps li.bad { color: #fda4af; }
+    .gap { color: #fda4af; font-weight: 800; }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; font-weight: 800; }
     @media (max-width: 760px) { .grid, .bal { grid-template-columns: 1fr; } .bal b { font-size: 24px; } }
   </style>
 </head>
@@ -111,7 +133,7 @@
       </div>
       <span class="pill">تجريبي</span>
     </header>
-    <p class="banner">عينة ثلاث شاشات. الأزرار لا ترسل أمرًا ولا تخصم من ميزانية الثلاثين دولارًا. صفحة الدخول في المنصة لم تُستبدل.</p>
+    <p class="banner">ميزانية التجربة 30 دولارًا، وحد الأمر 10. LIVE معطّل. التأكيد يحفظ المعاينة على الخادم ولا يرسل أمرًا إلى بينانس. الإشعار خارج التطبيق غير مفعّل.</p>
     <section class="bal" id="bal"></section>
     <ol class="nav" id="nav">
       <li class="on"><button type="button" data-page="today">اليوم</button></li>
@@ -119,16 +141,15 @@
       <li><button type="button" data-page="log">السجل</button></li>
     </ol>
     <section class="page show" id="today">
-      <p class="role">كم لديك، ثم ماذا تراجع: الساعة القادمة أو بقية اليوم.</p>
-      <ol class="tabs" id="tabs">
-        <li class="on"><button type="button" data-tab="hour">الساعة القادمة</button></li>
-        <li><button type="button" data-tab="day">بقية اليوم</button></li>
-      </ol>
-      <div class="grid" id="today-list"></div>
+      <h1 class="screen-title">خطتي الاستثمارية اليوم</h1>
+      <article class="card" id="plan-setup"></article>
+      <ol class="steps" id="plan-steps" hidden></ol>
+      <div id="plan-result"></div>
     </section>
     <section class="page" id="book"><div id="book-body"></div></section>
     <section class="page" id="log"><div id="log-body"></div></section>
   </main>
+  <div id="sheet" class="sheet" hidden></div>
   <script>
     var MARKETS = [
       { sym: 'BTCUSDT', ar: 'بيتكوين' },
@@ -140,12 +161,24 @@
       { sym: 'PAXGUSDT', ar: 'ذهب' }
     ];
     var books = {};
+    var quoteMeta = { ok: false, age: 0, label: 'بلا تحديث' };
     var owned = null;
+    var positions = [];
+    var plan = null;
+    var BUDGET = 30;
+    var TICKET = 10;
+    var FEE = 0.015;
+    var availableUsd = 30;
     var ledger = [];
     var reminders = {};
     var priceAlerts = {};
+    var events = [];
+    var realizedNet = 0;
+    var account = null;
+    var draft = null;
     var page = 'today';
-    var tab = 'hour';
+    var targetField = 'pct';
+    var busy = false;
     var REC = { wait: 'انتظر', buy: 'راجع الشراء', sell: 'راجع البيع' };
 
     function money(n) {
@@ -189,7 +222,7 @@
       return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + body + '</svg>';
     }
     function nowRiyadh() {
-      return new Intl.DateTimeFormat('ar-SA', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+      return new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
     }
     function clock(which) {
       var shift = 3 * 3600000;
@@ -197,19 +230,19 @@
       var boundary = which === 'hour'
         ? (Math.floor(wall / 3600000) + 1) * 3600000
         : (Math.floor(wall / 86400000) + 1) * 86400000;
-      return new Intl.DateTimeFormat('ar-SA', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(boundary - shift));
+      return new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(boundary - shift));
     }
     function view(asset, which) {
       var st = study(books[asset.sym]);
       if (!st) return null;
       var leg = st[which];
-      var mine = owned && owned.coin.sym === asset.sym;
+      var mine = positions.some(function (p) { return p.sym === asset.sym; });
       var rec = 'wait';
       if (leg.bias === 'up' && !mine) rec = 'buy';
       else if (leg.bias === 'down' && mine) rec = 'sell';
-      var why = leg.bias === 'up' ? 'الإغلاق فوق مرجع هذه المدة.' : leg.bias === 'down' ? 'الإغلاق تحت مرجع هذه المدة.' : 'السعر ملاصق لمرجعه.';
-      if (rec === 'sell') why = 'تنبيه الوكيل: القراءة هبوط. قرار البيع يبقى لك.';
-      if (rec === 'wait' && leg.bias === 'down' && !mine) why = 'القراءة هبوط، ولا حيازة تجريبية للبيع.';
+      var why = leg.bias === 'up' ? 'تقدير سعري: الإغلاق فوق مرجع هذه المدة.' : leg.bias === 'down' ? 'تقدير سعري: الإغلاق تحت مرجع هذه المدة.' : 'تقدير سعري: السعر ملاصق لمرجعه.';
+      if (rec === 'sell') why = 'تقدير سعري، لا رد وكيل: القراءة هبوط. قرار البيع يبقى لك.';
+      if (rec === 'wait' && leg.bias === 'down' && !mine) why = 'تقدير سعري: القراءة هبوط، ولا حيازة تجريبية.';
       return { st: st, leg: leg, rec: rec, why: why };
     }
     function mark() {
@@ -217,57 +250,318 @@
       var st = study(books[owned.coin.sym]);
       return st ? owned.qty * st.last : owned.paid;
     }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function investedNow() {
+      return positions.reduce(function (sum, p) { return sum + Number(p.paid || 0); }, 0);
+    }
     function paintBal() {
-      var invested = owned ? owned.paid : 0;
-      var available = owned ? 990 : 1000;
-      var have = available + (owned ? mark() : 0);
-      document.getElementById('bal').innerHTML =
-        '<div><span>كم لديّ؟</span><b>' + money(have) + '</b></div>' +
-        '<div><span>كم استثمرت؟</span><b>' + money(invested) + '</b></div>' +
-        '<div><span>كم متاح؟</span><b>' + money(available) + '</b></div>';
+      var invested = investedNow();
+      var badge = account && account.connected
+        ? '<span class="mode">حساب Testnet</span>'
+        : '<span class="mode">ميزانية المعاينة</span>';
+      var first = account && account.connected
+        ? '<div><span>رصيد Testnet</span><b>' + money(account.usdt) + '</b></div>'
+        : '<div><span>ميزانية التجربة</span><b>' + money(BUDGET) + '</b></div>';
+      document.getElementById('bal').innerHTML = first +
+        '<div><span>محجوز</span><b>' + money(invested) + '</b></div>' +
+        '<div><span>متاح بعد الحجوزات</span><b>' + money(availableUsd) + '</b></div>' +
+        '<div style="grid-column:1/-1">' + badge + '</div>';
     }
-    function effect(v) {
-      return '<p class="money">ربح تقديري عند بلوغ الهدف، قبل الرسوم: <b>' + v.leg.pct.toFixed(2) + '%</b>، أي <b>' + v.leg.profit.toFixed(2) + '</b> دولار على مبلغ 10 دولارات.</p>' +
-        '<p class="money lose">الخسارة المقدّرة إذا فشلت الفرصة: <b>' + v.leg.lossPct.toFixed(2) + '%</b>، أي <b>' + v.leg.loss.toFixed(2) + '</b> دولار على مبلغ 10 دولارات.</p>';
+    function syncSentence() {
+      var investEl = document.getElementById('invest');
+      var pctEl = document.getElementById('target-pct');
+      var usdEl = document.getElementById('target-usd');
+      var line = document.getElementById('plan-sentence');
+      if (!investEl || !pctEl || !usdEl || !line) return;
+      var invest = Math.round(Number(investEl.value) * 100) / 100;
+      var pct, usd;
+      if (targetField === 'usd') {
+        usd = Math.round(Number(usdEl.value) * 100) / 100;
+        pct = invest > 0 ? (usd / invest) * 100 : 0;
+        pctEl.value = isFinite(pct) ? pct.toFixed(2) : '';
+      } else {
+        pct = Number(pctEl.value);
+        usd = Math.round(invest * pct) / 100;
+        usdEl.value = isFinite(usd) ? usd.toFixed(2) : '';
+      }
+      var outside = Math.max(0, Math.round((availableUsd - invest) * 100) / 100);
+      line.textContent = 'هدف ' + (isFinite(pct) ? pct.toFixed(2) : '0.00') + '% على ' + money(invest) +
+        ' دولارًا يساوي ' + (isFinite(usd) ? usd.toFixed(2) : '0.00') +
+        ' دولار بعد الرسوم. سيبقى ' + money(outside) + ' دولار خارج الخطة، والحد لكل أمر 10 دولارات.';
     }
-    function card(asset, which) {
-      var v = view(asset, which);
-      if (!v) return '';
-      var when = clock(which);
-      var key = asset.sym + ':' + which;
-      var px = money(v.leg.target);
-      var btn = '';
-      if (v.rec === 'buy' && !owned) btn = '<button class="go" type="button" data-buy="' + asset.sym + '" data-which="' + which + '">راجع الشراء · 10 دولارات</button>';
-      var remind = '<button class="ghost" type="button" data-remind="' + key + '">' +
-        (reminders[key] ? ('التذكير مضبوط: الساعة ' + when + ' بتوقيت الرياض') : ('ذكّرني الساعة ' + when + ' بتوقيت الرياض')) + '</button>';
-      var price = '<button class="ghost" type="button" data-price="' + key + '">' +
-        (priceAlerts[key] ? ('تنبيه السعر مضبوط: إذا وصل إلى ' + px) : ('نبّهني إذا وصل السعر إلى ' + px)) + '</button>';
-      var badge = v.rec === 'sell' ? 'تنبيه الوكيل: راجع البيع' : REC[v.rec];
-      return '<article class="card"><span class="rec ' + v.rec + '">' + badge + '</span><h1>' + asset.ar + '</h1>' +
-        '<div class="chart">' + svg((books[asset.sym] || []).slice(-20)) + '</div>' +
-        '<p class="say">' + v.why + ' متى أفتح المنصة؟ الساعة ' + when + ' بتوقيت الرياض.</p>' +
-        effect(v) + btn + remind + price + '</article>';
+    function paintSetup() {
+      var reserved = investedNow();
+      var invest = plan ? Number(plan.investUsd) : Math.min(20, availableUsd);
+      var pct = plan ? Number(plan.targetPct) : 2;
+      var usd = plan ? Number(plan.targetUsd) : Math.round(invest * pct) / 100;
+      var accountLine = account && account.connected
+        ? '<p class="say"><span class="mode">حساب Testnet</span> رصيد USDT الحر من الخادم: ' + money(account.usdt) + '. ميزانية التجربة تبقى ' + money(BUDGET) + ' دولارًا.</p>'
+        : '<p class="say"><span class="mode">ميزانية المعاينة</span> رصيد Testnet لم يصل، فالخطة تُحسب على ميزانية ' + money(BUDGET) + ' دولارًا.</p>';
+      document.getElementById('plan-setup').innerHTML =
+        '<p class="role">كم تريد أن تستثمر اليوم من محفظتك؟ وكم تريد أن تربح؟</p>' + accountLine +
+        '<p class="say" id="plan-caps">رصيد الخطة ' + money(BUDGET) + ' دولار. المحجوز ' + money(reserved) + '. المتاح بعد الحجوزات ' + money(availableUsd) + '.</p>' +
+        '<label for="invest">المبلغ الذي تستثمره اليوم</label>' +
+        '<input id="invest" dir="ltr" type="number" min="1" max="' + availableUsd + '" step="0.01" inputmode="decimal" value="' + invest + '">' +
+        '<div class="chips"><button class="ghost" type="button" data-chip="25">25٪</button><button class="ghost" type="button" data-chip="50">50٪</button><button class="ghost" type="button" data-chip="100">100٪</button></div>' +
+        '<label for="target-pct">هدف الربح الصافي بالنسبة</label>' +
+        '<input id="target-pct" dir="ltr" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" value="' + pct + '">' +
+        '<label for="target-usd">هدف الربح الصافي بالدولار</label>' +
+        '<input id="target-usd" dir="ltr" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + Number(usd).toFixed(2) + '">' +
+        '<p class="money" id="plan-sentence"></p><p class="src" id="plan-error"></p>' +
+        '<button class="go" type="button" id="analyze">حلّل السوق وابنِ خطتي</button>';
+      document.getElementById('invest').addEventListener('input', function () { targetField = 'pct'; syncSentence(); });
+      document.getElementById('target-pct').addEventListener('input', function () { targetField = 'pct'; syncSentence(); });
+      document.getElementById('target-usd').addEventListener('input', function () { targetField = 'usd'; syncSentence(); });
+      syncSentence();
     }
-    function paintToday() {
-      var html = MARKETS.map(function (m) { return card(m, tab); }).join('');
-      document.getElementById('today-list').innerHTML = html || '<p class="empty">جاري قراءة الأسواق…</p>';
+    function setSteps(items) {
+      var ol = document.getElementById('plan-steps');
+      ol.hidden = false;
+      ol.innerHTML = items.map(function (s) {
+        return '<li class="' + (s.state || '') + '">' + esc(s.label) + (s.note ? ' — ' + esc(s.note) : '') + '</li>';
+      }).join('');
+    }
+    function loadBooks() {
+      return Promise.all(MARKETS.map(function (m) {
+        return fetch('/api/executive/testnet/klines/' + m.sym + '?interval=1h&limit=48')
+          .then(function (r) { return r.json(); })
+          .then(function (j) { books[m.sym] = (j && j.candles) || []; })
+          .catch(function () { books[m.sym] = []; });
+      }));
+    }
+    function snapshots() {
+      var rows = [];
+      var maxAge = 0;
+      var any = false;
+      MARKETS.forEach(function (asset) {
+        var candles = books[asset.sym] || [];
+        if (!study(candles)) return;
+        any = true;
+        var open = Number((candles[candles.length - 1] || {}).openTime || 0);
+        if (open) maxAge = Math.max(maxAge, Math.round((Date.now() - open) / 1000));
+        ['hour', 'day'].forEach(function (which) {
+          var v = view(asset, which);
+          if (!v) return;
+          rows.push({
+            sym: asset.sym, ar: asset.ar, which: which, bias: v.leg.bias, last: v.st.last,
+            target: v.leg.target, stop: v.leg.stop, profitOn10: v.leg.profit, lossOn10: v.leg.loss, why: v.why
+          });
+        });
+      });
+      quoteMeta.ok = any;
+      quoteMeta.age = any ? maxAge : 99999;
+      quoteMeta.label = any ? nowRiyadh() : 'تعذّر جلب الأسعار';
+      return rows;
+    }
+    function analyze() {
+      if (busy) return;
+      busy = true;
+      var button = document.getElementById('analyze');
+      if (button) button.disabled = true;
+      var err = document.getElementById('plan-error');
+      if (err) err.textContent = '';
+      setSteps([
+        { label: 'جلب الأسعار', state: 'run' },
+        { label: 'تحليل الفرص', state: '' },
+        { label: 'فحص الرسوم والمخاطر', state: '' },
+        { label: 'الخطة جاهزة', state: '' }
+      ]);
+      loadBooks().then(function () {
+        var opps = snapshots();
+        setSteps([
+          { label: 'جلب الأسعار', state: quoteMeta.ok ? 'ok' : 'bad', note: quoteMeta.label },
+          { label: 'تحليل الفرص', state: 'run', note: 'تقدير سعري. لم يصل رد وكيل.' },
+          { label: 'فحص الرسوم والمخاطر', state: '' },
+          { label: 'الخطة جاهزة', state: '' }
+        ]);
+        return postState({
+          action: 'save-plan',
+          investUsd: Number(document.getElementById('invest').value),
+          targetPct: Number(document.getElementById('target-pct').value),
+          targetUsd: Number(document.getElementById('target-usd').value),
+          targetField: targetField,
+          opportunities: opps,
+          pricesOk: quoteMeta.ok,
+          quoteAgeSec: quoteMeta.age,
+          quoteLabel: quoteMeta.label + ' بتوقيت الرياض',
+          reviewLabel: 'الساعة ' + clock('hour') + ' للساعة القادمة، ومنتصف الليل لبقية اليوم'
+        });
+      }).then(function (s) {
+        busy = false;
+        if (button) button.disabled = false;
+        if (!s || s.ok === false) {
+          if (err) err.textContent = (s && s.messageAr) || 'تعذّر حفظ الخطة على الخادم.';
+          setSteps([{ label: 'الخطة جاهزة', state: 'bad', note: (s && s.messageAr) || 'تعذّر الحفظ' }]);
+          return;
+        }
+        var steps = (s.plan && s.plan.steps) || [];
+        setSteps(steps.map(function (step) { return { label: step.label, state: step.ok ? 'ok' : 'bad', note: step.note }; }));
+        paintResult();
+        paintBal();
+      }).catch(function () {
+        busy = false;
+        if (button) button.disabled = false;
+        setSteps([{ label: 'جلب الأسعار', state: 'bad', note: 'انقطع الرد. أعد فتح الصفحة للمطابقة.' }]);
+      });
+    }
+    function openPnl() {
+      return positions.reduce(function (sum, p) {
+        var st = study(books[p.sym]);
+        var now = st ? Number(p.qty) * st.last : Number(p.paid);
+        return sum + (now - Number(p.paid || 0));
+      }, 0);
+    }
+    function stageFor(sym, conditionMet) {
+      var rows = events.filter(function (e) { return e.sym === sym; });
+      var partial = null;
+      rows.forEach(function (e) { if (e.stage === 'partial') partial = e; });
+      var reached = { waiting: true };
+      if (conditionMet) reached.ready = true;
+      rows.forEach(function (e) {
+        if (e.stage === 'ready') reached.ready = true;
+        if (e.stage === 'sent' && e.exchange) reached.sent = true;
+        if (e.stage === 'filled' && e.exchange) reached.filled = true;
+        if (e.stage === 'partial') reached.filled = true;
+        if (e.stage === 'open' && e.exchange) reached.open = true;
+        if (e.stage === 'closed' && e.exchange) reached.closed = true;
+      });
+      var order = ['waiting', 'ready', 'sent', 'filled', 'open', 'closed'];
+      var current = 'waiting';
+      order.forEach(function (id) { if (reached[id]) current = id; });
+      if (pending[sym]) current = current;
+      var next = {
+        waiting: 'الخطوة التالية: تحقق شرط الدخول.',
+        ready: 'الخطوة التالية: تأكيدك أنت. LIVE معطّل، ولن يُرسل الأمر من هذه الصفحة.',
+        sent: 'الخطوة التالية: انتظار التعبئة.',
+        filled: 'الخطوة التالية: يبقى المركز مفتوحًا حتى تراجع البيع.',
+        open: 'الخطوة التالية: مراجعة البيع عندما تقرر.',
+        closed: 'لا خطوة تالية.'
+      }[current];
+      if (partial && partial.exchange === false) next = 'جارٍ التحقق حتى تتم المطابقة. هذا حدث معاينة وليس رد بينانس.';
+      if (pending[sym]) next = 'جارٍ التحقق حتى يعود رد الخادم.';
+      return { current: current, partial: partial, next: next, at: (rows[rows.length - 1] || {}).at || '', reached: reached };
+    }
+    function eventWhen(iso) {
+      var d = new Date(iso);
+      if (!isFinite(d.getTime())) return String(iso || '');
+      return new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', hour12: true }).format(d) + ' بتوقيت الرياض';
+    }
+    function pathHtml(stage) {
+      var names = [
+        ['waiting', 'انتظار الشرط'], ['ready', 'جاهزة للمراجعة'], ['sent', 'أُرسل الأمر'],
+        ['filled', 'نُفّذ الشراء'], ['open', 'المركز مفتوح'], ['closed', 'أُغلق بالبيع']
+      ];
+      var lis = names.map(function (pair) {
+        var on = pair[0] === stage.current;
+        var cls = on ? 'on' : (stage.reached && stage.reached[pair[0]] ? 'done' : '');
+        var extra = '';
+        if (pair[0] === 'filled' && stage.partial) {
+          extra = ' — ' + Number(stage.partial.qtyFilled).toLocaleString('en-US', { maximumFractionDigits: 6 }) +
+            ' من ' + Number(stage.partial.qtyTotal).toLocaleString('en-US', { maximumFractionDigits: 6 });
+        }
+        return '<li class="' + cls + '">' + pair[1] + extra + '</li>';
+      }).join('');
+      var when = stage.at ? '<p class="src">وقت آخر حدث محفوظ: ' + esc(eventWhen(stage.at)) + '</p>' : '';
+      return '<ol class="path">' + lis + '</ol>' + when + '<p class="say">' + esc(stage.next) + '</p>';
+    }
+    function oppCard(a) {
+      var whichName = a.which === 'hour' ? 'الساعة القادمة' : 'بقية اليوم';
+      var when = clock(a.which);
+      var held = positions.some(function (p) { return p.sym === a.sym; });
+      var stage = stageFor(a.sym, true);
+      var action = held
+        ? '<button class="go" type="button" data-page="book">عرض المركز</button>'
+        : '<button class="go" type="button" data-review="buy" data-sym="' + esc(a.sym) + '" data-which="' + esc(a.which) + '" data-usd="' + a.usd + '">راجع الشراء</button>';
+      var alertLine = priceAlerts[a.sym + ':' + a.which]
+        ? 'التنبيه محفوظ داخل التطبيق، ولن يصلك إشعار خارجه.'
+        : 'التنبيه غير مفعّل.';
+      var yieldPct = a.usd ? (Number(a.netUsd) / Number(a.usd) * 100) : 0;
+      return '<article class="card"><span class="rec buy">راجع الشراء</span>' +
+        '<p class="src">المصدر: تقدير سعري · ليس رد وكيل · ' + esc(plan.quoteLabel || '') + '</p>' +
+        '<h2>' + esc(a.ar) + '</h2><div class="chart">' + svg((books[a.sym] || []).slice(-20)) + '</div>' +
+        '<p class="say">' + esc(a.why) + '</p>' +
+        '<p class="say">شرط الدخول: الإغلاق فوق مرجع ' + whichName + '. صلاحية التوصية حتى ' + (a.which === 'day' ? 'منتصف الليل' : 'الساعة ' + when) + ' بتوقيت الرياض.</p>' +
+        '<p class="money">المبلغ المخصص: <b>' + money(a.usd) + '</b> دولار. إذا تحقق الهدف: صافٍ <b>' + Number(a.netUsd).toFixed(2) + '</b> دولار بعد احتياطي الرسوم. إذا وصل السعر إلى ' + money(a.stop) + ': خسارة تقديرية <b>' + Number(a.lossUsd).toFixed(2) + '</b> دولار.</p>' +
+        '<p class="say">موعد المتابعة: ' + (a.which === 'day' ? 'منتصف الليل' : 'الساعة ' + when) + ' بتوقيت الرياض. ' + alertLine + '</p>' +
+        '<p class="say">العائد إذا تحقق الهدف: ' + yieldPct.toFixed(2) + '٪. احتمال التحقق: لا يُعرض، لا يوجد سجل معايرة.</p>' +
+        action + pathHtml(stage) +
+        '<details><summary>تفاصيل الحساب والرسوم</summary><p class="say">العائد الإجمالي التقديري ' + Number(a.grossUsd).toFixed(2) + ' دولار، واحتياطي الرسوم ' + Number(a.feeUsd).toFixed(3) + ' دولار ولم يُخصم. الحجز لهذا الأصل مرة واحدة. LIVE معطّل.</p></details></article>';
+    }
+    function holdingCard(p) {
+      var day = view(p.coin || p, 'day');
+      var sell = day && day.rec === 'sell';
+      var stage = stageFor(p.sym, true);
+      var action = sell
+        ? '<button class="go" type="button" data-review="sell" data-sym="' + esc(p.sym) + '" data-which="day" data-usd="' + p.paid + '">راجع البيع</button>'
+        : '<button class="go" type="button" data-page="book">عرض المركز</button>';
+      return '<article class="card"><span class="rec ' + (sell ? 'sell' : 'wait') + '">' + (sell ? 'راجع البيع' : 'حيازة تجريبية') + '</span>' +
+        '<p class="src">المصدر: تقدير سعري · ليس رد وكيل. هذه الحيازة معاينة ولم تُرسل إلى بينانس.</p>' +
+        '<h2>' + esc(p.ar) + '</h2><p class="say">' + esc(day ? day.why : 'لا قراءة كافية بعد.') + '</p>' +
+        '<p class="say">الكمية ' + Number(p.qty).toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' · دفعت ' + money(p.paid) + ' دولار.</p>' +
+        action + pathHtml(stage) + '</article>';
+    }
+    function paintResult() {
+      var box = document.getElementById('plan-result');
+      if (!plan) { box.innerHTML = ''; return; }
+      var counts = plan.counts || {};
+      var alloc = plan.allocations || [];
+      var names = alloc.map(function (a) { return a.ar + ' بمبلغ ' + money(a.usd); }).join('، ');
+      var suggest = plan.stance === 'wait'
+        ? 'الخطة الآن: انتظار. ' + (plan.reason || '')
+        : 'الخطة تقترح الآن مراجعة ' + names + '. متاح للفرص القادمة: ' + money(plan.laterUsd) + ' دولار.';
+      var watch = alloc.slice().sort(function (a, b) { return Math.abs(a.target - a.last) - Math.abs(b.target - b.last); })[0];
+      var watchText = watch ? (watch.ar + ' عند ' + money(watch.target)) : 'لا شرط سعري قائم';
+      var gap = Number(plan.gapUsd) > 0
+        ? '<p class="gap">الفرص ضمن الميزانية تغطي ' + Number(plan.conditionalNetUsd).toFixed(2) + ' من هدف ' + Number(plan.targetUsd).toFixed(2) + '. الفجوة ' + Number(plan.gapUsd).toFixed(2) + ' دولار. لم تُرفع المخاطرة ولم تُزد الصفقات لسدّها.</p>'
+        : '<p class="say">الحصيلة المشروطة داخل الميزانية: ' + Number(plan.conditionalNetUsd).toFixed(2) + ' دولار، والهدف ' + Number(plan.targetUsd).toFixed(2) + ' دولار.</p>';
+      var target = Number(plan.targetUsd) || 0;
+      var done = Math.max(0, Number(realizedNet) || 0);
+      var pct = target > 0 ? Math.max(0, Math.min(100, done / target * 100)) : 0;
+      var pnl = openPnl();
+      var pnlLine = pnl < -0.004
+        ? '<p class="gap">الخسارة المفتوحة: ' + Math.abs(pnl).toFixed(2) + ' دولار. لا تدخل في شريط الهدف قبل بيع مكتمل بعد الرسوم.</p>'
+        : '<p class="say">تغيّر قيمة المراكز المفتوحة: ' + pnl.toFixed(2) + ' دولار. هذا السطر منفصل عن شريط الهدف.</p>';
+      var hour = alloc.filter(function (a) { return a.which === 'hour'; });
+      var day = alloc.filter(function (a) { return a.which !== 'hour'; });
+      function section(title, rows) {
+        var body = rows.length ? rows.map(oppCard).join('') : '<article class="card"><p class="empty">لا فرصة مخصصة في «' + title + '».</p></article>';
+        return '<h2>' + title + '</h2>' + body;
+      }
+      var waitCard = plan.stance === 'wait'
+        ? '<article class="card"><span class="rec wait">الخطة الآن: انتظار</span><p class="say">' + esc(plan.reason) + '</p><p class="say">موعد المراجعة: ' + esc(plan.reviewLabel || '') + '.</p><button class="ghost" type="button" data-remind="PLAN:day" data-when="' + esc(clock('hour')) + '">' +
+          (reminders['PLAN:day'] ? 'موعد المراجعة محفوظ: الساعة ' + esc(reminders['PLAN:day'].when) + '. لن يصلك إشعار خارج التطبيق.' : 'نبّهني') + '</button></article>'
+        : '';
+      box.innerHTML =
+        '<article class="card"><h2>هل توجد فرص تناسب هدفي اليوم؟</h2>' +
+        '<p class="src">لم يصل رد وكيل. آخر تحديث للأسعار: ' + esc(plan.quoteLabel || 'غير معروف') + (plan.pricesStale ? ' · الأسعار متقادمة.' : '') + '</p>' +
+        '<p class="say">ما الذي يحدث في السوق؟ تقدير سعري لآخر الشموع: صعود ' + (counts.up || 0) + '، هبوط ' + (counts.down || 0) + '، ثبات ' + (counts.flat || 0) + '.</p>' +
+        '<p class="say">ماذا تقترح الخطة الآن؟ ' + esc(suggest) + '</p>' +
+        '<p class="say">متى أرجع إلى المنصة؟ ' + esc(plan.reviewLabel || '') + '. أقرب شرط سعري: ' + esc(watchText) + '. التنبيه ' + (Object.keys(priceAlerts).length || reminders['PLAN:day'] ? 'محفوظ ولن يصلك خارج التطبيق.' : 'غير مفعّل.') + '</p>' +
+        gap + '<p class="say">خارج الخطة: ' + money(plan.outsideUsd) + ' دولار. تاريخ الخطة بتوقيت الرياض: ' + esc(plan.riyadhDate) + '.</p></article>' +
+        '<article class="card"><h2>هدف اليوم</h2><div class="meter"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<p class="say">تحقّق ' + done.toFixed(2) + ' من ' + target.toFixed(2) + ' دولار — ' + pct.toFixed(0) + '% من الهدف.</p>' + pnlLine + '</article>' +
+        section('الساعة القادمة', hour) + section('بقية اليوم', day) +
+        '<p class="say">متاح للفرص القادمة داخل الخطة: ' + money(plan.laterUsd) + ' دولار. كل أصل يُحجز مرة واحدة ولو ظهر في الفترتين.</p>' +
+        positions.map(holdingCard).join('') + waitCard;
     }
     function paintBook() {
       var box = document.getElementById('book-body');
-      if (!owned) {
-        box.innerHTML = '<p class="role">ما العملات التي تملكها، وكم دفعت، وكم تساوي الآن.</p><article class="card"><h1>لا حيازة تجريبية بعد</h1><p class="say">المتاح 1,000 دولار. المعاينة لا تشتري عملة من بينانس.</p></article>';
+      var note = notice ? '<p class="src">' + esc(notice) + '</p>' : '';
+      if (!positions.length) {
+        box.innerHTML = note + '<article class="card"><h1>لا حيازة تجريبية بعد</h1><p class="say">المتاح بعد الحجوزات ' + money(availableUsd) + ' دولار من ميزانية ' + money(BUDGET) + '. لا شراء من بينانس قبل تأكيدك، وLIVE معطّل.</p></article>';
         return;
       }
-      var st = study(books[owned.coin.sym]);
-      var now = st ? owned.qty * st.last : owned.paid;
-      var day = view(owned.coin, 'day');
-      var agent = day && day.rec === 'sell'
-        ? '<span class="rec sell">تنبيه الوكيل: راجع البيع</span><p class="say">' + day.why + '</p>'
-        : '<span class="rec wait">تنبيه الوكيل: انتظر</span><p class="say">لا إشارة هبوط الآن. الخروج يبقى قرارك.</p>';
-      box.innerHTML = '<p class="role">الحيازة التجريبية ليست شراءً حقيقيًا. مراجعة البيع متاحة بجانبها كلما أردت الخروج.</p><article class="card"><h1>' + owned.coin.ar + '</h1>' +
-        '<table><tr><th>حيازة تجريبية</th><th>دفعت</th><th>تساوي الآن</th><th>الزمن</th></tr><tr><td dir="ltr">' +
-        owned.qty.toLocaleString('en-US', { maximumFractionDigits: 6 }) + '</td><td>10</td><td>' + money(now) + '</td><td>' + owned.horizon + '</td></tr></table>' +
-        agent + '<button class="go" type="button" data-sell="1">مراجعة بيع</button></article>';
+      box.innerHTML = note + '<p class="role">الحيازة التجريبية ليست شراءً من بينانس.</p>' + positions.map(function (p) {
+        var st = study(books[p.sym]);
+        var now = st ? Number(p.qty) * st.last : Number(p.paid);
+        return '<article class="card"><h1>' + esc(p.ar) + '</h1><table><tr><th>الكمية</th><th>دفعت</th><th>تساوي الآن</th><th>الزمن</th></tr><tr><td dir="ltr">' +
+          Number(p.qty).toLocaleString('en-US', { maximumFractionDigits: 6 }) + '</td><td>' + money(p.paid) + '</td><td>' + money(now) + '</td><td>' + esc(p.horizon || '') + '</td></tr></table>' +
+          '<button class="go" type="button" data-review="sell" data-sym="' + esc(p.sym) + '" data-which="day" data-usd="' + p.paid + '">راجع البيع</button></article>';
+      }).join('');
     }
     function statusWord(s) {
       if (s === 'PARTIALLY_FILLED') return 'نُفّذ جزئيًا';
@@ -277,11 +571,11 @@
     }
     function paintLog() {
       var rows = ledger.map(function (r) {
-        return '<tr><td>' + r.side + '</td><td>' + r.name + '</td><td>' + r.when + '</td><td>' + r.amount + '</td><td>' + r.fee + '</td><td>' + statusWord(r.status) + '</td></tr>';
+        return '<tr><td>' + esc(r.side) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.when) + '</td><td>' + esc(r.amount) + '</td><td>' + esc(r.fee) + '</td><td>' + statusWord(r.status) + '</td></tr>';
       }).join('');
-      document.getElementById('log-body').innerHTML = '<p class="role">ماذا اشتريت أو بعت، متى، وبكم. الرسوم لا تُكتب قبل تأكيد الأمر.</p>' +
-        (rows ? '<article class="card"><table><tr><th>العمل</th><th>السوق</th><th>الوقت</th><th>المبلغ</th><th>بعد الرسوم</th><th>الحالة</th></tr>' + rows + '</table></article>'
-          : '<article class="card"><p class="empty">لا صف في السجل. الحالات عند وجود أمر حقيقي: جارٍ التحقق، نُفّذ جزئيًا، أو اكتمل.</p></article>');
+      document.getElementById('log-body').innerHTML = '<p class="role">كل صف هنا من حدث محفوظ على الخادم. لا يُخترع رقم أمر.</p>' +
+        (rows ? '<article class="card"><table><tr><th>العمل</th><th>السوق</th><th>الوقت</th><th>المبلغ</th><th>الرسوم</th><th>الحالة</th></tr>' + rows + '</table></article>'
+          : '<article class="card"><p class="empty">لا صف في السجل.</p></article>');
     }
     function show(id) {
       page = id;
@@ -290,46 +584,129 @@
         document.querySelectorAll('#nav li')[i].classList.toggle('on', n === id);
       });
       paintBal();
-      paintToday();
+      paintResult();
       paintBook();
       paintLog();
     }
+    var notice = '';
+    var pending = {};
     document.addEventListener('click', function (ev) {
-      var tabBtn = ev.target.closest('[data-tab]');
-      if (tabBtn) {
-        tab = tabBtn.getAttribute('data-tab');
-        document.querySelectorAll('#tabs li').forEach(function (li, i) { li.classList.toggle('on', (i === 0 ? 'hour' : 'day') === tab); });
-        paintToday();
+      var chip = ev.target.closest('[data-chip]');
+      if (chip && document.getElementById('invest')) {
+        document.getElementById('invest').value = (Math.round(availableUsd * Number(chip.getAttribute('data-chip'))) / 100).toFixed(2);
+        targetField = 'pct';
+        syncSentence();
         return;
       }
+      if (ev.target.closest('#analyze')) { analyze(); return; }
       var pageBtn = ev.target.closest('[data-page]');
       if (pageBtn) { show(pageBtn.getAttribute('data-page')); return; }
-      var remind = ev.target.closest('[data-remind]');
-      if (remind) { reminders[remind.getAttribute('data-remind')] = true; paintToday(); return; }
-      var price = ev.target.closest('[data-price]');
-      if (price) { priceAlerts[price.getAttribute('data-price')] = true; paintToday(); return; }
-      var buy = ev.target.closest('[data-buy]');
-      if (buy && !owned) {
-        var asset = MARKETS.filter(function (m) { return m.sym === buy.getAttribute('data-buy'); })[0];
-        var which = buy.getAttribute('data-which');
-        var v = view(asset, which);
-        owned = { coin: asset, qty: 10 / v.st.last, paid: 10, horizon: which === 'hour' ? 'الساعة القادمة' : 'بقية اليوم' };
-        ledger.unshift({ side: 'حيازة تجريبية', name: asset.ar, when: nowRiyadh(), amount: '10', fee: 'قبل الرسوم', status: 'PREVIEW' });
-        show('book');
+      var review = ev.target.closest('[data-review]');
+      if (review) {
+        var kind = review.getAttribute('data-review');
+        var sym = review.getAttribute('data-sym');
+        var asset = MARKETS.filter(function (m) { return m.sym === sym; })[0] || { sym: sym, ar: sym };
+        openSheet(kind, asset, review.getAttribute('data-which') || 'day', review.getAttribute('data-usd'));
         return;
       }
-      if (ev.target.closest('[data-sell]') && owned) {
-        ledger.unshift({ side: 'بيع', name: owned.coin.ar, when: nowRiyadh(), amount: '10', fee: 'غير مؤكد', status: 'PREVIEW' });
-        owned = null;
-        show('log');
-      }
+      var remind = ev.target.closest('[data-remind]');
+      if (remind) { saveNotice('remind', remind.getAttribute('data-remind'), { whenLabel: remind.getAttribute('data-when') }); return; }
+      var price = ev.target.closest('[data-price]');
+      if (price) { saveNotice('price', price.getAttribute('data-price'), { price: price.getAttribute('data-px') }); return; }
+      if (ev.target.closest('[data-close-sheet]')) { closeSheet(); return; }
+      var ok = ev.target.closest('[data-confirm]');
+      if (ok) confirmDraft(ok.getAttribute('data-confirm'));
     });
-    Promise.all(MARKETS.map(function (m) {
-      return fetch('/api/executive/testnet/klines/' + m.sym + '?interval=1h&limit=48')
+    function closeSheet() { draft = null; document.getElementById('sheet').hidden = true; }
+    function openSheet(kind, asset, which, usd) {
+      var v = view(asset, which);
+      var amount = Math.min(TICKET, Number(usd || TICKET));
+      var last = v ? v.st.last : 0;
+      var qty = last ? amount / last : 0;
+      var fee = FEE * amount / 10;
+      draft = { kind: kind, asset: asset, which: which, usd: amount, qty: qty };
+      var alloc = plan && (plan.allocations || []).filter(function (a) { return a.sym === asset.sym; })[0];
+      var effect = alloc
+        ? '<p class="money">إذا تحقق الهدف: صافٍ <b>' + Number(alloc.netUsd).toFixed(2) + '</b> دولار. إذا بطل التوقع: خسارة تقديرية <b>' + Number(alloc.lossUsd).toFixed(2) + '</b> دولار.</p>'
+        : '';
+      document.getElementById('sheet').hidden = false;
+      document.getElementById('sheet').innerHTML = '<article class="card"><p class="src">ملخص قبل التأكيد · لا يُرسل إلى بينانس · LIVE معطّل</p><h1>' +
+        (kind === 'sell' ? 'راجع البيع' : 'راجع الشراء') + ' · ' + esc(asset.ar) + '</h1>' +
+        '<p class="say">الكمية: ' + qty.toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' · المبلغ: ' + money(amount) + ' دولار.</p>' +
+        '<p class="say">احتياطي الرسوم التقديري: ' + fee.toFixed(3) + ' دولار، ولم يُخصم.</p>' + effect +
+        '<button class="go" type="button" data-confirm="' + kind + '">تأكيد</button>' +
+        '<button class="ghost" type="button" data-close-sheet="1">إلغاء</button></article>';
+    }
+    function applyServer(s) {
+      if (!s) return;
+      reminders = s.reminders || {};
+      priceAlerts = s.priceAlerts || {};
+      ledger = s.ledger || [];
+      events = s.events || [];
+      plan = s.plan || null;
+      realizedNet = Number(s.realizedNetUsd || 0);
+      if (s.availableUsd != null) availableUsd = Number(s.availableUsd);
+      if (s.budgetUsd) BUDGET = Number(s.budgetUsd);
+      if (s.orderUsd) TICKET = Number(s.orderUsd);
+      if (s.feeReserveUsd != null) FEE = Number(s.feeReserveUsd);
+      positions = (s.positions || []).map(function (p) {
+        var asset = MARKETS.filter(function (m) { return m.sym === p.sym; })[0] || { sym: p.sym, ar: p.ar || p.sym };
+        return { coin: asset, sym: asset.sym, ar: asset.ar, qty: Number(p.qty) || 0, paid: Number(p.paid) || 0, horizon: p.horizon || '' };
+      });
+      owned = positions[0] || null;
+      Object.keys(pending).forEach(function (sym) {
+        if (events.some(function (e) { return e.sym === sym; })) delete pending[sym];
+      });
+      if (s.messageAr) notice = s.messageAr;
+    }
+    function postState(body) {
+      return fetch('/api/executive/sample-preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json(); })
-        .then(function (j) { books[m.sym] = (j && j.candles) || []; })
-        .catch(function () { books[m.sym] = []; });
-    })).then(function () { show('today'); });
+        .then(function (s) { applyServer(s); return s; });
+    }
+    function saveNotice(action, key, extra) {
+      var parts = String(key || '').split(':');
+      postState({ action: action, sym: parts[0], which: parts[1] || 'day', whenLabel: extra.whenLabel || '', price: extra.price || '' })
+        .then(function () { paintResult(); });
+    }
+    function confirmDraft(kind) {
+      if (!draft) return;
+      var sym = draft.asset.sym;
+      pending[sym] = true;
+      postState({
+        action: kind === 'sell' ? 'confirm-sell' : 'confirm-buy',
+        sym: sym,
+        ar: draft.asset.ar,
+        which: draft.which,
+        qty: draft.qty,
+        amountUsd: draft.usd,
+        whenLabel: nowRiyadh(),
+        horizon: draft.which === 'hour' ? 'الساعة القادمة' : 'بقية اليوم'
+      }).then(function (s) {
+        delete pending[sym];
+        notice = (s && s.messageAr) || notice;
+        closeSheet();
+        show(s && s.ok === false ? 'today' : (kind === 'sell' ? 'log' : 'book'));
+      }).catch(function () {
+        notice = 'انقطع الرد. جارٍ التحقق حتى تتم المطابقة.';
+        show('today');
+      });
+    }
+    function loadAccount() {
+      return fetch('/api/executive/testnet/account').then(function (r) { return r.json(); }).then(function (j) {
+        var usdt = j && j.balances && j.balances.USDT;
+        account = (j && j.connected && usdt) ? { connected: true, usdt: Number(usdt.free) || 0 } : null;
+      }).catch(function () { account = null; });
+    }
+    Promise.all([
+      loadBooks(),
+      fetch('/api/executive/sample-preview').then(function (r) { return r.json(); }).then(applyServer).catch(function () {}),
+      loadAccount()
+    ]).then(function () {
+      paintSetup();
+      if (plan && plan.steps) setSteps(plan.steps.map(function (step) { return { label: step.label, state: step.ok ? 'ok' : 'bad', note: step.note }; }));
+      show('today');
+    });
   </script>
 </body>
 </html>
