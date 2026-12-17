@@ -2419,6 +2419,9 @@
     .su-dial i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:var(--mark);min-width:8px;border-radius:99px;background:linear-gradient(90deg,#14532D,#4ADE80)}
     .su-dial b{position:absolute;top:-7px;inset-inline-start:var(--mark);width:6px;height:30px;border-radius:3px;background:#F6E3A4;transform:translateX(50%);box-shadow:0 0 0 4px rgba(246,227,164,.25)}
     .su-slice{margin:0;font:700 14px/1.55 'Cairo',sans-serif;color:#E8EEF6}
+    .su-size{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+    .su-size input{width:120px;background:#0b1220;color:#F4F7FB;border:1px solid rgba(201,162,39,.55);border-radius:8px;padding:6px 8px;font:700 14px 'Cairo',sans-serif}
+    .su-size-note{margin:4px 0 8px;font-size:12.5px;line-height:1.55;color:#F4F7FB}
     .su-slice b{color:#fff}
     .su-xb-big{width:100%;min-height:58px;font-size:20px;border-radius:16px}
     .su-drop,.su-rise{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px;padding:12px 14px;border-radius:16px;font:700 15px/1.5 'Cairo',sans-serif}
@@ -2457,6 +2460,19 @@
     .su-modes{display:flex;gap:8px;min-width:0}
     .su-mode{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,247,251,.28);background:transparent;color:#F4F7FB;font:800 14px 'Cairo',sans-serif;cursor:pointer}
     .su-mode.active{background:#F4F7FB;color:#111418;border-color:#F4F7FB}
+    .su-strats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .su-strat{display:flex;flex-direction:column;gap:2px;text-align:right;padding:10px 12px;border-radius:14px;border:1px solid rgba(244,247,251,.18);background:rgba(8,14,28,.9);color:#F4F7FB;cursor:pointer;font:700 13px/1.4 'Cairo',sans-serif}
+    .su-strat.active{border-color:#e6c36a;box-shadow:0 0 0 1px rgba(230,195,106,.5)}
+    .su-strat b{font-weight:900}
+    .su-strat small{color:#C5D0E4;font-weight:700}
+    .su-why{overflow:auto}
+    .su-why table{width:100%;border-collapse:collapse;font:700 12.5px/1.45 'Cairo',sans-serif;color:#F4F7FB}
+    .su-why caption{caption-side:bottom;text-align:right;color:#C5D0E4;padding-top:6px}
+    .su-why th,.su-why td{padding:6px 8px;border-bottom:1px solid rgba(244,247,251,.12);text-align:right}
+    button.su-conf,button.su-ag{font-family:inherit;color:inherit}
+    .su-conf{cursor:pointer;font:inherit;color:inherit;text-align:inherit}
+    .su-ag{cursor:pointer}
+    @media (max-width:700px){.su-strats{grid-template-columns:1fr 1fr}}
     .su-ping{display:inline-flex;align-items:baseline;gap:6px;flex:0 0 auto;color:#C5D0E4;font:700 13px 'Cairo',sans-serif}
     .su-ping strong{font:800 18px/1 'Cairo',sans-serif;color:#F6E3A4}
     .su-ping.su-ping-bad strong{color:#F87171}
@@ -2472,7 +2488,7 @@
     .su-toast{position:fixed;z-index:220;top:16px;inset-inline-start:16px;max-width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:#10160f;color:#F4F7FB;border:1px solid #16B853;box-shadow:0 18px 40px rgba(0,0,0,.45);cursor:pointer;font:700 14px/1.45 'Cairo',sans-serif}
     .su-toast.hidden{display:none}
     .su-toast small{color:#C5D0E4;font-weight:700}
-    .su-pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .su-pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-height:720px;overflow:auto}
     .su-pair{display:flex;flex-direction:column;gap:6px;padding:10px 12px 8px;text-align:right;cursor:pointer;color:#F4F7FB;background:rgba(8,14,28,.96);border:1px solid rgba(228,234,244,.22);border-radius:14px;font:800 13px 'Cairo',sans-serif}
     .su-pair header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
     .su-pair canvas{width:100%;height:112px;display:block;border-radius:8px;background:#070b14}
@@ -2831,7 +2847,7 @@
     <div class="su-mast">
     <div id="su-demo-banner" class="su-demo-banner su-show" role="status" aria-live="polite">
       <span class="su-demo-ico" aria-hidden="true">!</span>
-      <span>وضع تجريبي، الأموال غير حقيقية</span>
+      <span>شبكة Binance التجريبية. الأموال هنا ليست أموالاً حقيقية.</span>
     </div>
     <div id="su-owner-float" class="su-owner-float hidden" role="group" aria-label="أدوات المالك"><span id="su-owner-badge" class="su-owner-badge hidden"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.2 8.6-7 10-3.8-1.4-7-5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>وضع المالك</span></span>
         <button type="button" id="su-add-user" class="su-add-user hidden" onclick="suOwner.openAddUser()">👥 إضافة مستخدم</button><button type="button" id="su-sec-bell" class="su-sec-bell hidden" onclick="suSec.openAlerts()" aria-label="تنبيهات الأمان">🔔 تنبيهات الأمان <b id="su-sec-bell-n" class="num">0</b></button></div>
@@ -2843,8 +2859,8 @@
       </div>
       <div class="su-tb-kpis">
         <div class="su-kpi su-kpi-balance">
-          <span class="su-kpi-lbl" id="su-balance-lbl">رصيد تجريبي</span>
-          <div class="su-kpi-big"><strong id="su-balance" class="num" dir="ltr">1,000</strong><span class="su-unit">USDT</span></div>
+          <span class="su-kpi-lbl" id="su-balance-lbl">بانتظار الحساب</span>
+          <div class="su-kpi-big"><strong id="su-balance" class="num" dir="ltr">—</strong><span class="su-unit">USDT</span></div>
         </div>
         <div class="su-kpi">
           <span class="su-kpi-lbl">المستثمر</span>
@@ -2852,7 +2868,7 @@
         </div>
         <div class="su-kpi">
           <span class="su-kpi-lbl">الربح المتوقع</span>
-          <strong id="su-expect" class="num su-kpi-mid su-pos" dir="ltr">+0.00</strong>
+          <strong id="su-expect" class="num su-kpi-mid" dir="ltr">—</strong>
         </div>
       </div>
       <nav class="su-tabs" role="tablist" aria-label="التبويبات الرئيسية">
@@ -3168,7 +3184,7 @@
         <span class="lux-sec-title">لوحة المؤشرات المالية</span>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="live-feed-badge" class="hex-shield num" style="color:var(--sec);border-color:var(--sec);font-size:10.2px;">⏳ جاري الاتصال بالخادم...</span>
-          <span id="quant-header-telemetry" class="hex-shield num" style="color:var(--pri);border-color:var(--border-pri);font-size:10.5px;">7 صفقات مؤهلة (&ge;75%)</span>
+          <span id="quant-header-telemetry" class="hex-shield num" style="color:var(--pri);border-color:var(--border-pri);font-size:10.5px;">بانتظار حساب Binance التجريبي</span>
         </div>
       </div>
 
@@ -3180,7 +3196,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M12 3l9 5H3l9-5z"/></svg>
           </span>
           <div class="kpi-centered-title">إجمالي حقوق الملكية</div>
-          <div id="kpi-equity" class="lux-kpi-val val-gold num" dir="ltr">$30.00</div>
+          <div id="kpi-equity" class="lux-kpi-val val-gold num" dir="ltr">—</div>
           <div class="kpi-centered-sub"><span>صافي المحفظة</span><span>•</span><span class="num">USD</span></div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل الحساب</div>
         </div>
@@ -3191,8 +3207,8 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>
           </span>
           <div class="kpi-centered-title">صافي نمو المحفظة</div>
-          <div id="kpi-net-profit" class="lux-kpi-val val-emerald num" dir="ltr">+$0.00</div>
-          <div class="kpi-centered-sub"><span id="kpi-bots-pool" class="num" style="color:#F2F4F7;">ربح مفتوح: $0.00</span><span>•</span><span id="kpi-pnl-pct" class="num text-ok">+0.00%</span></div>
+          <div id="kpi-net-profit" class="lux-kpi-val val-emerald num" dir="ltr">—</div>
+          <div class="kpi-centered-sub"><span id="kpi-bots-pool" class="num" style="color:#F2F4F7;">الحساب التجريبي</span><span>•</span><span id="kpi-pnl-pct" class="num">غير محسوب</span></div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل الحساب</div>
         </div>
 
@@ -3202,8 +3218,8 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M12 9v7"/></svg>
           </span>
           <div class="kpi-centered-title">سيولة USDT المتاحة</div>
-          <div id="kpi-avail-usdt" class="lux-kpi-val val-cyan num" dir="ltr">30.00 USDT</div>
-          <div class="kpi-centered-sub"><span id="kpi-elite-count" class="num" style="color:#F2F4F7;">7 مؤهلة • 5 منفذة</span></div>
+          <div id="kpi-avail-usdt" class="lux-kpi-val val-cyan num" dir="ltr">—</div>
+          <div class="kpi-centered-sub"><span id="kpi-elite-count" class="num" style="color:#F2F4F7;">بانتظار الحساب</span></div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل الحساب</div>
         </div>
 
@@ -3239,7 +3255,7 @@
           </span>
           <div class="kpi-centered-title">الاستثمار اليومي والعملات</div>
           <div id="kpi-daily-invested" class="lux-kpi-val val-cyan num" dir="ltr">$0</div>
-          <div id="kpi-daily-coins-sub" class="kpi-centered-sub"><span class="num text-ok">▲ شراء: 0</span><span>•</span><span class="num text-err">▼ بيع: 0</span></div>
+          <div id="kpi-daily-coins-sub" class="kpi-centered-sub">لا سجل تنفيذ من الحساب</div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل اليوم</div>
         </div>
 
@@ -3384,15 +3400,18 @@
           </div>
           <section class="su-band su-band-close" aria-label="الأقرب إلى النجاح">
             <div class="su-band-top">
-              <h3 class="su-band-h">قصير أم طويل؟</h3>
-              <p class="su-band-lead">ما دمت لا تملك أصلًا، الشاشة شراء فقط. البيع يظهر بعد أن تشتري.</p>
+              <h3 class="su-band-h">استراتيجيات التداول الذكية</h3>
+              <p class="su-band-lead" id="su-horizon">كل استراتيجية تفتح فترة يحسبها المحرك فعلًا. لا تُستبدل فترتك بفرصة من فترة أخرى إلا إذا اخترت ذلك.</p>
             </div>
+            <div id="su-strats" class="su-strats"></div>
+            <h3 class="su-band-h">لماذا اختار النظام هذه الفرصة؟</h3>
+            <div id="su-why" class="su-why"></div>
             <div id="su-advice" class="su-advice"></div>
-            <p id="su-study" class="su-opps-note">تُدرس الساعة و4 ساعات واليوم والأسبوع. إن لم يوجد شراء على الساعة يُعرض شراء اليوم أو الأسبوع إن بلغ حد التنفيذ.</p>
+            <p id="su-study" class="su-opps-note">مدة الشمعة هي الفترة التي تختارها. أفق المعايرة عدد شموع للأمام، وليس مدة احتفاظ مضمونة.</p>
             <div id="su-close" class="su-pairs"></div>
           </section>
           <div id="su-toast" class="su-toast hidden" role="status" aria-live="assertive"></div>
-          <p class="su-opps-note">أربع حالات فقط: الأعلى إصابة على هذا الإطار، عملتان في كل سطر، ومع كل واحدة شموعها. الباقي لا يُعرض.</p>
+          <p class="su-opps-note">تُعرض كل العملات التي اكتملت شموعها على الفترة المختارة. مرّر القائمة لبقية النتائج. لا تُختلق فرصة إذا لم تبلغ حد التنفيذ.</p>
           <div class="su-ref"><b>أصول مرجعية</b> NVDA • AAPL • TSLA • الذهب (XAU) <span class="su-ref-tag">للعرض فقط — لا يُنفَّذ</span><span class="su-ref-why">لا توجد شموع حية لها على Binance Spot Testnet، لذلك لا تُعرض لها أي ثقة.</span></div>
         </section>
         <div class="opp-horizon" role="group" aria-label="الأفق الزمني">
@@ -4961,11 +4980,11 @@
     // AI-1, AI-2, AI-3 = متنبئون فقط (Predictors) | AI-4 = حجم Kelly وحق الفيتو | AI-5 = معايرة PAVA وبوابة >=90%
     // =====================================================================
     const AI_AGENTS = [
-      { id: 'AI-1', role: 'PREDICTOR', roleAr: 'متنبئ السيولة ودفتر الأوامر', icon: '◈', col: '#C9CED6', glow: 'rgba(201, 206, 214,0.45)', alloc: 1480, bal: 1618.40, hrGrowth: 0.48, acc: 94.2, thompsonW: 0.21, investedIn: 'SOLUSDT Spot (65%)', dealId: 'el-sol', lastTrade: 'SOLUSDT • شراء (+4.35%)' },
-      { id: 'AI-2', role: 'PREDICTOR', roleAr: 'متنبئ الشموع والزخم المتعدد', icon: '⬡', col: '#16B853', glow: 'rgba(0, 154, 56,0.45)', alloc: 1480, bal: 1572.10, hrGrowth: 0.34, acc: 93.8, thompsonW: 0.14, investedIn: 'BTCUSDT Spot (60%)', dealId: 'el-btc', lastTrade: 'BTCUSDT • شراء (+3.80%)' },
-      { id: 'AI-3', role: 'PREDICTOR', roleAr: 'متنبئ سيولة المحافظ الكبرى', icon: '◉', col: '#a855f7', glow: 'rgba(168,85,247,0.45)', alloc: 1480, bal: 1658.50, hrGrowth: 0.56, acc: 93.1, thompsonW: 0.25, investedIn: 'NVDA (70%)', dealId: 'el-nvda', lastTrade: 'NVDA • شراء (+6.50%)' },
-      { id: 'AI-4', role: 'RISK_VETO', roleAr: 'تحجيم Kelly الكسري وفيتو المخاطر', icon: '⚡', col: '#ff9f1c', glow: 'rgba(255,159,28,0.45)', alloc: 1480, bal: 1598.00, hrGrowth: 0.43, acc: 96.0, thompsonW: 0.17, investedIn: 'BNBUSDT Spot (55%)', dealId: 'el-bnb', lastTrade: 'BNBUSDT • شراء (+3.10%)' },
-      { id: 'AI-5', role: 'CALIB_GATE', roleAr: 'معايرة PAVA وبوابة التحجيم >=75%', icon: '★', col: '#F2F4F7', glow: 'rgba(201, 206, 214,0.50)', alloc: 1480, bal: 1681.20, hrGrowth: 0.62, acc: 95.5, thompsonW: 0.23, investedIn: 'ETHUSDT Spot (55%)', dealId: 'el-eth', lastTrade: 'ETHUSDT • شراء (+3.50%)' }
+      { id: 'AI-1', role: 'PREDICTOR', roleAr: 'متنبئ السيولة ودفتر الأوامر', icon: '◈', col: '#C9CED6', glow: 'rgba(201, 206, 214,0.45)', alloc: 0, bal: 0, hrGrowth: 0, acc: null, thompsonW: 0, investedIn: '', dealId: 'el-sol', lastTrade: '' },
+      { id: 'AI-2', role: 'PREDICTOR', roleAr: 'متنبئ الشموع والزخم المتعدد', icon: '⬡', col: '#16B853', glow: 'rgba(0, 154, 56,0.45)', alloc: 0, bal: 0, hrGrowth: 0, acc: null, thompsonW: 0, investedIn: '', dealId: 'el-btc', lastTrade: '' },
+      { id: 'AI-3', role: 'PREDICTOR', roleAr: 'متنبئ سيولة المحافظ الكبرى', icon: '◉', col: '#a855f7', glow: 'rgba(168,85,247,0.45)', alloc: 0, bal: 0, hrGrowth: 0, acc: null, thompsonW: 0, investedIn: '', dealId: 'el-nvda', lastTrade: '' },
+      { id: 'AI-4', role: 'RISK_VETO', roleAr: 'تحجيم Kelly الكسري وفيتو المخاطر', icon: '⚡', col: '#ff9f1c', glow: 'rgba(255,159,28,0.45)', alloc: 0, bal: 0, hrGrowth: 0, acc: null, thompsonW: 0, investedIn: '', dealId: 'el-bnb', lastTrade: '' },
+      { id: 'AI-5', role: 'CALIB_GATE', roleAr: 'معايرة PAVA وبوابة التحجيم >=75%', icon: '★', col: '#F2F4F7', glow: 'rgba(201, 206, 214,0.50)', alloc: 0, bal: 0, hrGrowth: 0, acc: null, thompsonW: 0, investedIn: '', dealId: 'el-eth', lastTrade: '' }
     ];
 
     // سجل صفقات اليوم المحققة (Spot Long-Only: البيع إغلاق لمركز مملوك مسبقاً + صافي بعد الرسوم + فوق High-Water-Mark)
@@ -4992,8 +5011,11 @@
       orbitHorizon: '24h',
       orbYaw: 0.5,
       auto20Enabled: true,
-      dayStartEquity: 30.00,
-      equity: 30.00,
+      dayStartEquity: 0,
+      equity: 0,
+      testnetConnected: false,
+      testnetBalances: null,
+      livePrices: {},
       highWaterMark: 0.00,
       netProfit: 0.00,
       deflatedSharpe: 0.00,
@@ -5248,7 +5270,13 @@
     }
 
     function evaluateQuantCandidate(d) {
-      // المتنبئون الثلاثة فقط: p1, p2, p3
+      if (!d || d.signalSource !== 'measured' || !Array.isArray(d.predProbs)) {
+        return {
+          rawConsensus: null, calProb: null, confPct: null, approved: false, approvedAgentsCount: 0,
+          vetoReason: 'لا توجد إشارة مقاسة. لا تُعرض توصية شراء.', autoUsd: null, kellyRawUsd: null,
+          ruleCapReason: null, kellyPct: 0, stopDist: 0
+        };
+      }
       const [p1, p2, p3] = d.predProbs;
       const z = PREDICTOR_WEIGHTS[0] * quantLogit(p1) + PREDICTOR_WEIGHTS[1] * quantLogit(p2) + PREDICTOR_WEIGHTS[2] * quantLogit(p3);
       const rawConsensus = quantSigmoid(z);
@@ -5363,15 +5391,14 @@
         const qEval = evaluateQuantCandidate(d);
         d.conf = qEval.confPct;
         d.quant = qEval;
-        d.agentRecommendedUsd = qEval.autoUsd;
-        // التمثيل البصري للأدوار الـ 5 (3 متنبئين + AI-4 Kelly/Veto + AI-5 PAVA Gate)
-        d.aiScores = [
+        d.agentRecommendedUsd = qEval.approved ? qEval.autoUsd : null;
+        d.aiScores = qEval.approved ? [
           Math.round(d.predProbs[0] * 100),
           Math.round(d.predProbs[1] * 100),
           Math.round(d.predProbs[2] * 100),
-          qEval.approved ? 'OK' : 'VT',
+          'OK',
           Math.round(qEval.confPct)
-        ];
+        ] : ['—', '—', '—', '—', '—'];
         const baseUsd = qEval.autoUsd || qEval.kellyRawUsd || 0;
         d.step = baseUsd > 0 && d.price > 0 ? fmtQty(Math.max(0.0005, Math.max(500, baseUsd * 0.1) / d.price), d.price) : 0;
         if (!d.userAdjusted) {
@@ -5791,9 +5818,9 @@
         const best = getEliteDealsOver90()[0] || ALL_CANDIDATE_DEALS[0];
         const sc = best.aiScores[idx];
         speakSmartResponse(
-          `${ag.roleAr} على ${best.sym}: الحالة ${sc}، وحصته في Thompson Sampling هي ${Math.round(ag.thompsonW * 100)} بالمئة.`,
-          `${ag.id} (${ag.role}): ${sc} on ${best.sym}, Thompson weight ${Math.round(ag.thompsonW * 100)} percent.`,
-          `${ag.icon} ${ag.id} (${ag.roleAr}): ${sc} • وزن Thompson ${Math.round(ag.thompsonW * 100)}%`
+          `${ag.roleAr}: لا توجد قراءة مستقلة حالياً.`,
+          `${ag.id}: no independent reading yet.`,
+          `${ag.icon} ${ag.id}: لا قراءة مستقلة`
         );
       },
 
@@ -5806,6 +5833,13 @@
       },
 
       refreshKpis() {
+        if (!state.testnetConnected) {
+          const dash = (id) => { const n = document.getElementById(id); if (n) n.textContent = '—'; };
+          dash('kpi-equity'); dash('ribbon-cur-eq'); dash('kpi-net-profit'); dash('kpi-avail-usdt');
+          const bots = document.getElementById('kpi-bots-pool'); if (bots) bots.textContent = 'بانتظار الحساب';
+          const pct = document.getElementById('kpi-pnl-pct'); if (pct) pct.textContent = 'غير محسوب';
+          return;
+        }
         const eqFmt = '$' + state.equity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const elEq = document.getElementById('kpi-equity');
         if (elEq) elEq.textContent = eqFmt;
@@ -5813,24 +5847,23 @@
         if (elRibEq) elRibEq.textContent = eqFmt;
 
         const elProf = document.getElementById('kpi-net-profit');
-        if (elProf) elProf.textContent = (state.netProfit >= 0 ? '+$' : '-$') + Math.abs(state.netProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const pnlPct = ((state.equity - state.dayStartEquity) / state.dayStartEquity) * 100;
+        if (elProf) elProf.textContent = '—';
+        const pnlPct = state.dayStartEquity > 0 ? ((state.equity - state.dayStartEquity) / state.dayStartEquity) * 100 : 0;
         const elPnlPct = document.getElementById('kpi-pnl-pct');
-        if (elPnlPct) elPnlPct.textContent = (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%';
+        if (elPnlPct) elPnlPct.textContent = 'غير محسوب';
 
-        const totalBots = Math.round(AI_AGENTS.reduce((s, b) => s + b.bal, 0));
         const elBots = document.getElementById('kpi-bots-pool');
-        if (elBots) elBots.textContent = `20% للوكلاء: $${totalBots.toLocaleString()}`;
+        if (elBots) elBots.textContent = 'حساب Binance التجريبي';
 
         const priceMap = {};
         ALL_CANDIDATE_DEALS.forEach((d) => { priceMap[d.sym] = d.price; });
         let heldVal = 0;
         Object.entries(state.spotHoldings || {}).forEach(([sym, q]) => { heldVal += Number(q || 0) * (priceMap[sym] || 0); });
-        const availUsdt = Math.max(0, Math.round(state.equity - heldVal));
+        const usdtFree = Number(state.testnetBalances?.USDT?.free || 0);
         const elAvail = document.getElementById('kpi-avail-usdt');
-        if (elAvail) elAvail.textContent = `${availUsdt.toLocaleString('en-US')} USDT`;
+        if (elAvail) elAvail.textContent = `${usdtFree.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
 
-        const ddPct = Math.max(0, ((state.dayStartEquity - state.equity) / state.dayStartEquity) * 100);
+        const ddPct = state.dayStartEquity > 0 ? Math.max(0, ((state.dayStartEquity - state.equity) / state.dayStartEquity) * 100) : 0;
         const elDd = document.getElementById('kpi-dd-val');
         if (elDd) elDd.textContent = `${ddPct.toFixed(1)}%`;
         const elDdBar = document.getElementById('kpi-dd-bar');
@@ -5841,47 +5874,18 @@
         if (elLog) elLog.textContent = `${log12Pct.toFixed(1)}%`;
         if (typeof this.renderStagedWealthBar === 'function') this.renderStagedWealthBar();
 
-        const approvedCnt = ALL_CANDIDATE_DEALS.filter((d) => d.quant && d.quant.approved).length;
+        const heldCount = Object.values(state.spotHoldings || {}).filter((q) => Number(q) > 0).length;
         const elCnt = document.getElementById('kpi-elite-count');
-        if (elCnt) elCnt.textContent = `${approvedCnt} مؤهلة • ${state.executedDeals.length} منفذة`;
-
-        // تحديث البطاقتين الجديدتين: الاستثمار اليومي + عدد العملات المشتراة/المباعة، والأرباح اليومية المحققة
-        const todayList = Array.isArray(state.todayExecutedLog) ? state.todayExecutedLog : [];
-        const buyTrades = todayList.filter((t) => t.side === 'BUY');
-        const sellTrades = todayList.filter((t) => t.side === 'SELL');
-        const dailyInvestedUsd = todayList.reduce((s, t) => s + Number(t.invest || 0), 0);
-        const dailyRealizedUsd = todayList.reduce((s, t) => s + Number(t.profit || 0), 0);
-        const buyCoinsSet = new Set(buyTrades.map((t) => t.sym));
-        const sellCoinsSet = new Set(sellTrades.map((t) => t.sym));
-        const dailyRoiPct = dailyInvestedUsd > 0 ? (dailyRealizedUsd / dailyInvestedUsd) * 100 : 0;
+        if (elCnt) elCnt.textContent = `${heldCount} أصل في الحساب`;
 
         const elDayInv = document.getElementById('kpi-daily-invested');
-        if (elDayInv) elDayInv.textContent = `$${Math.round(dailyInvestedUsd).toLocaleString('en-US')}`;
+        if (elDayInv) elDayInv.textContent = '—';
         const elDayCoins = document.getElementById('kpi-daily-coins-sub');
-        if (elDayCoins) {
-          elDayCoins.innerHTML = `<span class="num text-ok">▲ شراء: ${buyTrades.length} (${buyCoinsSet.size} عملة)</span><span>•</span><span class="num text-err">▼ بيع: ${sellTrades.length} (${sellCoinsSet.size} عملة)</span>`;
-        }
+        if (elDayCoins) elDayCoins.textContent = 'لا سجل تنفيذ من الحساب';
         const elDayReal = document.getElementById('kpi-daily-realized');
-        if (elDayReal) {
-          elDayReal.textContent = (dailyRealizedUsd >= 0 ? '+$' : '-$') + Math.abs(dailyRealizedUsd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
+        if (elDayReal) elDayReal.textContent = '—';
         const elDayRealSub = document.getElementById('kpi-daily-realized-sub');
-        if (elDayRealSub) {
-          elDayRealSub.innerHTML = `<span class="num">${todayList.length} صفقة اليوم</span><span>•</span><span class="num ${dailyRoiPct >= 0 ? 'text-ok' : 'text-err'}">${dailyRoiPct >= 0 ? '+' : ''}${dailyRoiPct.toFixed(2)}%</span>`;
-        }
-
-        if (state.paperWallet) {
-          const w = state.paperWallet;
-          const signed = (n) => (Number(n) >= 0 ? '+' : '-') + '$' + Math.abs(Number(n) || 0).toFixed(2);
-          if (elEq) elEq.textContent = '$' + Number(w.totalUsd || 0).toFixed(2);
-          const ribbon = document.getElementById('ribbon-cur-eq'); if (ribbon) ribbon.textContent = '$' + Number(w.totalUsd || 0).toFixed(2);
-          if (elProf) elProf.textContent = signed(w.realizedPnlUsd);
-          if (elPnlPct) elPnlPct.textContent = signed(((Number(w.dayNetUsd) || 0) / Math.max(1, Number(w.dayStartUsd) || 30)) * 100).replace('$', '') + '%';
-          if (elBots) elBots.textContent = 'ربح مفتوح: $' + Number(w.openPnlUsd || 0).toFixed(2);
-          if (elAvail) elAvail.textContent = Number(w.cashUsd || 0).toFixed(2) + ' USDT';
-          if (elDayInv) elDayInv.textContent = '$' + Number(w.investedUsd || 0).toFixed(2);
-          if (elDayReal) elDayReal.textContent = signed(w.dayNetUsd);
-        }
+        if (elDayRealSub) elDayRealSub.textContent = 'الربح اليومي غير محسوب';
       },
 
       openKpiDetailModal(key) {
@@ -6250,14 +6254,16 @@
           const b = data.budget || {};
           state.serverBudget = b;
           var cash = Number(b.available_usd || 0);
-          state.exchangeCash = cash;
-          state.paperTrial = !b.live_armed && cash <= 0;
-          state.equity = state.paperTrial ? 1000 : cash;
           const badge = document.getElementById('env-mode-badge');
           if (badge) badge.textContent = (b.live_armed ? 'LIVE' : (state.tradingMode || 'TEST'));
-          const holdings = {};
-          state.serverPositions.forEach((p) => { holdings[p.symbol] = Number(p.qty || 0); });
-          state.spotHoldings = holdings;
+          if (!state.testnetConnected) {
+            state.exchangeCash = cash;
+            state.paperTrial = !b.live_armed && cash <= 0;
+            state.equity = cash;
+            const holdings = {};
+            state.serverPositions.forEach((p) => { holdings[p.symbol] = Number(p.qty || 0); });
+            state.spotHoldings = holdings;
+          }
           const ordResp = await fetch('/api/orders', { credentials: 'include' });
           if (ordResp.ok) {
             const ordJson = await ordResp.json();
@@ -6267,8 +6273,8 @@
           if (window.suPaintBook) window.suPaintBook();
           if (window.suRefreshOpps) window.suRefreshOpps();
         } catch (err) {
-          state.backendConnected = false;
           const syncMsg = err && err.message ? err.message : '';
+          if (!state.testnetConnected) state.backendConnected = false;
           state.executionBlockReason = syncMsg.indexOf('AUTH') === 0
             ? 'الخادم يعمل. جلسة التنفيذ غير مفتوحة، لذلك لن يُرسل أمر.'
             : ('الخادم غير متصل: ' + (syncMsg || 'تعذر الاتصال'));
@@ -6389,7 +6395,7 @@
       },
 
       async executeEliteDeal(dealId, chosenSide, positionIdOverride) {
-        if (!state.backendConnected || location.hostname.endsWith('github.io')) {
+        if (location.hostname.endsWith('github.io') || (!state.backendConnected && !state.testnetConnected)) {
           sfx.sellSuccess();
           this.noteTrade(chosenSide === 'SELL' ? 'SELL' : 'BUY', 'BLOCKED', state.executionBlockReason || 'الخادم غير متصل، لذلك لم يُرسل الأمر.');
           return;
@@ -6406,7 +6412,10 @@
           if (!d) return;
           sym = d.sym;
           const m = computeDealMetrics(d);
-          const quoteUsd = Math.min(10, Math.max(5, Number(m.invest) || 10));
+          const typed = document.querySelector('[data-quote-for="' + dealId + '"]');
+          let quoteUsd = typed ? Number(typed.value) : Number(m.invest);
+          if (!(quoteUsd >= 5)) quoteUsd = 10;
+          quoteUsd = Math.round(quoteUsd * 100) / 100;
           bodyPayload = {
             account_id: 'default',
             mode: state.tradingMode || 'TEST',
@@ -6506,9 +6515,64 @@
         return pool.slice().sort((a, b) => (b.tpPct * b.conf) - (a.tpPct * a.conf))[0];
       },
 
+      renderTestnetAccountBoard() {
+        const balances = state.testnetBalances || {};
+        const prices = state.livePrices || {};
+        const rows = [];
+        Object.keys(balances).forEach((asset) => {
+          const qty = Number((balances[asset] && (balances[asset].total || balances[asset].free)) || 0);
+          if (!(qty > 0) || asset === 'USDT') return;
+          const sym = String(asset).toUpperCase().endsWith('USDT') ? String(asset).toUpperCase() : String(asset).toUpperCase() + 'USDT';
+          const px = Number(prices[sym] || prices[asset] || 0);
+          rows.push({ asset, sym, qty, px, usd: px > 0 ? qty * px : 0 });
+        });
+        const priced = rows.filter((r) => r.px > 0).sort((a, b) => b.usd - a.usd);
+        const shown = priced.slice(0, 8);
+        const tel = document.getElementById('quant-header-telemetry');
+        if (tel) tel.textContent = state.testnetConnected ? `حساب Testnet • ${rows.length} أصل • بلا توصية مخترعة` : 'بانتظار حساب Binance التجريبي';
+        const usdt = Number(balances.USDT?.free || 0);
+        const hero = shown[0];
+        const symEl = document.getElementById('hero-sym-title');
+        if (symEl) symEl.textContent = hero ? hero.sym : 'USDT';
+        const arEl = document.getElementById('hero-ar-name');
+        if (arEl) arEl.textContent = hero ? ('حيازة ' + hero.asset) : 'النقد المتاح';
+        const pvEl = document.getElementById('hero-pava-pill');
+        if (pvEl) pvEl.textContent = 'بلا إشارة';
+        const agVoteEl = document.getElementById('hero-agents-vote-pill');
+        if (agVoteEl) agVoteEl.textContent = 'لا توصية';
+        const rankBadge = document.getElementById('hero-rank-badge');
+        if (rankBadge) rankBadge.textContent = 'حساب Binance التجريبي';
+        const guide = document.getElementById('hero-guide-sym');
+        if (guide) guide.textContent = hero ? (hero.asset + ' • الكمية ' + hero.qty) : 'USDT المتاح';
+        const heroFooter = document.getElementById('hero-exec-footer');
+        if (heroFooter) {
+          const heroLine = hero
+            ? `${hero.asset}: الكمية ${hero.qty}${hero.px ? ' • آخر سعر $' + hero.px : ' • السعر غير متاح بعد'}`
+            : 'لا توجد حيازة مسعّرة بعد.';
+          heroFooter.innerHTML = `<p>USDT المتاح <strong class="num">${usdt.toLocaleString('en-US', { maximumFractionDigits: 2 })}</strong>. ${heroLine}</p><p>قراءة من حسابك على Binance Spot Testnet. لا هدف ربح مخترع، ولم يُرسل أمر.</p>`;
+        }
+        const card = (r) => `<article class="lux-side-deal-card"><strong class="num" dir="ltr">${r.sym}</strong><div>الكمية ${r.qty}</div><div>${r.px ? ('السعر $' + r.px) : 'السعر غير متاح'}</div><div>${r.usd ? ('القيمة $' + r.usd.toFixed(2)) : ''}</div></article>`;
+        const rest = shown.slice(1);
+        const mid = Math.ceil(rest.length / 2);
+        const rBox = document.getElementById('lux-right-deals');
+        const lBox = document.getElementById('lux-left-deals');
+        if (rBox) rBox.innerHTML = rest.slice(0, mid).map(card).join('') || '<p>لا حيازات أخرى بسعر معروف.</p>';
+        if (lBox) lBox.innerHTML = rest.slice(mid).map(card).join('');
+        const dock = document.getElementById('paper-dock');
+        if (dock) {
+          dock.innerHTML = '<p>المصدر: حسابك على Binance Spot Testnet.</p><p>USDT المتاح ' + usdt.toFixed(2) + '</p>' +
+            shown.map((r) => '<p>' + r.asset + ' • ' + r.qty + (r.px ? (' • $' + r.px) : ' • بلا سعر') + '</p>').join('') +
+            (rows.length > shown.length ? '<p>وهناك ' + (rows.length - shown.length) + ' أصلاً أصغر لم تُعرض هنا.</p>' : '');
+        }
+      },
+
       renderElite90Page() {
         syncAutoPortfolioSizing();
         const allApproved = ALL_CANDIDATE_DEALS.filter((d) => d.quant && d.quant.approved);
+        if (!allApproved.length) {
+          this.renderTestnetAccountBoard();
+          return;
+        }
         const filteredApproved = state.roundFilter === 'vetoed'
           ? []
           : allApproved.filter((d) => state.roundFilter === 'all' || d.bucket === state.roundFilter);
@@ -8370,11 +8434,7 @@
       },
 
       runAutonomousBotCycle() {
-        sfx.buySuccess();
-        AI_AGENTS.forEach((b) => { b.bal = +(b.bal * (1 + b.hrGrowth / 100)).toFixed(2); b.hrGrowth = +(b.hrGrowth + 0.02).toFixed(2); });
-        this.renderBotsLeaderboard();
-        this.refreshKpis();
-        this.toast('🤖 حدّث ترليورين والوكلاء الخمسة دورة الأرباح الذاتية');
+        this.toast('لا توجد دورة أرباح. الوكلاء لا يملكون رصيداً على الحساب، ولم تُخترع أرقام.');
       },
 
       renderBotsLeaderboard() {
@@ -8389,14 +8449,14 @@
               <strong class="num" style="color:#F2F4F7;display:block;">${b.id}</strong>
               <span style="font-size:10.5px;color:#93c5fd;">${b.roleAr}</span>
             </td>
-            <td class="val-gold num" style="font-weight:800;">$${b.alloc.toFixed(2)}</td>
-            <td class="val-emerald num" style="font-weight:800;">$${b.bal.toFixed(2)}</td>
-            <td class="val-cyan num" style="font-weight:800;">+${b.hrGrowth.toFixed(2)}%/h</td>
-            <td class="num text-ok" style="font-weight:800;">${b.acc}%</td>
-            <td><strong style="color:#ffffff;font-size:12px;">${tradeLabel}</strong></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td><strong style="color:#ffffff;font-size:12px;">لا صفقة مسجلة من الحساب</strong></td>
             <td>
               <div style="display:inline-flex;gap:5px;justify-content:center;flex-wrap:wrap;">
-                <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" data-sp-buy="${dealId}">▲ شراء</button>
+                <button type="button" class="btn-3d btn-3d-sm" disabled>لا توصية</button>
                 <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" data-sp-legacy-removed="1" style="display:none;">▼ بيع</button>
                 <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" onclick="ui.openDecisionBasisModal('${dealId}')">🧠 شرح القرار</button>
               </div>
@@ -8803,7 +8863,12 @@
 
       async loginWithApprovedPassword() {
         const savedHash = safeStore.get('htb_custom_pass_hash');
-        const entered = (document.getElementById('gate-login-pass')?.value || '').trim();
+        const entered = (document.getElementById('gate-login-pass')?.value || '').trim().replace(/[٠-٩۰-۹]/g, function (ch) {
+          var c = ch.charCodeAt(0);
+          if (c >= 1632 && c <= 1641) return String(c - 1632);
+          if (c >= 1776 && c <= 1785) return String(c - 1776);
+          return ch;
+        });
         const email = (document.getElementById('gate-admin-id')?.value || 'majed@trillionaire.sa').trim();
         if (!entered) {
           this.toast('⚠️ يرجى إدخال كلمة السر المعتمدة', 'var(--hot)');
@@ -9376,8 +9441,7 @@
           msg = `⚠️ قاطع 1.5% مفعّل (${(ddRatio * 100).toFixed(1)}%): تم خفض حجم الصفقات إلى النصف (50%)!`;
           sfx.buySuccess();
         } else {
-          state.equity = 1004850.00;
-          state.spotHoldings.SOLUSDT = state.spotHoldings.SOLUSDT || 224.548;
+          if (state.testnetBalances) this._applyTestnetBalances(state.testnetBalances);
           sfx.buySuccess();
         }
         const el1 = document.getElementById('settings-dd-status');
@@ -9521,25 +9585,33 @@
         if (!balances || typeof balances !== 'object') return;
         state.testnetConnected = true;
         state.testnetBalances = balances;
-        const coins = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE'];
-        let totalUsd = Number(balances.USDT?.total || balances.USDT?.free || 0);
-        coins.forEach((c) => {
-          const qty = Number(balances[c]?.total || balances[c]?.free || 0);
-          state.spotHoldings[c + 'USDT'] = qty;
-          const deal = ALL_CANDIDATE_DEALS.find((x) => x.sym === c + 'USDT');
-          if (deal && qty > 0) totalUsd += qty * deal.price;
+        state.exchangeCash = Number(balances.USDT?.free || 0);
+        state.paperTrial = false;
+        const prices = state.livePrices || {};
+        state.spotHoldings = {};
+        let totalUsd = Number(balances.USDT?.free || 0) + Number(balances.USDT?.locked || 0);
+        Object.keys(balances).forEach((asset) => {
+          if (asset === 'USDT') return;
+          const qty = Number(balances[asset]?.total || balances[asset]?.free || 0);
+          if (!(qty > 0)) return;
+          const sym = String(asset).toUpperCase().endsWith('USDT') ? String(asset).toUpperCase() : String(asset).toUpperCase() + 'USDT';
+          state.spotHoldings[sym] = qty;
+          const px = Number(prices[sym] || prices[asset] || 0);
+          if (px > 0) totalUsd += qty * px;
         });
-        if (totalUsd > 0) {
-          state.equity = +totalUsd.toFixed(2);
-          state.dayStartEquity = state.dayStartEquity || state.equity;
+        state.equity = +totalUsd.toFixed(2);
+        if (!(state.dayStartEquity > 0)) state.dayStartEquity = state.equity;
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+          state.backendConnected = true;
+          state.executionBlockReason = '';
         }
         const box = document.getElementById('testnet-live-balances-box');
         if (box) {
           const usdt = Number(balances.USDT?.free || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
-          const summary = coins.filter((c) => Number(balances[c]?.free || 0) > 0)
-            .map((c) => `${c}: ${Number(balances[c].free).toFixed(4)}`).join(' • ');
+          const summary = Object.keys(state.spotHoldings).slice(0, 8)
+            .map((sym) => `${sym.replace('USDT', '')}: ${Number(state.spotHoldings[sym])}`).join(' • ');
           box.style.display = 'block';
-          box.innerHTML = `<strong class="text-ok">🟢 متصل فعلياً بـ Binance Spot Testnet</strong><br/>الرصيد المتاح: <strong>$${usdt} USDT</strong>${summary ? `<br/>الأرصدة المملوكة: ${summary}` : ''}`;
+          box.innerHTML = `<strong class="text-ok">🟢 متصل بحساب Binance Spot Testnet</strong><br/>USDT المتاح: <strong>${usdt}</strong>${summary ? `<br/>الحيازات: ${summary}` : ''}`;
         }
         syncAutoPortfolioSizing();
         this.refreshKpis();
@@ -9675,7 +9747,18 @@
             const r = await fetch('/api/executive/testnet/tickers');
             if (r.ok) {
               const j = await r.json();
-              if (j.ok && j.tickers) assets = Object.values(j.tickers);
+              if (j.ok && j.tickers) {
+              const rows = Array.isArray(j.tickers) ? j.tickers : Object.entries(j.tickers);
+              assets = rows.map((row) => {
+                if (Array.isArray(row)) {
+                  const symbol = row[0];
+                  const val = row[1];
+                  if (val && typeof val === 'object') return { symbol, price: val.price || val.lastPrice, priceChangePercent: val.priceChangePercent };
+                  return { symbol, price: Number(val) };
+                }
+                return row;
+              });
+            }
             }
           }
           if (!assets.length) {
@@ -9729,6 +9812,7 @@
               }
             }
           });
+          state.livePrices = map;
           ALL_CANDIDATE_DEALS.forEach((d) => {
             const k = d.sym.toUpperCase();
             const liveP = map[k] || map[k.replace('USDT', '')];
@@ -9740,6 +9824,7 @@
               }
             }
           });
+          if (state.testnetBalances) this._applyTestnetBalances(state.testnetBalances);
           syncAutoPortfolioSizing();
           ORBIT_COINS.forEach((c) => {
             const k = c.sym.toUpperCase();
@@ -11001,7 +11086,7 @@
         bal.textContent = num || '0';
       }
       var balLbl = $('su-balance-lbl');
-      if (balLbl) balLbl.textContent = (s && s.paperTrial === false && Number(s.exchangeCash) > 0) ? 'الرصيد المتاح' : 'رصيد تجريبي';
+      if (balLbl) balLbl.textContent = (s && s.testnetConnected) ? 'USDT في الحساب التجريبي' : 'بانتظار الحساب';
       var pnl = $('su-pnl');
       if (pnl) {
         var pv = (($('kpi-daily-realized') && $('kpi-daily-realized').textContent) || '+$0.00').trim();
@@ -11034,7 +11119,14 @@
     function paintBook() {
       var s = getState() || {};
       var cash = Number(s.equity);
-      if (!isFinite(cash)) cash = 1000;
+      if (!s.testnetConnected || !isFinite(cash)) {
+        var blank = function (id) { var el = $(id); if (el) el.textContent = '—'; };
+        ['su-balance', 'su-invested', 'su-expect', 'mb-cash', 'mb-in', 'mb-ex', 'mb-left', 'cfo-now-cash', 'cfo-now-in', 'cfo-now-ex', 'cfo-now-left'].forEach(blank);
+        setWait('mb-lines', 'بانتظار قراءة حساب Binance التجريبي.');
+        setWait('cfo-now-lines', 'بانتظار قراءة حساب Binance التجريبي.');
+        return;
+      }
+      function setWait(id, text) { var el = $(id); if (el) el.textContent = text; }
       var reserved = Number((s.serverBudget || {}).reserved_usd || 0);
       var investedPos = 0;
       var lines = [];
@@ -11045,41 +11137,26 @@
         investedPos += cost;
         lines.push(String(p.symbol || '') + ' • كمية ' + q + (cost ? (' • تكلفة ' + money(cost)) : ''));
       });
-      var fills = (s.localFills || []).filter(function (f) { return f && (f.status === 'FILLED' || f.status === 'PARTIALLY_FILLED'); });
-      var expect = 0;
-      fills.forEach(function (f) { if (f.profit != null) expect += Number(f.profit) || 0; });
-      var invested = investedPos;
-      if (!investedPos) fills.forEach(function (f) { invested += Number(f.quote || 0); });
-      if (!lines.length && fills.length) {
-        fills.forEach(function (f) {
-          lines.push((f.sym || 'صفقة') + ' • جزء ' + money(f.quote) + (f.profit != null ? (' • متوقع +' + money(f.profit)) : '') + (f.tf ? (' • ' + f.tf) : '') + (f.status ? (' • ' + f.status) : ''));
+      if (s.testnetConnected && s.spotHoldings) {
+        Object.keys(s.spotHoldings).forEach(function (sym) {
+          var q = Number(s.spotHoldings[sym] || 0);
+          if (q > 0) lines.push(sym + ' • كمية ' + q);
         });
       }
-      var slice = window.suLiveSlice;
-      var note = '';
-      if (invested < 1 && slice && slice.profit != null) {
-        expect = Number(slice.profit) || 0;
-        note = 'لم يُشترَ بعد. المقترح ' + Math.round(Number(slice.ticket) || 0) + ' USDT على ' + (slice.ar || slice.sym || '') + '، والربح المتوقع +' + money(expect) + '.' + (reserved > 0 ? (' يوجد حجز ' + money(reserved) + ' لأمر لم يكتمل، ولا يُحسب مستثمرًا.') : '');
-      } else if (!lines.length) {
-        note = 'لم تشترِ بعد. أول شراء بعشرة دولارات ينقص النقد ويظهر هنا.';
-      } else {
-        note = lines.join(' — ');
-      }
-      var ticket = slice ? Number(slice.ticket) || 0 : 10;
-      var left = Math.max(0, cash - (invested > 0 ? 0 : ticket));
+      var note = lines.length ? lines.slice(0, 8).join(' — ') : 'لا حيازة أخرى غير النقد في هذه القراءة.';
       var set = function (id, text) { var el = $(id); if (el) el.textContent = text; };
       set('su-balance', Math.max(0, Math.round(cash)).toLocaleString('en-US'));
-      set('su-invested', money(invested));
-      set('su-expect', (expect >= 0 ? '+' : '') + money(expect));
+      set('su-invested', '—');
+      set('su-expect', '—');
       set('mb-cash', money(cash));
-      set('mb-in', money(invested));
-      set('mb-ex', (expect >= 0 ? '+' : '') + money(expect));
-      set('mb-left', money(left));
+      set('mb-in', '—');
+      set('mb-ex', '—');
+      set('mb-left', money(Number(s.exchangeCash) || 0));
       set('mb-lines', note);
       set('cfo-now-cash', money(cash));
-      set('cfo-now-in', money(invested));
-      set('cfo-now-ex', (expect >= 0 ? '+' : '') + money(expect));
-      set('cfo-now-left', money(left));
+      set('cfo-now-in', '—');
+      set('cfo-now-ex', '—');
+      set('cfo-now-left', money(Number(s.exchangeCash) || 0));
       set('cfo-now-lines', note);
       var verdict = s.verdict || {};
       var buy = verdict.buy || { cls: 'is-no', text: 'لم يتم الشراء. لم يُرسل أمر بعد.' };
@@ -11761,7 +11838,7 @@
       if (!blocks.length) return { p: 0.5, w: 0 };
       var b = blocks[0];
       for (var i = 0; i < blocks.length; i++) { if (blocks[i].lo <= x) b = blocks[i]; }
-      return { p: (b.hits + 1) / (b.w + 2), w: b.w };
+      return { p: (b.hits + 1) / (b.w + 2), w: b.w, hits: b.hits };
     }
     function series(candles) {
       var c = candles.map(function (k) { return +k.close; }), o = candles.map(function (k) { return +k.open; }),
@@ -11821,14 +11898,14 @@
           { id: 'AI-4', role: 'المخاطر', stance: veto ? 'VETO' : 'OK', pct: Math.round(safety * 100), atrRatio: +ratio.toFixed(3) },
           { id: 'AI-5', role: 'بوابة المعايرة', stance: qualifies ? 'PASS' : 'BLOCK', pct: Math.round(cal.p * 100), samples: xs.length }
         ],
-        agree: agree, veto: veto, samples: xs.length, confidence: +cal.p.toFixed(4), qualifies: qualifies, reasons: reasons,
+        agree: agree, veto: veto, samples: xs.length, bucketSamples: cal.w, bucketHits: cal.hits, confidence: +cal.p.toFixed(4), qualifies: qualifies, reasons: reasons,
         levels: dir === 0 ? null : { tp: S.c[i] + dir * tpD, sl: S.c[i] - dir * slD, horizonBars: H }
       };
     }
     function rank(results) {
       return results.filter(function (r) { return r && r.ok && r.qualifies; })
         .sort(function (a, b) { return (b.confidence - a.confidence) || (Math.abs(b.composite) - Math.abs(a.composite)); })
-        .slice(0, 10);
+        ;
     }
     return { CFG: CFG, ema: ema, rsi: rsi, atr: atr, pava: pava, calibrate: calibrate, analyze: analyze, rank: rank };
   }));
@@ -11972,11 +12049,28 @@
     }
 
     // ------------------------------------------------------------------ رسم
+    function agentExplain(a) {
+      if (a.id === 'AI-1') return 'محلل الاتجاه يقارن متوسط 9 شموع بمتوسط 21 مقابل التقلب. الدرجة ' + a.score + ' والموقف ' + (STANCE[a.stance] || a.stance) + '. هذه قوة اتجاه، وليست احتمال ربح.';
+      if (a.id === 'AI-2') return 'محلل الزخم يجمع مؤشر القوة النسبية مع سرعة الحركة مقابل التقلب. الدرجة ' + a.score + ' والموقف ' + (STANCE[a.stance] || a.stance) + '.';
+      if (a.id === 'AI-3') return 'محلل الحجم يقيس تدفق الشموع الصاعدة والهابطة خلال 20 شمعة. الدرجة ' + a.score + ' والموقف ' + (STANCE[a.stance] || a.stance) + '.';
+      if (a.id === 'AI-4') return 'مدير المخاطر يقارن التقلب الحالي بوسيط النافذة. نسبة السلامة ' + a.pct + '%، ومضاعف التقلب ' + a.atrRatio + '. ' + (a.stance === 'VETO' ? 'هناك فيتو: التقلب أو صدمة آخر شمعة فوق الحد.' : 'لا فيتو مخاطر على هذه الشمعة.');
+      if (a.id === 'AI-5') return 'مدقق الإشارة يعرض احتمال الاتجاه المعايَر ' + a.pct + '% على ' + a.samples + ' عينة تاريخية. الموافقة أو الحجب منفصلان عن تصويت المؤشرات الثلاثة.';
+      return 'لا شرح محفوظ لهذا المؤشر.';
+    }
     function gauge(a) {
       var cls = a.stance === 'BUY' || a.stance === 'OK' || a.stance === 'PASS' ? 'up' : (a.stance === 'SELL' || a.stance === 'VETO' || a.stance === 'BLOCK' ? 'dn' : 'nt');
       var extra = a.id === 'AI-5' ? ('<small>' + a.samples + ' عينة</small>') : (a.id === 'AI-4' ? '<small>تقلب ×' + a.atrRatio + '</small>' : '');
-      return '<div class="su-ag su-ag-' + cls + '" style="--p:' + a.pct + '"><div class="su-ag-ring"><b class="num">' + a.pct + '%</b></div>' +
-        '<div class="su-ag-t"><strong>' + a.id + '</strong><span>' + esc(a.role) + '</span><em>' + esc(STANCE[a.stance] || a.stance) + '</em>' + extra + '</div></div>';
+      return '<button type="button" class="su-ag su-ag-' + cls + '" data-agent-explain="' + esc(agentExplain(a)) + '" style="--p:' + a.pct + '"><div class="su-ag-ring"><b class="num">' + a.pct + '%</b></div>' +
+        '<div class="su-ag-t"><strong>' + a.id + '</strong><span>' + esc(a.role) + '</span><em>' + esc(STANCE[a.stance] || a.stance) + '</em>' + extra + '</div></button>';
+    }
+    function confidenceText(r) {
+      var pct = Math.round((Number(r.confidence) || 0) * 100);
+      var bits = ['الثقة ' + pct + '% محسوبة بالمعادلة (إصابات المجموعة + 1) / (عينات المجموعة + 2).'];
+      if (r.samples != null) bits.push('إجمالي عينات المعايرة: ' + r.samples + '.');
+      if (r.bucketSamples != null) bits.push('عينات المجموعة المشابهة لهذه الإشارة: ' + r.bucketSamples + (r.bucketHits != null ? ('، الصحيحة منها ' + r.bucketHits) : '') + '.');
+      bits.push('توافق المؤشرات الاتجاهية: ' + (r.agree || 0) + ' من 3، وهذا الاتفاق منفصل عن نسبة المعايرة.');
+      bits.push('المصدر شموع عامة. هذا تقدير دقة الاتجاه التاريخية، وليس احتمال ربح مضمون ولا احتمال بلوغ الهدف.');
+      return bits.join(' ');
     }
     function heldQty(sym) {
       var st = getState() || {};
@@ -11985,15 +12079,86 @@
       return q > 0 ? q : 0;
     }
     function cashUsd() {
-      var st = getState() || {}, eq = Number(st.equity);
-      return Number.isFinite(eq) && eq > 0 ? eq : 1000;
+      var st = getState() || {};
+      var free = st.testnetBalances && st.testnetBalances.USDT ? Number(st.testnetBalances.USDT.free) : NaN;
+      if (st.testnetConnected && Number.isFinite(free) && free >= 0) return free;
+      var eq = Number(st.exchangeCash);
+      if (Number.isFinite(eq) && eq > 0) return eq;
+      eq = Number(st.equity);
+      return Number.isFinite(eq) && eq > 0 ? eq : 0;
     }
     function ticketUsd() { return Math.min(10, Math.max(0, cashUsd())); }
+    var chosenQuote = {};
+    function viewPlan(r) {
+      var cash = cashUsd(), agent = ticketUsd();
+      var maxQuote = Math.floor(Math.max(0, cash) * 0.998 * 100) / 100;
+      var saved = Number(chosenQuote[r && r.deal]);
+      var quote = Number.isFinite(saved) && saved > 0 ? saved : agent;
+      if (maxQuote >= 5) quote = Math.min(maxQuote, Math.max(5, quote));
+      var price = Number(r && r.price) || 0;
+      var qty = price > 0 ? quote / price : 0;
+      return { cash: cash, agent: agent, quote: quote, qty: qty >= 1 ? qty.toFixed(4) : qty.toFixed(6), price: price, max: maxQuote };
+    }
+    function sizeOpinion(v) {
+      if (!(v.price > 0)) return 'السعر غير متاح، لذلك لا يُعرض رأي على الحجم.';
+      var share = v.cash > 0 ? (v.quote / v.cash) * 100 : 0;
+      if (Math.abs(v.quote - v.agent) < 0.05) return 'هذا حجم خطة الوكلاء: ' + v.agent + ' USDT. نسبة الثقة الاتجاهية لا تتغير مع الحجم.';
+      if (v.quote < v.agent) return 'أصغر من خطة الوكلاء (' + v.agent + ' USDT). الإشارة نفسها، والحجم أخف.';
+      if (share > 10) return 'أكبر من خطة الوكلاء (' + v.agent + ' USDT) ويأخذ ' + share.toFixed(1) + '% من الرصيد. الوكلاء لا يوسّعون المقترح إلى هذه النسبة.';
+      return 'أكبر من خطة الوكلاء (' + v.agent + ' USDT). الإشارة الاتجاهية تبقى كما هي، وهذا الحجم اختيارك.';
+    }
+    function paintSize(deal, quote, fromQty) {
+      var card = document.querySelector('[data-sp-buy="' + deal + '"]');
+      card = card ? card.closest('article') : null;
+      if (!card) return;
+      var price = Number(card.getAttribute('data-price') || 0);
+      var cash = Number(card.getAttribute('data-cash') || 0);
+      var agent = Number(card.getAttribute('data-agent') || 10);
+      var maxQuote = Number(card.getAttribute('data-max') || cash);
+      if (fromQty) quote = price > 0 ? Number(quote) * price : 0;
+      if (!Number.isFinite(quote) || quote < 0) return;
+      if (maxQuote > 0) quote = Math.min(maxQuote, quote);
+      quote = Math.round(quote * 100) / 100;
+      chosenQuote[deal] = quote;
+      var qty = price > 0 ? quote / price : 0;
+      var qtyText = qty >= 1 ? qty.toFixed(4) : qty.toFixed(6);
+      var qInp = card.querySelector('[data-quote-for]');
+      var nInp = card.querySelector('[data-qty-for]');
+      if (qInp && document.activeElement !== qInp) qInp.value = String(quote);
+      if (nInp && document.activeElement !== nInp) nInp.value = qtyText;
+      var lab = card.querySelector('[data-size-label]');
+      if (lab) lab.innerHTML = 'الكمية <span class="num" dir="ltr">' + qtyText + '</span> مقابل <span class="num" dir="ltr">' + quote + ' USDT</span>';
+      var op = card.querySelector('[data-size-opinion]');
+      if (op) op.textContent = sizeOpinion({ cash: cash, agent: agent, quote: quote, price: price });
+      var btn = card.querySelector('[data-sp-buy]');
+      if (btn) {
+        btn.disabled = !(quote >= 5 && price > 0 && (maxQuote <= 0 || quote <= maxQuote + 1e-9));
+        btn.innerHTML = 'اشترِ <span dir="ltr">' + qtyText + '</span> · ' + quote + ' USDT';
+      }
+      var math = card.querySelector('[data-deal-math]');
+      if (math) {
+        var upPct = Number(card.getAttribute('data-up') || 0);
+        var dnPct = Number(card.getAttribute('data-dn') || 0);
+        var fee = Math.round(quote * 0.0015 * 100) / 100;
+        var up = upPct > 0 ? quote * upPct / 100 : null;
+        var dn = dnPct > 0 ? quote * dnPct / 100 : null;
+        math.textContent = 'رسم تقديري 0.15% = ' + fee + ' USDT'
+          + (up == null ? '' : (' • ربح محتمل عند الهدف ' + up.toFixed(2) + ' • صاف بعد الرسم ' + (up - fee).toFixed(2)))
+          + (dn == null ? '' : (' • خسارة محتملة عند الوقف ' + dn.toFixed(2)));
+      }
+    }
     function slicePlan(r) {
       var cash = cashUsd(), ticket = ticketUsd(), pct = profitPct(r) || 0;
       var qty = r && r.price > 0 ? ticket / Number(r.price) : 0;
       var q = qty >= 1 ? qty.toFixed(4) : qty.toFixed(6);
       return { cash: cash, ticket: ticket, pct: pct, profit: ticket * pct / 100, qty: q, pos: cash > 0 ? Math.max(1.2, Math.min(100, ticket / cash * 100)) : 0 };
+    }
+    function movePct(r, key) {
+      if (!r || !r.levels || !(Number(r.price) > 0)) return 0;
+      var px = Number(r.price);
+      var target = key === 'up' ? Number(r.levels.tp) : Number(r.levels.sl);
+      if (!(target > 0)) return 0;
+      return Math.abs(target - px) / px * 100;
     }
     function profitPct(r) {
       if (!r || !r.levels || !(Number(r.price) > 0)) return null;
@@ -12048,21 +12213,32 @@
     function execBlock(r) {
       var st = getState() || {}, connected = !!st.backendConnected && !/github\.io$/.test(location.hostname);
       var mode = esc(st.tradingMode || 'TEST');
-      var head = '<div class="su-ex-line">التنفيذ: محرك الأوامر الموحد على الخادم (/api/orders) • الوضع ' + mode + ' • Binance Spot Testnet • سقف 10 USDT</div>';
+      var head = '<div class="su-ex-line">التنفيذ على Binance Spot Testnet • الوضع ' + mode + ' • خطة الوكلاء 10 USDT ويمكنك رفع المبلغ حتى الرصيد</div>';
       if (r.side !== 'BUY' && r.side !== 'SELL') return head + '<div class="su-ex-st su-ex-off">لا اتجاه واضح على هذا الإطار، لذلك لا يوجد أمر.</div>';
       if (!connected) return head + '<div class="su-ex-st su-ex-off">' + esc(st.executionBlockReason || 'التنفيذ معطّل الآن: الخادم غير متصل — لن يُرسل أي أمر.') + '</div>' +
         '<div class="su-ex-btns"><button type="button" class="su-xb su-xb-' + (r.side === 'BUY' ? 'buy' : 'sell') + '" disabled>' + (r.side === 'BUY' ? '▲ شراء' : '▼ بيع') + '</button></div>';
       if (st.killSwitch) return head + '<div class="su-ex-st su-ex-off">زر الطوارئ مفعّل — التنفيذ موقوف.</div>';
       if (r.side === 'BUY') {
-        var plan = slicePlan(r);
+        var plan = viewPlan(r);
         var os = (st.orderStatusByDeal || {})[r.deal];
         var lab = os ? esc(os.label + (os.status ? ' • ' + os.status : '')) : '';
-        var can = connected && plan.ticket >= 5 && r.qualifies;
-        return '<div class="su-profit-hero"><span>ربح هذا الجزء إذا بلغ الهدف</span><b class="num" dir="ltr">+' + plan.profit.toFixed(2) + '</b><em class="num" dir="ltr">+' + plan.pct.toFixed(1) + '%</em></div>' +
-          '<div class="su-dial" style="--mark:' + plan.pos.toFixed(2) + '%" aria-hidden="true"><i></i><b></b></div>' +
-          '<p class="su-slice">المقترح <b class="num" dir="ltr">' + Math.round(plan.ticket) + ' USDT</b> من محفظة <b class="num" dir="ltr">' + Math.round(plan.cash).toLocaleString('en-US') + '</b>. شراء جزئي: <b class="num" dir="ltr">' + plan.qty + ' ' + esc(r.sym.replace('USDT', '')) + '</b>، وليس عملة كاملة. سعر الوحدة <b class="num" dir="ltr">$' + px(r.price) + '</b>.</p>' +
+        var priced = plan.price > 0 && Number(plan.qty) > 0;
+        var can = priced && plan.quote >= 5 && plan.quote <= plan.max + 1e-9 && !st.killSwitch && (connected || st.testnetConnected);
+        var asset = esc(r.sym.replace('USDT', ''));
+        return head +
+          '<div class="su-size" data-price="' + plan.price + '" data-cash="' + plan.cash + '" data-agent="' + plan.agent + '" data-max="' + plan.max + '">' +
+          '<button type="button" class="su-xb" data-use-agent="' + esc(r.deal) + '">خطة الوكلاء · ' + plan.agent + ' USDT</button>' +
+          '<label>المبلغ <input data-quote-for="' + esc(r.deal) + '" type="number" min="5" max="' + plan.max + '" step="1" value="' + plan.quote + '" dir="ltr" aria-label="مبلغ الشراء بالدولار"> USDT</label>' +
+          '<label>الكمية <input data-qty-for="' + esc(r.deal) + '" type="number" min="0" step="0.000001" value="' + plan.qty + '" dir="ltr" aria-label="كمية الشراء"> ' + asset + '</label></div>' +
+          '<p class="su-size-note" data-size-opinion>' + esc(sizeOpinion(plan)) + '</p>' +
+          '<p class="su-size-note">' + esc(horizonOpinion()) + '</p>' +
+          '<p class="su-size-note">' + esc(assetWindowLine(r)) + '</p>' +
+          (function () { var w = bestWindowFor(r.sym); return (w.tf && w.tf !== O.tf) ? '<button type="button" class="su-xb" onclick="suOpps.setTf(\'' + w.tf + '\')">افتح أفضل فترة لـ' + esc(r.ar) + '</button>' : ''; })() +
           (lab ? '<div class="su-ex-st">' + lab + '</div>' : '') +
-          '<div class="su-ex-btns"><button type="button" class="su-xb su-xb-buy su-xb-big" data-sp-buy="' + esc(r.deal) + '"' + (can ? '' : ' disabled') + '>' + (r.qualifies ? ('اشترِ الجزء · <span dir="ltr">' + Math.round(plan.ticket) + ' USDT</span>') : 'لا شراء مقترح — للعرض فقط') + '</button></div>';
+          '<p class="su-size-note" data-deal-math></p>' +
+          '<div class="su-ex-btns"><button type="button" class="su-xb su-xb-buy su-xb-big" data-sp-buy="' + esc(r.deal) + '"' + (can ? '' : ' disabled') + '>اشترِ <span dir="ltr">' + plan.qty + ' ' + asset + '</span> · ' + plan.quote + ' USDT</button>' +
+          '<button type="button" class="su-xb" data-paper-buy="' + esc(r.sym) + '">شراء ورقي داخل المنصة</button></div>' +
+          '<p class="su-size-note" data-paper-status>الشراء الورقي يخصم من المحفظة المعزولة ولا يرسل أمرًا إلى البورصة.</p>';
       }
       var pos = (st.serverPositions || []).find(function (p) { return p.symbol === r.sym && Number(p.qty) > 0; });
       if (pos) return head + '<div class="su-ex-st">لديك مركز مفتوح <span class="num" dir="ltr">' + esc(pos.qty) + '</span></div><div class="su-ex-btns"><button type="button" class="su-xb su-xb-sell" data-sp-sell="' + esc(pos.position_id) + '">▼ بيع المركز</button></div>';
@@ -12071,14 +12247,18 @@
     }
     function card(r, i, n) {
       var lv = r.levels, sideAr = r.side === 'BUY' ? 'شراء' : 'بيع', arrow = r.side === 'BUY' ? '▲' : '▼';
-      return '<article class="su-oc su-oc-' + r.side.toLowerCase() + '" data-sym="' + esc(r.sym) + '">' +
+      var shown = r.side === 'BUY' ? viewPlan(r) : null;
+      return '<article class="su-oc su-oc-' + r.side.toLowerCase() + '" data-sym="' + esc(r.sym) + '"' + (shown ? (' data-price="' + shown.price + '" data-cash="' + shown.cash + '" data-agent="' + shown.agent + '" data-max="' + shown.max + '" data-up="' + movePct(r, 'up') + '" data-dn="' + movePct(r, 'dn') + '"') : '') + '>' +
         '<header class="su-oc-h"><span class="su-oc-rank num">#' + (i + 1) + '</span><div class="su-oc-name"><h3>' + esc(r.ar) + ' <span class="num" dir="ltr">' + esc(r.sym) + '</span></h3>' +
-        '<p>' + (r.side === 'BUY' ? 'شراء جزئي من المحفظة، لا شراء العملة كاملة' : ('كمية مملوكة <span class="num" dir="ltr">' + heldQty(r.sym) + '</span>')) + '</p></div>' +
+        '<p data-size-label>' + (r.side === 'BUY' ? (shown && shown.price > 0 ? ('الكمية <span class="num" dir="ltr">' + shown.qty + '</span> مقابل <span class="num" dir="ltr">' + shown.quote + ' USDT</span>') : 'بانتظار السعر لحساب الكمية') : ('كمية مملوكة <span class="num" dir="ltr">' + heldQty(r.sym) + '</span>')) + '</p>' +
+        '<p class="su-size-note">' + esc(assetWindowLine(r)) + '</p></div>' +
         '<span class="su-side su-side-' + r.side.toLowerCase() + '">' + arrow + ' ' + sideAr + '</span></header>' +
         '<div class="su-desk"><div class="su-oc-mid"><canvas class="su-oc-cv" width="960" height="300" data-su-cv="' + esc(r.sym) + '" aria-hidden="true"></canvas>' +
-        '<div class="su-conf"><span>مؤشر ثقة فني</span><b class="num">' + Math.round(r.confidence * 100) + '%</b><small>معايَر على <span class="num">' + r.samples + '</span> عينة • توافق ' + r.agree + ' من 3</small></div></div>' +
+        '<button type="button" class="su-conf" data-show-conf="1"><span>مؤشر ثقة فني</span><b class="num">' + Math.round(r.confidence * 100) + '%</b><small>معايَر على <span class="num">' + r.samples + '</span> عينة • توافق ' + r.agree + ' من 3 • اضغط للشرح</small></button>' +
+        '<p class="su-size-note" hidden data-conf-text>' + esc(confidenceText(r)) + '</p></div>' +
         '<div class="su-desk-side"><div class="su-ex">' + execBlock(r) + '</div></div></div>' +
         '<div class="su-ags">' + r.agents.map(gauge).join('') + '</div>' +
+        '<p class="su-size-note" data-agent-note>اضغط أي وكيل لترى ماذا قاس على هذه الشمعة.</p>' +
         '<div class="su-pm" data-su-pm="' + esc(r.sym) + '"><div class="su-pm-h"><b>تعليق مدير المحفظة</b><span class="su-demo">بيانات تجريبية</span></div><p class="su-pm-t">جارٍ جلب تعليق كبير المستشارين…</p></div>' +
         '</article>';
     }
@@ -12136,21 +12316,113 @@
       return '<button type="button" class="su-adv-line" onclick="suOpps.setTf(\'' + tf + '\')"><b>' + head + '</b><span class="su-up">شراء ' + esc(near.ar) + '</span><span class="num" dir="ltr">إصابة ' + Math.round((near.confidence || 0) * 100) + '%</span><span>' + why + '</span></button>';
     }
     var CORE = ['1h', '4h', '1d', '1w'];
+    var STRATS = [
+      { id: 'scalp', ar: 'التداول الخاطف', tf: '15m', note: 'شمعة 15 دقيقة' },
+      { id: 'intraday', ar: 'التداول اللحظي', tf: '1h', note: 'شمعة ساعة' },
+      { id: 'day', ar: 'التداول اليومي', tf: '4h', note: 'شمعة 4 ساعات' },
+      { id: 'swing', ar: 'التداول المتأرجح', tf: '1d', note: 'شمعة يوم' },
+      { id: 'invest', ar: 'الاستثمار طويل الأجل', tf: '1w', note: 'شمعة أسبوع' },
+      { id: 'smart', ar: 'الاختيار الذكي', tf: '', note: 'أقوى فترة مكتملة' }
+    ];
+    O.strategy = 'intraday';
+    function stratSnapshot(tf) {
+      var R = tf && O.res[tf];
+      if (!R) return 'يُحسب';
+      var row = topBuy(R);
+      if (!row) return 'لا شراء على هذه الفترة';
+      return esc(row.ar) + ' • ' + Math.round((row.confidence || 0) * 100) + '%';
+    }
+    function paintStrats() {
+      var host = $('su-strats'); if (!host) return;
+      host.innerHTML = STRATS.map(function (s) {
+        var tf = s.tf || ((bestAcross().tf) || O.tf);
+        var on = O.strategy === s.id;
+        return '<button type="button" class="su-strat' + (on ? ' active' : '') + '" data-strat="' + s.id + '" data-strat-tf="' + esc(tf) + '"><b>' + esc(s.ar) + '</b><small>' + esc(s.note) + '</small><small>' + stratSnapshot(tf) + '</small></button>';
+      }).join('');
+    }
+    function whyTable() {
+      var host = $('su-why'); if (!host) return;
+      var focus = null, R = O.res[O.tf];
+      if (R) focus = topBuy(R) || ((R.all || []).filter(function (r) { return r && r.ok; })[0] || null);
+      var sym = focus ? focus.sym : '';
+      var rows = ['15m', '1h', '2h', '4h', '1d', '1w'].map(function (tf) {
+        var pack = O.res[tf];
+        if (!pack) return '<tr><td>' + esc(TFS[tf].ar) + '</td><td colspan="4">يُحسب الآن</td></tr>';
+        var row = null, all = pack.all || [];
+        for (var i = 0; i < all.length; i++) { if (sym && all[i] && all[i].sym === sym) { row = all[i]; break; } }
+        if (!row) row = topBuy(pack);
+        if (!row || !row.ok) return '<tr><td>' + esc(TFS[tf].ar) + '</td><td colspan="4">بيانات غير كافية</td></tr>';
+        var dir = row.side === 'BUY' ? 'صاعد' : (row.side === 'SELL' ? 'هابط' : 'محايد');
+        var risk = (row.agents || []).filter(function (a) { return a.id === 'AI-4'; })[0];
+        var riskTxt = !risk ? '—' : ((risk.stance === 'VETO' ? 'فيتو' : 'بلا فيتو') + ' • سلامة ' + risk.pct + '%');
+        return '<tr><td>' + esc(TFS[tf].ar) + (tf === O.tf ? ' • الحالية' : '') + '</td><td>' + dir + '</td><td class="num" dir="ltr">' + Math.round((row.confidence || 0) * 100) + '%</td><td>' + esc(riskTxt) + '</td><td>' + (row.qualifies ? 'مؤهلة' : 'غير مؤهلة') + '</td></tr>';
+      }).join('');
+      host.innerHTML = '<table><caption>المقارنة للأصل ' + esc(focus ? focus.ar : 'الذي تظهر شموعه') + '. الثقة المعايَرة ليست ضمان ربح.</caption><thead><tr><th>الفترة</th><th>الاتجاه</th><th>الثقة المعايَرة</th><th>المخاطر</th><th>التقييم</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }
     function studiedLine() {
-      var done = CORE.filter(function (t) { return O.res[t]; });
-      var names = done.map(function (t) { return TFS[t].ar; });
-      var buy = bestAcross();
-      if (!done.length) return 'تُدرس الآن الأزمنة التي يستخدمها المضارب والمستثمر: الساعة، 4 ساعات، اليوم، والأسبوع.';
-      var tail = (buy.r && buy.r.qualifies)
-        ? ('أفضل شراء بعد هذه الدراسة: ' + buy.r.ar + ' على «' + TFS[buy.tf].ar + '».')
-        : 'اكتملت دراسة هذه الأزمنة، ولا شراء بلغ حد التنفيذ. لا تُختلق صفقة.';
-      var missing = CORE.filter(function (t) { return !O.res[t]; }).map(function (t) { return TFS[t].ar; });
-      return 'دُرست: ' + names.join('، ') + '. ' + (missing.length ? ('ما زال يُحسب: ' + missing.join('، ') + '. ') : '') + tail;
+      return 'مدة الشمعة هي الفترة المعروضة. أفق المعايرة عدد شموع للأمام داخل المحرك. مدة الاحتفاظ قرارك، وصلاحية الأمر تبقى حتى تضغط التأكيد.';
+    }
+    function groupScore(grp) {
+      var tfs = grp === 'short' ? ['1h', '4h'] : ['1d', '1w'];
+      var best = null, tf = null, score = -1, ready = 0;
+      tfs.forEach(function (t) {
+        if (!O.res[t]) return;
+        ready += 1;
+        var r = topBuy(O.res[t]);
+        if (!r) return;
+        var s = (r.qualifies ? 1000 : 0) + (Number(r.confidence) || 0) * 100 + (profitPct(r) || 0);
+        if (s > score) { score = s; best = r; tf = t; }
+      });
+      return { ready: ready, tf: tf, r: best, score: score };
+    }
+    function horizonOpinion() {
+      var sh = groupScore('short'), lg = groupScore('long');
+      var pickedGrp = (TFS[O.tf] || {}).grp === 'long' ? 'الطويل' : 'القصير';
+      var pickedName = (TFS[O.tf] && TFS[O.tf].ar) || '';
+      if (!sh.ready && !lg.ready) return 'اخترت المدى ' + pickedGrp + ' («' + pickedName + '»). الوكلاء ما زالوا يقرؤون الساعة واليوم قبل أن يفضّلوا القصير أو الطويل.';
+      if (!sh.r && !lg.r) return 'الفترة المحددة: المدى ' + pickedGrp + ' («' + pickedName + '»). لا شراء واضح بعد على القصير ولا على الطويل.';
+      var prefer = 'القصير', winner = sh;
+      if (!sh.r || lg.score > sh.score) { prefer = 'الطويل'; winner = lg; }
+      if (sh.r && lg.r && Math.abs(sh.score - lg.score) < 1) {
+        return 'الفترة المحددة: المدى ' + pickedGrp + ' («' + pickedName + '»). الوكلاء لا يفضّلون القصير على الطويل بفارق واضح.';
+      }
+      var when = winner.tf && TFS[winner.tf] ? TFS[winner.tf].ar : '';
+      var asset = winner.r ? winner.r.ar : '';
+      var match = ((TFS[O.tf] || {}).grp === 'long') === (prefer === 'الطويل');
+      return 'الوكلاء يفضّلون المدى ' + prefer + (when ? ('، وأقوى قراءة على «' + when + '»' + (asset ? (' لـ' + asset) : '')) : '') + '. الفترة التي حددتها هي المدى ' + pickedGrp + ' («' + pickedName + '»)' + (match ? '، وهي توافق هذا التفضيل.' : '، وهي تختلف عن التفضيل. زر القصير أو الطويل أعلاه ينقلك إليه.');
+    }
+    function bestWindowFor(sym) {
+      var best = null, tf = null, score = -1, seen = 0;
+      Object.keys(O.res).forEach(function (k) {
+        var rows = (O.res[k] && O.res[k].all) || [];
+        var hit = null;
+        for (var i = 0; i < rows.length; i++) { if (rows[i] && rows[i].sym === sym) { hit = rows[i]; break; } }
+        if (!hit) return;
+        seen += 1;
+        if (!hit.ok || hit.side !== 'BUY') return;
+        var s = (hit.qualifies ? 1000 : 0) + (Number(hit.confidence) || 0) * 100 + (profitPct(hit) || 0);
+        if (s > score) { score = s; best = hit; tf = k; }
+      });
+      return { seen: seen, tf: tf, r: best, score: score };
+    }
+    function assetWindowLine(r) {
+      var w = bestWindowFor(r.sym);
+      var name = r.ar || r.sym;
+      if (!w.seen) return 'لم تُحسب بعد أفضل فترة لـ' + name + '.';
+      if (!w.tf || !w.r) return 'لا شراء واضح لـ' + name + ' على الأزمنة المقروءة (' + w.seen + ').';
+      var label = TFS[w.tf] ? TFS[w.tf].ar : w.tf;
+      var span = (TFS[w.tf] || {}).grp === 'long' ? 'طويل' : 'قصير';
+      var conf = Math.round((Number(w.r.confidence) || 0) * 100);
+      var here = O.tf === w.tf;
+      return 'أفضل فترة للاستثمار في ' + name + ': «' + label + '» (مدى ' + span + ')' + (conf ? ('، إصابة ' + conf + '%') : '') + (here ? '. أنت على هذه الفترة.' : '. الفترة المعروضة الآن مختلفة عن أفضل فترة لهذا الأصل.');
     }
     function paintAdvice() {
       var host = $('su-advice'); if (!host) return;
       host.innerHTML = adviceLine('short', 'قصير الأجل') + adviceLine('long', 'طويل الأجل');
+      var hz = $('su-horizon'); if (hz) hz.textContent = horizonOpinion();
       var study = $('su-study'); if (study) study.textContent = studiedLine();
+      paintStrats();
+      whyTable();
     }
     function watchNew(tf, R) {
       if (!R) return;
@@ -12182,7 +12454,7 @@
       var rows = (ownsAnything()
         ? (R.all || []).filter(function (r) { return r && r.ok && r.candles && r.candles.length && ((r.side === 'BUY' && cashUsd() >= 5) || (r.side === 'SELL' && heldQty(r.sym) > 0)); })
         : buysOf(R).filter(function (r) { return r.candles && r.candles.length; }))
-        .sort(function (a, b) { return (b.confidence || 0) - (a.confidence || 0); }).slice(0, 4);
+        .sort(function (a, b) { return (b.confidence || 0) - (a.confidence || 0); });
       if (!rows.length) { host.innerHTML = '<p class="su-mk-wait">لا شراء على هذا الإطار. البيع لا يُعرض لأنك لا تملك أصلًا، والرصيد جاهز للشراء عندما يظهر.</p>'; return; }
       host.innerHTML = rows.map(function (r) {
         var hit = Math.round((r.confidence || 0) * 100);
@@ -12197,7 +12469,9 @@
           '<canvas data-su-mini="' + esc(r.sym) + '" width="640" height="160" aria-hidden="true"></canvas>' +
           '<small><em class="' + tone + '">' + side + '</em> • إصابة <span class="num" dir="ltr">' + hit + '%</span>' +
           (goal == null ? '' : (' • هدف <span class="num" dir="ltr">+' + goal.toFixed(1) + '%</span>')) +
-          ' • ' + esc(act) + '</small></button>';
+          ' • ' + esc(act) +
+          (function () { var w = bestWindowFor(r.sym); return (w.tf && TFS[w.tf]) ? (' • أفضل فترة «' + esc(TFS[w.tf].ar) + '»') : ''; })() +
+          '</small></button>';
       }).join('');
       host.querySelectorAll('canvas[data-su-mini]').forEach(function (cv) {
         var hit = rows.filter(function (x) { return x.sym === cv.getAttribute('data-su-mini'); })[0];
@@ -12359,13 +12633,12 @@
       } else if (!n) {
         var hereBuy = topBuy(R);
         var show = hereBuy || bestAcross().r;
-        if (show) {
-          var fromOther = !hereBuy;
-          body.innerHTML = banner + (fromOther ? '<p class="su-opps-note">هذه بطاقة أحسن وقت («' + esc(TFS[bestAcross().tf].ar) + '») لأن «' + esc(TFS[O.tf].ar) + '» بلا شراء.</p>' : '') + card(show, 0, 1);
-          var cvh = body.querySelector('canvas[data-su-cv]'); if (cvh) drawCv(cvh, show);
-          rememberSlice(show);
+        if (hereBuy) {
+          body.innerHTML = banner + card(hereBuy, 0, 1);
+          var cvh = body.querySelector('canvas[data-su-cv]'); if (cvh) drawCv(cvh, hereBuy);
+          rememberSlice(hereBuy);
         } else {
-          body.innerHTML = banner || '<p class="su-opps-note">لا شراء على «' + esc(TFS[O.tf].ar) + '». الرصيد جاهز، والبيع مخفي حتى تشتري.</p>';
+          body.innerHTML = '<div class="su-oz"><h3>لا توجد فرصة مناسبة خلال «' + esc(TFS[O.tf].ar) + '» حاليًا.</h3><p>لم يُستبدل الإطار بفرصة من فترة أخرى. اختر بنفسك إن أردت استعراض فترة مختلفة.</p><div class="su-ex-btns"><button type="button" class="su-xb" onclick="suOpps.setTf(\'1h\')">استعراض فرص الساعة</button><button type="button" class="su-xb" onclick="suOpps.setTf(\'1d\')">استعراض فرص اليوم</button><button type="button" class="su-xb" onclick="suOpps.setTf(\'1w\')">استعراض فرص الأسبوع</button></div></div>';
           rememberSlice(null);
         }
         nav.classList.add('hidden');
@@ -12381,6 +12654,8 @@
         rememberSlice(r);
       }
       body.querySelectorAll('[data-su-pm]').forEach(function (b) { loadPm(b, b.getAttribute('data-su-pm')); });
+      var openBtn = body.querySelector('[data-sp-buy]');
+      if (openBtn) paintSize(openBtn.getAttribute('data-sp-buy'), Number((body.querySelector('[data-quote-for]') || {}).value), false);
     }
     window.suRefreshOpps = render;
     function measureLatency() {
@@ -12432,6 +12707,72 @@
       measureLatency();
       setInterval(O.refresh, 60000); setInterval(function () { if (!document.hidden) measureLatency(); }, 30000);
     };
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-use-agent]');
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var deal = b.getAttribute('data-use-agent');
+      var card = b.closest('article');
+      var agent = Number(card && card.getAttribute('data-agent')) || 10;
+      chosenQuote[deal] = agent;
+      paintSize(deal, agent, false);
+    }, true);
+    document.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      if (t.hasAttribute('data-quote-for')) paintSize(t.getAttribute('data-quote-for'), Number(t.value), false);
+      else if (t.hasAttribute('data-qty-for')) paintSize(t.getAttribute('data-qty-for'), Number(t.value), true);
+    });
+    document.addEventListener('click', function (ev) {
+      var strat = ev.target.closest && ev.target.closest('[data-strat]');
+      if (strat && $('su-opps')) {
+        var id = strat.getAttribute('data-strat');
+        var tf = strat.getAttribute('data-strat-tf');
+        O.strategy = id;
+        if (tf && TFS[tf]) O.setTf(tf); else paintStrats();
+        return;
+      }
+      var agent = ev.target.closest && ev.target.closest('[data-agent-explain]');
+      if (agent) {
+        var note = agent.parentElement && agent.parentElement.parentElement && agent.parentElement.parentElement.querySelector('[data-agent-note]');
+        if (!note) note = document.querySelector('[data-agent-note]');
+        if (note) note.textContent = agent.getAttribute('data-agent-explain') || '';
+        return;
+      }
+      var conf = ev.target.closest && ev.target.closest('[data-show-conf]');
+      if (conf) {
+        var box = conf.parentElement && conf.parentElement.querySelector('[data-conf-text]');
+        if (box) box.hidden = !box.hidden;
+        return;
+      }
+      var paper = ev.target.closest && ev.target.closest('[data-paper-buy]');
+      if (!paper) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var card = paper.closest('article');
+      var status = card && card.querySelector('[data-paper-status]');
+      if (paper.getAttribute('data-armed') !== '1') {
+        paper.setAttribute('data-armed', '1');
+        paper.textContent = 'تأكيد الشراء الورقي';
+        if (status) status.textContent = 'الضغطة التالية تخصم من المحفظة الورقية فقط. لن يُرسل شيء إلى البورصة.';
+        return;
+      }
+      var quoteEl = card && card.querySelector('[data-quote-for]');
+      var quote = quoteEl ? Number(quoteEl.value) : 10;
+      if (!(quote >= 1)) { if (status) status.textContent = 'أدخل مبلغًا لا يقل عن 1 دولار.'; return; }
+      paper.disabled = true;
+      var key = ('paper-' + paper.getAttribute('data-paper-buy') + '-' + Date.now()).slice(0, 80);
+      fetch('/api/paper/order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ side: 'BUY', symbol: paper.getAttribute('data-paper-buy'), quoteUsd: Math.round(quote * 100) / 100, idempotencyKey: key })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          var detail = res.j && res.j.detail;
+          var fail = typeof detail === 'string' ? detail : 'لم يُنفَّذ الشراء الورقي.';
+          if (status) status.textContent = res.ok ? ('تم الشراء الورقي. النقد المتاح ' + (res.j.cashUsd != null ? res.j.cashUsd : '') + ' USD.') : fail;
+        }).catch(function () { if (status) status.textContent = 'انقطع الاتصال. لم يُؤكَّد تنفيذ الشراء الورقي.'; });
+    }, true);
     document.addEventListener('keydown', function (ev) {
       if (!$('su-opps') || $('su-opps').offsetParent === null) return;
       if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
@@ -12586,6 +12927,7 @@
 
   <script>
   (function () {
+    return;
     var horizons = {
       '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d'
     };
