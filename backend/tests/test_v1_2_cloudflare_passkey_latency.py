@@ -609,6 +609,7 @@ def test_parallel_bounded_ai_council_cost_aware_skip_and_walk_forward_analytics(
     """التحقق من توازي استدعاءات المزودات السحابية، عزل المزود المعلق بالمهلة، التخطي الواعي بالتكلفة، وتقييم OOS."""
     from app.database import db_session
 
+    monkeypatch.setenv("TRILUNAIR_ALLOW_PAID_LLM", "1")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-parallel-openai-key")
     monkeypatch.setenv("GEMINI_API_KEY", "AIza-test-parallel-gemini-key")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-parallel-key")

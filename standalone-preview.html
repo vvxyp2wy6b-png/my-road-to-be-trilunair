@@ -2106,11 +2106,20 @@
           <!-- Row 1 · MAIN NAV -->
           <div class="crow">
             <div class="grp" role="tablist" aria-label="التنقل الرئيسي">
-              <button type="button" class="k main nav-main-btn btn-3d-gold" data-tab="elite90" onclick="ui.tab('elite90')"><span class="e">🏛️</span>قاعة التداول</button>
-              <button type="button" id="btn-hdr-next-hour" class="k main" onclick="ui.openNextHourBriefModal()"><span class="e">⏱️</span>قرارات الساعة القادمة</button>
-              <button type="button" class="k main nav-main-btn" data-tab="boardroom" onclick="ui.tab('boardroom')"><span class="e">🤖</span>الوكلاء (ترليورين)</button>
-              <button type="button" class="k main nav-main-btn" data-tab="daily" onclick="ui.tab('daily')"><span class="e">📊</span>المحفظة</button>
+              <button type="button" class="k main nav-main-btn btn-3d-gold" data-tab="elite90" onclick="ui.tab('elite90')"><span class="e">🏛️</span>الفرص</button>
+              <button type="button" class="k main nav-main-btn" data-tab="daily" onclick="ui.tab('daily')"><span class="e">📊</span>محفظتي</button>
+              <button type="button" class="k main nav-main-btn" data-tab="ledger" onclick="ui.tab('ledger')"><span class="e">📜</span>السجل</button>
+              <button type="button" class="k main" onclick="document.getElementById('more-nav').classList.toggle('hidden')"><span class="e">☰</span>المزيد</button>
+            </div>
+          </div>
+          <div id="more-nav" class="hidden">
+          <div class="crow">
+            <div class="grp">
+              <button type="button" id="btn-hdr-next-hour" class="k main" onclick="ui.openNextHourBriefModal()"><span class="e">⏱️</span>قرارات الساعة</button>
+              <button type="button" class="k main nav-main-btn" data-tab="boardroom" onclick="ui.tab('boardroom')"><span class="e">🤖</span>الوكلاء</button>
               <button type="button" class="k main nav-main-btn" data-tab="cfo" onclick="ui.tab('cfo')"><span class="e">💼</span>المدير المالي</button>
+              <button type="button" class="k util" onclick="ui.openBinanceModal()"><span class="e">🔑</span>مفاتيح</button>
+              <button type="button" class="k util nav-main-btn" data-tab="settings" onclick="ui.tab('settings')"><span class="e">🎨</span>الإعدادات</button>
             </div>
           </div>
           <!-- Row 2 · SECONDARY NAV + VIEW/SOUND -->
@@ -2126,14 +2135,14 @@
               <button type="button" class="k util" onclick="ui.toggleDeviceMode()"><span id="device-mode-lbl"><span class="e">📱</span>جوال</span></button>
             </div>
           </div>
+          </div>
           <!-- Row 3 · SYSTEM + EMERGENCY -->
           <div class="crow">
             <div class="grp" aria-label="النظام">
-              <button type="button" class="k util" onclick="ui.openBinanceModal()"><span class="e">🔑</span>مفاتيح</button>
-              <button type="button" class="k util nav-main-btn" data-tab="settings" onclick="ui.tab('settings')"><span class="e">🎨</span>الإعدادات</button>
               <button type="button" id="btn-lock-app" class="k util" onclick="ui.lockCockpit()"><span class="e">🔒</span>خروج</button>
             </div>
             <div class="grp danger-grp">
+              <span id="env-mode-badge" class="hex-shield" style="align-self:center;">TEST</span>
               <button type="button" id="btn-kill-switch" class="k util danger" onclick="ui.triggerKillSwitch()"><span class="e">🔴</span>طوارئ</button>
             </div>
           </div>
@@ -3064,6 +3073,7 @@
          التبويب 5 (الجديد): تفاصيل صفقات اليوم + المشتراة والمباعة + الدخل والمستثمر + استثمار الـ 20% للبوتات
          ================================================================ -->
     <main id="sec-daily" class="holo-prism hidden">
+      <div id="server-portfolio-strip" class="holo-chamber" style="margin-bottom:8px;font-size:12.5px;">النقد المتاح والمحجوز يظهران بعد الاتصال بالخادم.</div>
       <div class="row-between" style="margin-bottom:8px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:15px;color:var(--pri);">📊 سجل وتفاصيل صفقات اليوم واستثمارات الـ 20% للبوتات</strong>
@@ -3448,7 +3458,21 @@
     <!-- ================================================================
          الصفحة 8 (الإعدادات والصوت): الموسيقى الهادئة + الصوت + السمات الـ 6 + قاطع السحب + الأمان و Binance
          ================================================================ -->
+    <main id="sec-ledger" class="holo-prism hidden">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="font-size:15px;color:var(--pri);">📜 السجل — صف واحد لكل أمر من الخادم</strong>
+        <span id="ledger-connection" class="hex-shield">بانتظار الخادم</span>
+      </div>
+      <div id="ledger-detail" class="holo-chamber" style="display:none;margin-bottom:8px;font-size:12px;line-height:1.7;"></div>
+      <table class="holo-table"><tbody id="server-ledger-tbody"></tbody></table>
+    </main>
     <main id="sec-settings" class="holo-prism hidden">
+      <section class="holo-chamber" style="margin-bottom:8px;">
+        <strong>تفعيل LIVE بالبصمة</strong>
+        <p style="font-size:12px;margin:6px 0;">LIVE_MODE على الخادم يتيح هذه الخطوة فقط. البصمة من حساب د. ماجد هي التي تغيّر الحالة. الطلب المرفوض يبقي التفعيل مقفلاً.</p>
+        <button type="button" class="btn-3d btn-3d-gold" onclick="ui.armLiveFromAdmin()">تفعيل LIVE بالبصمة</button>
+        <div id="nightly-review" style="margin-top:8px;font-size:12px;"></div>
+      </section>
       <div class="row-between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
         <strong style="font-size:15px;color:var(--pri);">⚙️ الإعدادات والصوت والسمات الهولوغرافية والأمان السيادي</strong>
         <span class="hex-shield num" style="color:var(--ok);border-color:var(--ok);">Argon2id (64MB, t=3) + Passkey + Static IP</span>
@@ -3550,11 +3574,10 @@
 
   <!-- تنقل الجوال السفلي -->
   <nav id="mob-bottom-bar" class="mobile-bottom-nav mobile-only hidden" aria-label="التنقل السفلي في 5 مجموعات">
-    <button type="button" class="mob-tab-btn active" data-mob-group="trading" data-mob-tab="elite90" onclick="ui.tab('elite90')"><span>📈</span><span>التداول</span></button>
-    <button type="button" class="mob-tab-btn" data-mob-group="agents" data-mob-tab="boardroom" onclick="ui.tab('boardroom')"><span>🤖</span><span>الوكلاء</span></button>
-    <button type="button" class="mob-tab-btn" data-mob-group="portfolio" data-mob-tab="daily" onclick="ui.tab('daily')"><span>📊</span><span>المحفظة</span></button>
-    <button type="button" class="mob-tab-btn" data-mob-group="cfo" data-mob-tab="cfo" onclick="ui.tab('cfo')"><span>💼</span><span>المدير المالي</span></button>
-    <button type="button" class="mob-tab-btn" data-mob-group="settings" data-mob-tab="settings" onclick="ui.tab('settings')"><span>⚙️</span><span>الإعدادات والصوت</span></button>
+    <button type="button" class="mob-tab-btn active" data-mob-group="trading" data-mob-tab="elite90" onclick="ui.tab('elite90')"><span>📈</span><span>الفرص</span></button>
+    <button type="button" class="mob-tab-btn" data-mob-group="portfolio" data-mob-tab="daily" onclick="ui.tab('daily')"><span>📊</span><span>محفظتي</span></button>
+    <button type="button" class="mob-tab-btn" data-mob-group="ledger" data-mob-tab="ledger" onclick="ui.tab('ledger')"><span>📜</span><span>السجل</span></button>
+    <button type="button" class="mob-tab-btn" data-mob-group="more" onclick="document.getElementById('more-nav').classList.toggle('hidden');ui.tab('boardroom')"><span>☰</span><span>المزيد</span></button>
   </nav>
 
   <!-- جلسة القرار السريع (مسار آلي 1-بـ-1: ادخل ← شاهد رأي الـ 5 وكلاء ← قرّر ← اربح) -->
@@ -4034,13 +4057,7 @@
     ];
 
     // سجل صفقات اليوم المحققة (Spot Long-Only: البيع إغلاق لمركز مملوك مسبقاً + صافي بعد الرسوم + فوق High-Water-Mark)
-    const INITIAL_DAILY_TRADES = [
-      { orderId: 'MK-884120', time: '09:15 ص', sym: 'SOLUSDT', name: 'سولانا (Spot Long)', side: 'BUY', qty: 224.548, invest: 48233, fees: 36.17, profit: 1420.00, bots20: 284.00 },
-      { orderId: 'MK-884305', time: '10:40 ص', sym: 'BTCUSDT', name: 'بيتكوين (Spot Long)', side: 'BUY', qty: 0.46839, invest: 45218, fees: 33.91, profit: 1185.00, bots20: 237.00 },
-      { orderId: 'EX-884512', time: '12:05 م', sym: 'ETHUSDT', name: 'إغلاق ربح إيثيريوم مملوك', side: 'SELL', qty: 7.05, invest: 24116, fees: 18.09, profit: 640.00, bots20: 128.00 },
-      { orderId: 'MK-884790', time: '01:30 م', sym: 'NVDA', name: 'إنفيديا (Equity Long)', side: 'BUY', qty: 281.47, invest: 40194, fees: 30.15, profit: 1095.00, bots20: 219.00 },
-      { orderId: 'EX-884960', time: '03:10 م', sym: 'BNBUSDT', name: 'إغلاق ربح بينانس مملوك', side: 'SELL', qty: 46.081, invest: 30148, fees: 22.61, profit: 510.00, bots20: 102.00 }
-    ];
+    const INITIAL_DAILY_TRADES = [];
 
     const state = {
       activeTab: 'elite90',
@@ -4063,13 +4080,13 @@
       orbitHorizon: '24h',
       orbYaw: 0.5,
       auto20Enabled: true,
-      dayStartEquity: 1000000.00,
-      equity: 1004850.00,
-      highWaterMark: 1004850.00,
-      netProfit: 4850.00,
-      deflatedSharpe: 0.92,
+      dayStartEquity: 0.00,
+      equity: 0.00,
+      highWaterMark: 0.00,
+      netProfit: 0.00,
+      deflatedSharpe: 0.00,
       // الأرصدة الفورية المملوكة فعلياً (Spot Long-Only: لا بيع إلا من رصيد مملوك!)
-      spotHoldings: { SOLUSDT: 224.548, BTCUSDT: 0.46839, ETHUSDT: 0.0, BNBUSDT: 0.0, XRPUSDT: 0.0, NVDA: 281.47 },
+      spotHoldings: {}, backendConnected: false, tradingMode: 'TEST', orderStatusByDeal: {}, serverPositions: [], serverOrders: [], serverAlerts: [],
       authenticated: false,
       gatePassMode: safeStore.get('htb_custom_pass_hash') ? 'login' : 'setup',
       dailyFilter: 'ALL',
@@ -4137,18 +4154,77 @@
       heroTf: '1H',
       clockOffsetMs: -3,
       recvWindowMs: 5000,
-      openWorkingOrders: [
-        { cid: 'htb-BTCUSDT-B-9a41f02e8c11d4b2', sym: 'BTCUSDT', side: 'BUY', qty: 0.05, recvWindow: 5000, status: 'OPEN' },
-        { cid: 'htb-ETHUSDT-B-3c82a71d0f94e1a6', sym: 'ETHUSDT', side: 'BUY', qty: 1.20, recvWindow: 5000, status: 'OPEN' }
-      ],
-      shadowCalibrationTrades: [
-        { prob: 0.765, won: true, pnl: 185.4 }, { prob: 0.772, won: true, pnl: 162.1 }, { prob: 0.784, won: false, pnl: -140.2 }, { prob: 0.791, won: true, pnl: 198.0 }, { prob: 0.758, won: true, pnl: 154.3 },
-        { prob: 0.818, won: true, pnl: 245.6 }, { prob: 0.832, won: true, pnl: 278.9 }, { prob: 0.841, won: true, pnl: 312.0 }, { prob: 0.812, won: false, pnl: -165.0 }, { prob: 0.826, won: true, pnl: 231.5 }, { prob: 0.845, won: true, pnl: 290.1 },
-        { prob: 0.864, won: true, pnl: 342.0 }, { prob: 0.878, won: true, pnl: 388.4 }, { prob: 0.885, won: true, pnl: 410.2 }, { prob: 0.892, won: true, pnl: 395.0 }, { prob: 0.858, won: false, pnl: -172.5 }, { prob: 0.881, won: true, pnl: 376.8 },
-        { prob: 0.946, won: true, pnl: 612.5 }, { prob: 0.938, won: true, pnl: 584.2 }, { prob: 0.935, won: true, pnl: 540.0 }, { prob: 0.922, won: true, pnl: 485.3 }, { prob: 0.951, won: true, pnl: 648.0 }, { prob: 0.908, won: false, pnl: -188.0 }, { prob: 0.942, won: true, pnl: 595.4 }
-      ]
+      openWorkingOrders: [],
+      shadowCalibrationTrades: []
     };
     safeStore.set('htb_ga_secret', state.gaSecret);
+
+
+    // مدير المؤقتات الموحّد (مؤقت واحد لكل تغذية — T10)
+    window.feeds = {
+      _timers: {},
+      startOnce(name, fn, ms) {
+        if (this._timers[name]) return this._timers[name];
+        this._timers[name] = setInterval(fn, ms);
+        return this._timers[name];
+      },
+      stopAll() {
+        Object.keys(this._timers).forEach((k) => { clearInterval(this._timers[k]); delete this._timers[k]; });
+      },
+      list() { return Object.keys(this._timers); }
+    };
+
+    // Event Delegation واحد لجميع أزرار الشراء (في الفرص) والبيع (في محفظتي) والطوارئ
+    if (!window.__spDelegationBound) {
+      window.__spDelegationBound = true;
+      document.addEventListener('click', (ev) => {
+        const buyBtn = ev.target.closest('[data-sp-buy]');
+        if (buyBtn) {
+          const dealId = buyBtn.getAttribute('data-sp-buy');
+          const st = state.orderStatusByDeal[dealId];
+          if (st && st.label === 'عرض المركز') {
+            if (typeof ui.tab === 'function') ui.tab('daily');
+            return;
+          }
+          if (st && st.label === 'جارٍ التحقق') return;
+          buyBtn.disabled = true;
+          buyBtn.textContent = 'جارٍ التحقق';
+          ui.executeEliteDeal(dealId, 'BUY');
+          return;
+        }
+        const sellBtn = ev.target.closest('[data-sp-sell]');
+        if (sellBtn) {
+          const posId = sellBtn.getAttribute('data-sp-sell');
+          ui.executeEliteDeal(posId, 'SELL', posId);
+          return;
+        }
+        const orderRow = ev.target.closest('[data-sp-order]');
+        if (orderRow) {
+          const rid = orderRow.getAttribute('data-sp-order');
+          fetch('/api/orders/' + encodeURIComponent(rid), { credentials: 'include' })
+            .then((r) => r.json())
+            .then((data) => {
+              const box = document.getElementById('ledger-detail');
+              if (!box) return;
+              const fills = (data.fills || []).map((f) => `${f.qty} @ ${f.price} رسوم ${f.commission} ${f.commission_asset}`).join(' | ') || 'لا تعبئات بعد';
+              box.style.display = 'block';
+              box.textContent = `الأمر ${rid} • Binance ${data.order && data.order.binance_order_id || '—'} • ${fills}`;
+            });
+          return;
+        }
+        const portBtn = ev.target.closest('[data-sp-open-portfolio]');
+        if (portBtn) {
+          if (typeof ui.tab === 'function') ui.tab('daily');
+          return;
+        }
+        const haltBtn = ev.target.closest('[data-sp-emergency-halt]');
+        if (haltBtn) {
+          fetch('/api/emergency/halt?account_id=default&mode=' + encodeURIComponent(state.tradingMode || 'TEST'), {
+            method: 'POST', credentials: 'include'
+          }).then(() => ui.syncServerState());
+        }
+      });
+    }
 
     // حساب ميزانية وحدود استثمار الوكيل الفعلية (في الساعة واليوم ولكل صفقة)
     function getAgentBudgetUsage() {
@@ -4717,7 +4793,7 @@
           return;
         }
         state.activeTab = id;
-        const allTabs = ['elite90', 'charts3d', 'stocks', 'testnet14', 'boardroom', 'daily', 'cfo', 'settings'];
+        const allTabs = ['elite90', 'charts3d', 'stocks', 'testnet14', 'boardroom', 'daily', 'ledger', 'cfo', 'settings'];
         allTabs.forEach((k) => {
           document.getElementById('sec-' + k)?.classList.toggle('hidden', k !== id);
         });
@@ -4726,13 +4802,14 @@
         const inTrading = tradingTabs.includes(id);
         document.getElementById('mob-trading-subnav')?.classList.toggle('show-in-trading', inTrading);
         document.querySelectorAll('.mob-sub-btn').forEach((b) => b.classList.toggle('btn-3d-gold', b.dataset.subtab === id));
-        const groupMap = { elite90: 'trading', charts3d: 'trading', stocks: 'trading', testnet14: 'trading', boardroom: 'agents', daily: 'portfolio', cfo: 'cfo', settings: 'settings' };
+        const groupMap = { elite90: 'trading', charts3d: 'trading', stocks: 'trading', testnet14: 'trading', boardroom: 'more', daily: 'portfolio', ledger: 'ledger', cfo: 'more', settings: 'more' };
         const activeGrp = groupMap[id] || 'trading';
         document.querySelectorAll('.mob-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mobGroup === activeGrp));
         setTimeout(() => {
           if (id === 'elite90') this.renderAllCardCandles();
           if (id === 'charts3d') { this.drawOrbit3D(); this.drawMainCandlestickChart(); }
-          if (id === 'daily') this.renderDailyPage();
+          if (id === 'daily') { this.renderDailyPage(); this.renderServerPortfolio(); }
+          if (id === 'ledger') this.renderServerLedger();
           if (id === 'cfo' && state.authenticated) this.renderCfoPage();
           if (id === 'testnet14') this.renderTestnet14Page();
           const secEl = document.getElementById('sec-' + id);
@@ -5196,6 +5273,9 @@
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ active: state.killSwitch, reason: 'OWNER_IMMEDIATE_KILL_SWITCH' })
             }).catch(() => {});
+            if (state.killSwitch) {
+              fetch('/api/emergency/halt', { method: 'POST', credentials: 'include' }).catch(() => {});
+            }
           }
         } catch (_) {}
 
@@ -5233,214 +5313,157 @@
         this.renderElite90Page();
       },
 
-      async executeEliteDeal(dealId, chosenSide) {
+      async syncServerState() {
+        try {
+          const resp = await fetch('/api/trading/portfolio', { credentials: 'include' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          state.backendConnected = true;
+          state.serverPositions = Array.isArray(data.positions) ? data.positions : [];
+          state.serverAlerts = Array.isArray(data.alerts) ? data.alerts : [];
+          const b = data.budget || {};
+          state.serverBudget = b;
+          state.equity = Number(b.available_usd || 0);
+          const badge = document.getElementById('env-mode-badge');
+          if (badge) badge.textContent = (b.live_armed ? 'LIVE' : (state.tradingMode || 'TEST'));
+          const holdings = {};
+          state.serverPositions.forEach((p) => { holdings[p.symbol] = Number(p.qty || 0); });
+          state.spotHoldings = holdings;
+          const ordResp = await fetch('/api/orders', { credentials: 'include' });
+          if (ordResp.ok) {
+            const ordJson = await ordResp.json();
+            state.serverOrders = Array.isArray(ordJson.orders) ? ordJson.orders : [];
+          }
+        } catch (err) {
+          state.backendConnected = false;
+          state.executionBlockReason = 'الخادم غير متصل: ' + (err && err.message ? err.message : 'تعذر الاتصال');
+          const badge = document.getElementById('env-mode-badge');
+          if (badge) badge.textContent = 'غير متصل';
+        }
+      },
+
+      renderServerPortfolio() {
+        const host = document.getElementById('server-portfolio-strip');
+        if (!host) return;
+        if (!state.backendConnected) {
+          host.innerHTML = '<strong>التنفيذ معطّل.</strong> ' + (state.executionBlockReason || 'لا يوجد اتصال بالخادم.');
+          return;
+        }
+        const b = state.serverBudget || {};
+        const positions = state.serverPositions || [];
+        host.innerHTML = `
+          <div>النقد المتاح <strong class="num">$${Number(b.available_usd || 0).toFixed(2)}</strong> • المحجوز <strong class="num">$${Number(b.reserved_usd || 0).toFixed(2)}</strong></div>
+          ${positions.map((p) => `<div style="margin-top:6px;">${p.symbol} • الكمية <strong class="num">${p.qty}</strong> • متوسط التكلفة <strong class="num">${Number(p.avg_cost || 0).toFixed(4)}</strong>
+            <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" data-sp-sell="${p.position_id}">بيع من المركز</button></div>`).join('') || '<div>لا توجد مراكز مفتوحة على الخادم.</div>'}
+        `;
+      },
+
+      async renderServerLedger() {
+        const body = document.getElementById('server-ledger-tbody');
+        const note = document.getElementById('ledger-connection');
+        if (!body) return;
+        if (!state.backendConnected) {
+          if (note) note.textContent = state.executionBlockReason || 'التنفيذ معطّل: الخادم غير متصل';
+          body.innerHTML = '<tr><td>لا تُعرض صفقات محلية كأنها سجل فعلي.</td></tr>';
+          return;
+        }
+        if (note) note.textContent = 'متصل بالخادم';
+        const orders = state.serverOrders || [];
+        body.innerHTML = orders.map((o) => `<tr data-sp-order="${o.request_id}" style="cursor:pointer;">
+          <td>${o.symbol}</td><td>${o.side}</td><td>${o.status}</td><td class="num">${o.executed_qty || 0}</td><td>${o.binance_order_id || '—'}</td>
+        </tr>`).join('') || '<tr><td>لا أوامر على الخادم.</td></tr>';
+      },
+
+      async armLiveFromAdmin() {
+        const step = state.liveArmStepUp || '';
+        const resp = await fetch('/api/mode/arm-live', {
+          method: 'POST',
+          credentials: 'include',
+          headers: step ? { 'X-WebAuthn-Step-Up': step } : {}
+        });
+        const data = await resp.json().catch(() => ({}));
+        this.toast(resp.ok ? 'تم تفعيل LIVE بالبصمة' : ('مرفوض ' + resp.status + ': ' + (data.detail || 'البصمة غير مرتبطة بغرض LIVE_ARM')), resp.ok ? 'var(--ok)' : 'var(--hot)');
+      },
+
+      async executeEliteDeal(dealId, chosenSide, positionIdOverride) {
+        if (!state.backendConnected || location.hostname.endsWith('github.io')) {
+          sfx.sellSuccess();
+          this.toast('⚠️ التنفيذ معطّل: ' + (state.executionBlockReason || 'الخادم غير متصل.'), 'var(--hot)');
+          return;
+        }
         if (state.killSwitch) {
           sfx.sellSuccess();
-          this.toast('🛑 قاطع الطوارئ (أوقف كل شيء) مفعّل — قم بفك الإيقاف أولاً قبل فتح صفقات جديدة.', 'var(--hot)');
+          this.toast('🛑 زر الطوارئ مفعّل — قم بفك الإيقاف أولاً.', 'var(--hot)');
           return;
         }
-        const d = ALL_CANDIDATE_DEALS.find((x) => x.id === dealId);
-        if (!d) return;
-
-        // الحماية الصارمة #1: سوق Spot هو Long-Only — يُمنع البيع نهائياً لأي أصل لا تملك منه رصيداً فعلياً (> 0)
-        const heldQty = +(state.spotHoldings[d.sym] || 0);
-        if (chosenSide === 'SELL' && heldQty <= 0) {
-          sfx.sellSuccess();
-          this.toast(`🚫 لا يمكنك البيع لأن رصيدك المملوك من ${d.sym} يساوي 0 — اشترِ العملة أولاً ثم ستُتاح للبيع.`, 'var(--hot)');
-          return;
-        }
-
-        let execQty = chosenSide === 'SELL' ? fmtQty(Math.min(d.qty || heldQty, heldQty), d.price) : d.qty;
-        let m = computeDealMetrics({ ...d, qty: execQty });
-
-        // الحماية الصارمة #2: منع أي عملية شراء بقيمة صفرية (0$) أو بدون كاش حر كافٍ في المحفظة
+        let bodyPayload;
+        let sym = '';
         if (chosenSide === 'BUY') {
-          const priceMap = {};
-          ALL_CANDIDATE_DEALS.forEach((x) => { priceMap[x.sym] = Number(x.price || 0); });
-          let heldValNow = 0;
-          Object.entries(state.spotHoldings || {}).forEach(([sym, qv]) => {
-            heldValNow += Number(qv || 0) * (priceMap[sym] || 0);
-          });
-          const availFreeUsdt = Math.max(0, Math.round(Number(state.equity || 0) - heldValNow));
-          if (!Number.isFinite(m.invest) || m.invest <= 0 || !Number.isFinite(execQty) || execQty <= 0) {
-            sfx.sellSuccess();
-            this.toast(`🚫 لا يمكن الشراء بقيمة 0$ — حدد مبلغ الاستثمار الصحيح لـ ${d.sym} أولاً.`, 'var(--hot)');
-            return;
-          }
-          if (m.invest > availFreeUsdt) {
-            sfx.sellSuccess();
-            this.toast(`🚫 الكاش الحر المتاح في محفظتك ($${availFreeUsdt.toLocaleString()} USDT) لا يكفي لشراء $${m.invest.toLocaleString()} — خفّض المبلغ أو بِع عملة مملوكة لتحرير الكاش.`, 'var(--hot)');
-            return;
-          }
-        }
-        if (chosenSide === 'SELL' && (!Number.isFinite(execQty) || execQty <= 0)) {
-          sfx.sellSuccess();
-          this.toast(`🚫 الكمية القابلة للبيع من ${d.sym} تساوي 0 — تم إيقاف العملية.`, 'var(--hot)');
-          return;
-        }
-        let orderId = (chosenSide === 'BUY' ? 'MK-' : 'EX-') + Math.floor(100000 + Math.random() * 899999);
-        let realTestnetExec = false;
-
-        // عند الربط الفعلي مع Binance Spot Testnet: نرسل الأمر حقيقياً إلى testnet.binance.vision!
-        if (state.testnetConnected && d.assetClass === 'crypto' && location.origin && !location.hostname.endsWith('github.io')) {
-          try {
-            this.toast(`⏳ جاري إرسال أمر ${chosenSide} حقيقي لـ ${d.sym} إلى Binance Spot Testnet...`);
-            const resp = await fetch('/api/executive/testnet/order', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                symbol: d.sym,
-                side: chosenSide,
-                quoteUsd: chosenSide === 'BUY' ? Math.max(15, m.invest) : 0,
-                quantity: chosenSide === 'SELL' ? execQty : 0
-              })
-            });
-            const jr = await resp.json();
-            if (!jr.ok) {
-              sfx.sellSuccess();
-              this.toast(jr.messageAr || `❌ رفض Binance Testnet الأمر: ${jr.error || ''}`, 'var(--hot)');
-              return;
-            }
-            realTestnetExec = true;
-            orderId = `BN-TEST-${jr.orderId}`;
-            if (jr.executedQty > 0) execQty = fmtQty(jr.executedQty, d.price);
-            if (jr.cummulativeQuoteQty > 0) m = { ...m, invest: Math.round(jr.cummulativeQuoteQty) };
-            if (jr.balances) this._applyTestnetBalances(jr.balances);
-          } catch (err) {
-            sfx.sellSuccess();
-            this.toast(`❌ تعذّر إرسال الأمر إلى Binance Testnet: ${err?.message || err}`, 'var(--hot)');
-            return;
-          }
-        }
-
-        if (chosenSide === 'BUY') sfx.buySuccess(); else sfx.sellSuccess();
-
-        // تحديث الرصيد المملوك الفوري (عند المحاكاة فقط؛ أما مع Testnet فقد تم التحديث من أرصدة Binance الحقيقية أعلاه)
-        if (!realTestnetExec) {
-          if (chosenSide === 'BUY') state.spotHoldings[d.sym] = fmtQty(heldQty + execQty, d.price);
-          else state.spotHoldings[d.sym] = fmtQty(Math.max(0, heldQty - execQty), d.price);
-        }
-
-        const grossGain = Math.round((m.minProf + m.maxProf) * 0.48);
-        const feesUsd = +(m.invest * 0.0015).toFixed(2); // رسوم الدخول والخروج الفعلية (Maker/IOC)
-        const netGainAfterFees = +(grossGain - feesUsd).toFixed(2);
-
-        // التصحيح الإلزامي #6: حصة الـ 20% تُحتسب فقط على صافي الربح بعد الرسوم وفوق الـ High-Water-Mark اليومي!
-        const eqCandidate = +(state.equity + netGainAfterFees).toFixed(2);
-        const aboveHwm = Math.max(0, +(eqCandidate - state.highWaterMark).toFixed(2));
-        const bots20 = (state.auto20Enabled && netGainAfterFees > 0 && aboveHwm > 0) ? +(aboveHwm * 0.20).toFixed(2) : 0;
-        const ownerNet = +(netGainAfterFees - bots20).toFixed(2);
-
-        state.netProfit = +(state.netProfit + netGainAfterFees).toFixed(2);
-        state.equity = +(state.equity + ownerNet).toFixed(2);
-        if (state.equity > state.highWaterMark) state.highWaterMark = state.equity;
-
-        // توزيع الـ 20% بين البوتات عبر خوارزمية Thompson Sampling (الأعلى كفاءة يأخذ الحصة الأكبر!)
-        if (bots20 > 0) {
-          recomputeThompsonWeights();
-          AI_AGENTS.forEach((b) => {
-            const share = +(bots20 * b.thompsonW).toFixed(2);
-            b.alloc = +(b.alloc + share).toFixed(2);
-            b.bal = +(b.bal + share * 1.045).toFixed(2);
-          });
-        }
-
-        const timeStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const todayKey = new Date().toISOString().slice(0, 10);
-        if (!Array.isArray(state.todayExecutedLog)) state.todayExecutedLog = [];
-        const dailySeqNo = state.todayExecutedLog.length + 1;
-        const evalNo = d._evalNo || 1;
-        const rec = {
-          dailySeqNo,
-          evalNo,
-          dealId: d.id,
-          orderId,
-          ts: Date.now(),
-          dateKey: todayKey,
-          sym: d.sym,
-          name: d.name,
-          side: chosenSide,
-          qty: execQty,
-          price: d.price,
-          invest: m.invest,
-          fees: feesUsd,
-          profit: netGainAfterFees,
-          tp1: m.tp1,
-          tp: m.tp,
-          sl: m.sl,
-          conf: d.conf,
-          bots20,
-          realTestnetExec,
-          time: timeStr
-        };
-        state.todayExecutedLog.unshift(rec);
-        try { safeStore.set('htb_today_exec_' + todayKey, JSON.stringify(state.todayExecutedLog.slice(0, 60))); } catch (_) {}
-        state.executedDeals.unshift(rec);
-        state.dailyTrades.unshift(rec);
-        state.lastStampByDeal[d.id] = rec;
-
-        // تسجيل الصفقة تحت إدارة البيع التلقائي بواسطة الوكيل حسب الفترة الزمنية المختارة
-        if (chosenSide === 'BUY') {
-          if (!Array.isArray(state.managedPositions)) state.managedPositions = [];
-          const hz = state.councilHorizon || (d.bucket === '1h' ? '1H' : (d.bucket === '7d' ? '7D' : '24H'));
-          const durMsMap = { '1H': 3600000, '24H': 86400000, '7D': 604800000, '30D': 2592000000 };
-          const durMs = durMsMap[hz] || 3600000;
-          const posObj = {
-            posId: 'POS-' + Date.now() + '-' + Math.floor(Math.random() * 999),
-            dailySeqNo,
-            evalNo,
-            dealId: d.id,
-            sym: d.sym,
-            arName: (d.name.split('•')[1] || d.name).trim(),
-            investUsd: m.invest,
-            qty: execQty,
-            entryPrice: d.price,
-            tpPrice: m.tp1,
-            slPrice: m.sl,
-            horizon: hz,
-            openedDate: todayKey,
-            openedTime: timeStr,
-            openedAt: Date.now(),
-            autoSellAt: Date.now() + durMs,
-            autoSellEnabled: false,
-            status: 'OPEN',
-            realTestnetExec
+          const d = ALL_CANDIDATE_DEALS.find((x) => x.id === dealId);
+          if (!d) return;
+          sym = d.sym;
+          const m = computeDealMetrics(d);
+          const quoteUsd = Math.min(10, Math.max(5, Number(m.invest) || 10));
+          bodyPayload = {
+            account_id: 'default',
+            mode: state.tradingMode || 'TEST',
+            symbol: d.sym,
+            side: 'BUY',
+            opportunity_id: d.id,
+            quote_usd: quoteUsd
           };
-          state.managedPositions.unshift(posObj);
-          try { safeStore.set('htb_managed_positions', JSON.stringify(state.managedPositions.slice(0, 60))); } catch (_) {}
+          state.orderStatusByDeal[d.id] = { label: 'جارٍ التحقق', status: 'SENDING' };
+        } else {
+          const pos = (state.serverPositions || []).find((p) => (positionIdOverride ? p.position_id === positionIdOverride : p.symbol === dealId)) || null;
+          if (!pos || Number(pos.qty) <= 0) {
+            sfx.sellSuccess();
+            this.toast('🚫 لا يوجد مركز مفتوح على الخادم للبيع.', 'var(--hot)');
+            return;
+          }
+          sym = pos.symbol;
+          bodyPayload = {
+            account_id: 'default',
+            mode: state.tradingMode || 'TEST',
+            symbol: pos.symbol,
+            side: 'SELL',
+            position_id: pos.position_id,
+            position_version: Number(pos.version || 1),
+            qty: Number(pos.qty)
+          };
         }
 
-        syncAutoPortfolioSizing();
-        if (chosenSide === 'BUY' && !state._inBatchExec && typeof this.getTop5DailyDeals === 'function') {
-          const top10 = this.getTop5DailyDeals();
-          const rej = state.rejectedDealIds || {};
-          const nextPending = top10.find((x) => x.id !== d.id && !rej[x.id] && !state.todayExecutedLog.some((t) => t.dealId === x.id || t.sym === x.sym));
-          if (nextPending) state.heroDealId = nextPending.id;
+        try {
+          const resp = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(bodyPayload)
+          });
+          const jr = await resp.json();
+          if (!resp.ok) {
+            if (chosenSide === 'BUY') delete state.orderStatusByDeal[dealId];
+            sfx.sellSuccess();
+            this.toast('❌ رفض الخادم الأمر: ' + (jr.detail || resp.status), 'var(--hot)');
+            return;
+          }
+          const ord = jr.order || {};
+          const stResp = await fetch('/api/orders/' + encodeURIComponent(ord.request_id), { credentials: 'include' });
+          const stData = stResp.ok ? await stResp.json() : { order: ord };
+          const finalOrd = stData.order || ord;
+          if (chosenSide === 'BUY') {
+            if (finalOrd.status === 'FILLED' || finalOrd.status === 'PARTIALLY_FILLED') {
+              state.orderStatusByDeal[dealId] = { label: 'عرض المركز', status: finalOrd.status, requestId: finalOrd.request_id };
+            } else {
+              state.orderStatusByDeal[dealId] = { label: 'جارٍ التحقق', status: finalOrd.status, requestId: finalOrd.request_id };
+            }
+          }
+          await this.syncServerState();
+          this.refreshKpis();
+          this.renderElite90Page();
+        } catch (err) {
+          if (chosenSide === 'BUY') state.orderStatusByDeal[dealId] = { label: 'جارٍ التحقق', status: 'UNKNOWN' };
+          this.toast('⏳ انقطع الاتصال أثناء الإرسال — جارٍ التحقق (لا إعادة إرسال)', 'var(--gold)');
         }
-        this.refreshKpis();
-        this.renderElite90Page();
-        if (!document.getElementById('trilliurin-nexthour-modal')?.classList.contains('hidden')) {
-          this.openNextHourBriefModal(true);
-        }
-        this.renderBotsLeaderboard();
-        this.renderDailyPage();
-
-        const sideAr = chosenSide === 'BUY' ? 'شراء (Spot)' : 'بيع / إغلاق (Exit Spot)';
-        document.getElementById('rcpt-header').textContent = `✅ تم تنفيذ الصفقة رقم #${dailySeqNo} اليوم — ${sideAr} (#${orderId})`;
-        document.getElementById('rcpt-header').style.color = chosenSide === 'BUY' ? 'var(--ok)' : 'var(--pri)';
-        document.getElementById('exec-receipt-box').style.borderColor = chosenSide === 'BUY' ? 'var(--ok)' : 'var(--pri)';
-        document.getElementById('rcpt-body').innerHTML = `
-          <div class="row-between"><span>ترتيب الصفقة اليوم:</span><strong class="num text-pri">الصفقة رقم #${dailySeqNo} اليوم (من القائمة: صفقة #${evalNo})</strong></div>
-          <div class="row-between"><span>العملة والعملية:</span><strong class="text-ok">${sideAr} — ${d.sym}</strong></div>
-          <div class="row-between"><span>الكمية والمبلغ:</span><strong class="num-3d">${execQty} ($${m.invest.toLocaleString()})</strong></div>
-          <div class="row-between"><span>مصدر التنفيذ:</span><strong class="num ${realTestnetExec ? 'text-ok' : 'text-sec'}">${realTestnetExec ? '🟢 Binance Spot Testnet حقيقي' : '🧪 محاكاة محلية'}</strong></div>
-          <div class="row-between"><span>أهداف جني الربح ووقف الخسارة:</span><span class="num text-sec">TP1 $${m.tp1} • TP2 $${m.tp} • SL $${m.sl}</span></div>
-        `;
-        document.getElementById('modal-exec-receipt')?.classList.remove('hidden');
-        if (typeof hydrateSigs === 'function') hydrateSigs();
-
-        setTimeout(() => document.getElementById('card-' + d.id)?.classList.add(chosenSide === 'BUY' ? 'just-executed-buy' : 'just-executed-sell'), 25);
-        this.toast(`✅ الصفقة رقم #${dailySeqNo} اليوم (صفقة #${evalNo}): ${sideAr} ${execQty} ${d.sym} بمبلغ $${m.invest.toLocaleString()}`);
       },
 
       selectHeroDeal(dealId) {
@@ -5556,7 +5579,7 @@
                 🛡️ حماية PAPER مفعّلة
               </span>
               <span class="hex-shield" style="color:#FFFFFF;border-color:rgba(201, 206, 214,0.55);padding:2px 7px;">
-                ${heroTodayMatch ? `✅ اشتريتها اليوم (الصفقة رقم #${heroTodayMatch.dailySeqNo})` : `🎯 ستُسجَّل كـ الصفقة رقم #${nextDailyNo} اليوم`}
+                ${heroTodayMatch ? `✅ طلب مسجل (الصفقة رقم #${heroTodayMatch.dailySeqNo})` : `🎯 ستُسجَّل كـ الصفقة رقم #${nextDailyNo} اليوم`}
               </span>
             </div>
 
@@ -5585,9 +5608,9 @@
                 </div>
                 ${heroTodayMatch
                   ? `<button type="button" class="btn-3d" disabled data-executed-lock="true" style="padding:7px 13px;font-size:12px;opacity:0.55;cursor:not-allowed;">تم التنفيذ ✓</button>`
-                  : `<button type="button" class="btn-3d btn-3d-buy" ${hm.invest > 0 ? '' : 'disabled'} style="padding:7px 13px;font-size:12px;${hm.invest > 0 ? '' : 'opacity:0.45;cursor:not-allowed;'}" onclick="ui.executeEliteDeal('${heroDeal.id}', 'BUY')">▲ شراء صفقة #${heroNo}</button>`}
+                  : `<button type="button" class="btn-3d btn-3d-buy" ${hm.invest > 0 ? '' : 'disabled'} style="padding:7px 13px;font-size:12px;${hm.invest > 0 ? '' : 'opacity:0.45;cursor:not-allowed;'}" data-sp-buy="${heroDeal.id}">▲ شراء صفقة #${heroNo}</button>`}
                 ${hOwned > 0
-                  ? `<button type="button" class="btn-3d btn-3d-sell" style="padding:7px 10px;font-size:11px;" onclick="ui.executeSpotSellNow('${heroDeal.sym}')">🔻 بيع الآن (${hOwned})</button>`
+                  ? `<button type="button" class="btn-3d btn-3d-sm" style="padding:7px 10px;font-size:11px;" data-sp-open-portfolio="1">عرض المركز</button>`
                   : `<button type="button" class="btn-3d" disabled data-unowned-sell-lock="true" style="padding:7px 10px;font-size:11px;opacity:0.42;cursor:not-allowed;" title="لا تملك رصيداً من هذه العملة للبيع">غير مملوك (0)</button>`}
                 <button type="button" class="btn-3d btn-3d-gold" style="padding:7px 11px;font-size:11px;" onclick="ui.openDecisionBasisModal('${heroDeal.id}')">🧠 شرح القرار</button>
               </div>
@@ -5647,9 +5670,9 @@
             <div style="display:flex;justify-content:center;gap:4px;padding-top:3px;border-top:1px solid rgba(255,255,255,0.06);" onclick="event.stopPropagation()">
               ${doneToday
                 ? `<button type="button" class="btn-3d btn-3d-sm" disabled data-executed-lock="true" style="padding:2px 8px;font-size:10px;opacity:0.55;cursor:not-allowed;">تم التنفيذ ✓</button>`
-                : `<button type="button" class="btn-3d btn-3d-buy btn-3d-sm" ${m.invest > 0 ? '' : 'disabled'} style="padding:2px 8px;font-size:10px;${m.invest > 0 ? '' : 'opacity:0.45;cursor:not-allowed;'}" onclick="ui.executeEliteDeal('${d.id}', 'BUY')">▲ شراء #${evNo}</button>`}
+                : `<button type="button" class="btn-3d btn-3d-buy btn-3d-sm" ${m.invest > 0 ? '' : 'disabled'} style="padding:2px 8px;font-size:10px;${m.invest > 0 ? '' : 'opacity:0.45;cursor:not-allowed;'}" data-sp-buy="${d.id}">▲ شراء #${evNo}</button>`}
               ${ownedQty > 0
-                ? `<button type="button" class="btn-3d btn-3d-sell btn-3d-sm" style="padding:2px 7px;font-size:10px;" onclick="ui.executeSpotSellNow('${d.sym}')">🔻 بيع الآن (${ownedQty})</button>`
+                ? `<button type="button" class="btn-3d btn-3d-sm" style="padding:2px 7px;font-size:10px;" data-sp-open-portfolio="1">عرض المركز</button>`
                 : `<button type="button" class="btn-3d btn-3d-sm" disabled data-unowned-sell-lock="true" style="padding:2px 7px;font-size:9.5px;opacity:0.42;cursor:not-allowed;" title="لا يوجد رصيد مملوك للبيع في السوق الفوري">غير مملوك (0)</button>`}
               <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" style="padding:2px 7px;font-size:10px;" onclick="ui.openDecisionBasisModal('${d.id}')">🧠 لماذا؟</button>
             </div>
@@ -5754,46 +5777,12 @@
       },
 
       async executeSpotSellNow(sym) {
-        const owned = Number((state.spotHoldings || {})[sym] || 0);
-        if (!(owned > 0)) {
-          this.toast(`🚫 لا يوجد رصيد مملوك من ${sym} للبيع في السوق الفوري (Spot Long-Only).`, 'var(--hot)');
+        if (!state.backendConnected) {
+          this.toast('التنفيذ معطّل: ' + (state.executionBlockReason || 'الخادم غير متصل.'), 'var(--hot)');
           return;
         }
-        const openPositions = (Array.isArray(state.managedPositions) ? state.managedPositions : []).filter((p) => p.status === 'OPEN' && p.sym === sym);
-        openPositions.forEach((p) => {
-          this.executeAutoSellPosition(p.posId, '👤 بيع وجني ربح يدوي بواسطة المالك');
-        });
-        const remOwned = Number((state.spotHoldings || {})[sym] || 0);
-        if (remOwned > 0) {
-          const deal = ALL_CANDIDATE_DEALS.find((x) => x.sym === sym);
-          const liveP = Number(deal?.price || 0);
-          const rec = this.buildOwnedSellRecommendations().find((r) => r.sym === sym);
-          const entryP = Number(rec?.entryPrice || (liveP * 0.988));
-          const investUsd = Math.round(entryP * remOwned);
-          const profitUsd = +((liveP - entryP) * remOwned).toFixed(2);
-          state.spotHoldings[sym] = 0;
-          state.equity = +(state.equity + profitUsd).toFixed(2);
-          state.netProfit = +(state.netProfit + profitUsd).toFixed(2);
-          if (!Array.isArray(state.closedArchive)) state.closedArchive = [];
-          const todayKey = new Date().toISOString().slice(0, 10);
-          state.closedArchive.unshift({
-            posId: 'SELL-' + Date.now(),
-            dailySeqNo: (state.todayExecutedLog?.length || 0) + 1,
-            sym,
-            arName: deal ? (deal.name.split('•')[1] || deal.name).trim() : sym.replace('USDT', ''),
-            openedDate: todayKey,
-            closedAt: new Date().toISOString(),
-            investUsd,
-            entryPrice: entryP,
-            exitPrice: liveP,
-            profitUsd,
-            reasonAr: '👤 بيع وجني ربح يدوي بواسطة المالك'
-          });
-          try { safeStore.set('htb_learning_archive', JSON.stringify(state.closedArchive.slice(0, 120))); } catch (_) {}
-          this.refreshKpis();
-          this.renderElite90Page();
-          this.toast(`✅ تم بيع ${remOwned} ${sym.replace('USDT', '')} يدوياً • الربح المحقق: ${profitUsd >= 0 ? '+' : '-'}$${Math.abs(profitUsd).toFixed(2)}`);
-        }
+        this.tab('daily');
+        this.toast('البيع يتم من مركز ' + sym + ' في محفظتي فقط، بعد تأكيد الخادم.', 'var(--gold)');
       },
 
       renderDaily10StepBrief() {
@@ -5887,7 +5876,7 @@
                 <div>الربح العائم: <strong class="num" style="color:${pnlCol};">${pnlSign}$${Math.abs(s.pnlUsd).toFixed(2)}</strong> • <span style="color:${s.signalCol};font-weight:700;">${s.signalText}</span></div>
               </div>
               <div style="display:flex;gap:4px;" onclick="event.stopPropagation()">
-                <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" style="flex:1;padding:3px 6px;font-size:10.5px;" onclick="ui.executeSpotSellNow('${s.sym}')">🔻 بيع الآن (${s.qty})</button>
+                <button type="button" class="btn-3d btn-3d-sm" style="flex:1;padding:3px 6px;font-size:10.5px;" data-sp-open-portfolio="1">عرض المركز</button>
               </div>
             </div>
           `;
@@ -5994,7 +5983,7 @@
                     • العائم: <strong class="num ${livePnl >= 0 ? 'text-ok' : 'text-err'}">${livePnl >= 0 ? '+' : '-'}$${Math.abs(livePnl).toFixed(2)}</strong>
                   </div>
                 </div>
-                <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" style="padding:4px 9px;font-size:10.5px;" onclick="ui.executeAutoSellPosition('${p.posId}', '🤖 بيع تلقائي فوري بطلبك')">🤖 تنفيذ بيع الوكيل الآن</button>
+                <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" style="padding:4px 9px;font-size:10.5px;" data-sp-open-portfolio="1">عرض في محفظتي</button>
               </div>
             `;
           }).join('');
@@ -6030,104 +6019,7 @@
         } catch (_) {}
       },
 
-      async executeAutoSellPosition(posId, reasonAr) {
-        if (!Array.isArray(state.managedPositions)) return;
-        const pos = state.managedPositions.find((p) => p.posId === posId && p.status === 'OPEN');
-        if (!pos) return;
-
-        // الحماية القاطعة #1: منع بيع أي صفقة صفرية ($0 أو كمية 0) وحذفها فوراً بدون أرشفة
-        if (!(Number(pos.investUsd) > 0) || !(Number(pos.qty) > 0) || !(Number(pos.entryPrice) > 0)) {
-          state.managedPositions = state.managedPositions.filter((p) => p.posId !== posId);
-          this.purgeZeroPositionsAndArchive();
-          this.renderElite90Page();
-          this.toast(`🚫 تم رفض وحذف صفقة صفرية ($0) على ${pos.sym} — يُمنع بيع الصفقات الصفرية نهائياً.`, 'var(--hot)');
-          return;
-        }
-
-        const dealObj = ALL_CANDIDATE_DEALS.find((x) => x.sym === pos.sym);
-        const exitPrice = Number(dealObj?.price || pos.entryPrice);
-        const realDeltaRatio = (exitPrice - Number(pos.entryPrice)) / Number(pos.entryPrice);
-        const realPnlPct = realDeltaRatio * 100;
-
-        // الحماية القاطعة #2: لا يُسمح بالبيع الربحي إلا إذا تجاوز الربح الحقيقي +3.0% على الأقل (أو عند تفعيل وقف الخسارة <= -1.5%)
-        const isTakeProfitValid = realPnlPct >= 3.0;
-        const isStopLossValid = realPnlPct <= -1.5 || exitPrice <= Number(pos.slPrice || 0);
-        if (!isTakeProfitValid && !isStopLossValid) {
-          sfx.sellSuccess();
-          this.toast(`🚫 مرفوض: الربح الحقيقي لـ ${pos.sym} حالياً ${realPnlPct >= 0 ? '+' : ''}${realPnlPct.toFixed(2)}% (أقل من الحد الأدنى المعتمد +3.0%) — يُمنع البيع بربح صفري أو دون 3%.`, 'var(--hot)');
-          return;
-        }
-
-        pos.status = 'CLOSING';
-        let realSold = false;
-        let sellOrderId = 'AUTO-SELL-' + Math.floor(100000 + Math.random() * 899999);
-
-        if (state.testnetConnected && dealObj?.assetClass === 'crypto' && location.origin && !location.hostname.endsWith('github.io')) {
-          try {
-            const resp = await fetch('/api/executive/testnet/order', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ symbol: pos.sym, side: 'SELL', quoteUsd: 0, quantity: pos.qty })
-            });
-            const jr = await resp.json();
-            if (jr.ok) {
-              realSold = true;
-              sellOrderId = `BN-AUTO-${jr.orderId}`;
-              if (jr.balances) this._applyTestnetBalances(jr.balances);
-            }
-          } catch (_) {}
-        }
-
-        // حساب الربح الحقيقي الصافي فقط من فرق السعر الفعلي بعد الرسوم (بدون أي نسبة ربح مصطنعة!)
-        const grossPnl = +(Number(pos.investUsd) * realDeltaRatio).toFixed(2);
-        const fees = +(Number(pos.investUsd) * 0.0015).toFixed(2);
-        const profitUsd = +(grossPnl - fees).toFixed(2);
-
-        if (!realSold) {
-          const curHeld = Number(state.spotHoldings[pos.sym] || 0);
-          state.spotHoldings[pos.sym] = fmtQty(Math.max(0, curHeld - pos.qty), exitPrice);
-          state.netProfit = +(state.netProfit + profitUsd).toFixed(2);
-          state.equity = +(state.equity + profitUsd).toFixed(2);
-          if (state.equity > state.highWaterMark) state.highWaterMark = state.equity;
-        }
-
-        pos.status = 'CLOSED';
-        pos.closedAt = Date.now();
-        pos.closedDate = new Date().toISOString().slice(0, 10);
-        pos.exitPrice = exitPrice;
-        pos.profitUsd = profitUsd;
-        pos.reasonAr = reasonAr || (isTakeProfitValid ? `🎯 جني ربح حقيقي (+${realPnlPct.toFixed(2)}% ≥ 3%)` : `🛡️ وقف خسارة (${realPnlPct.toFixed(2)}%)`);
-        pos.sellOrderId = sellOrderId;
-
-        if (!Array.isArray(state.closedArchive)) state.closedArchive = [];
-        state.closedArchive.unshift({ ...pos });
-        this.purgeZeroPositionsAndArchive();
-
-        AI_AGENTS.forEach((b) => { b.acc = Math.min(99.5, +(Number(b.acc || 92) + (profitUsd > 0 ? 0.15 : -0.05)).toFixed(2)); });
-
-        sfx.buySuccess();
-        this.refreshKpis();
-        this.renderElite90Page();
-        this.renderTodayPath();
-        this.toast(`✅ تم بيع ${pos.sym} (صفقة #${pos.dailySeqNo}) • صافي الربح الحقيقي: ${profitUsd >= 0 ? '+' : '-'}$${Math.abs(profitUsd).toFixed(2)} (${realPnlPct >= 0 ? '+' : ''}${realPnlPct.toFixed(2)}%)`);
-      },
-
-      checkManagedAutoSells() {
-        if (state.killSwitch || !Array.isArray(state.managedPositions)) return;
-        for (const pos of state.managedPositions) {
-          if (pos.status !== 'OPEN' || !pos.autoSellEnabled) continue;
-          if (!(Number(pos.investUsd) > 0) || !(Number(pos.qty) > 0) || !(Number(pos.entryPrice) > 0)) continue;
-          const dealObj = ALL_CANDIDATE_DEALS.find((x) => x.sym === pos.sym);
-          const liveP = Number(dealObj?.price || pos.entryPrice);
-          const realPnlPct = ((liveP - Number(pos.entryPrice)) / Number(pos.entryPrice)) * 100;
-          // لا بيع تلقائي أبداً إلا عند تحقيق ربح حقيقي >= +3.0% أو عند ملامسة وقف الخسارة SL (<= -1.5%)
-          if (realPnlPct >= 3.0 && liveP >= pos.tpPrice) {
-            this.executeAutoSellPosition(pos.posId, `🎯 تحقق هدف الربح الحقيقي (+${realPnlPct.toFixed(2)}% ≥ 3%)`);
-          } else if (realPnlPct <= -1.5 || liveP <= pos.slPrice) {
-            this.executeAutoSellPosition(pos.posId, `🛡️ حماية وقف الخسارة (${realPnlPct.toFixed(2)}%)`);
-          }
-        }
-      },
+      // البيع التلقائي محذوف بالكامل — البيع بنقرة المالك من محفظتي فقط
 
       advanceToNextPendingDeal(currentDealId) {
         const top10 = this.getTop5DailyDeals();
@@ -6454,7 +6346,7 @@
                   ? `<button type="button" class="btn-3d" disabled data-executed-lock="true" style="opacity:0.55;cursor:not-allowed;">تم التنفيذ ✓</button>`
                   : `<button type="button" class="btn-3d btn-3d-buy" onclick="ui.approveCouncilDeal('${d.id}')">✅ شراء صفقة #${evNo} والانتقال للتالية</button>`}
                 ${councilOwnedQty > 0
-                  ? `<button type="button" class="btn-3d btn-3d-sell" onclick="ui.executeSpotSellNow('${d.sym}')">🔻 بيع الآن (${councilOwnedQty} ${unitSym})</button>`
+                  ? `<button type="button" class="btn-3d btn-3d-sm" data-sp-open-portfolio="1">عرض المركز</button>`
                   : `<button type="button" class="btn-3d btn-3d-sell" onclick="ui.rejectCouncilDeal('${d.id}')">❌ رفض / تخطي</button>`}
                 <button type="button" class="btn-3d btn-sd-electric-flag" onclick="ui.tab('settings');setTimeout(()=>document.getElementById('ai-agent-ask-inp')?.focus(),180)">🤖 سؤال الوكيل</button>
               </div>
@@ -6642,7 +6534,7 @@
                 <strong>${nums[i]} ${d.sym}</strong> <span class="muted">(${arNm})</span>
                 <div class="num text-ok" style="font-size:10px;">+${estPct}% / ${hzInfo.lbl} • ثقة ${d.conf}%</div>
               </div>
-              <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" style="padding:3px 8px;font-size:10px;" onclick="ui.executeEliteDeal('${d.id}', 'BUY')">▲ شراء</button>
+              <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" style="padding:3px 8px;font-size:10px;" data-sp-buy="${d.id}">▲ شراء</button>
             </div>
           `;
         }).join('');
@@ -6660,7 +6552,7 @@
                   <strong>${nums[i]} ${d.sym}</strong> <span class="num text-pri">($${valUsd.toLocaleString()})</span>
                   <div class="num muted" style="font-size:10px;">مملوك: ${qty} • هدف جني $${m.tp1}</div>
                 </div>
-                <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" style="padding:3px 8px;font-size:10px;" onclick="ui.executeEliteDeal('${d.id}', 'SELL')">▼ بيع</button>
+                <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" style="padding:3px 8px;font-size:10px;" data-sp-legacy-removed="1" style="display:none;">▼ بيع</button>
               </div>
             `;
           }).join('');
@@ -7248,8 +7140,8 @@
           </div>
 
           <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-            ${ex.isApproved ? `<button type="button" class="btn-3d btn-3d-buy" style="padding:8px 18px;" onclick="ui.executeEliteDeal('${d.id}', 'BUY'); ui.closeTrilliurinModals();">▲ تنفيذ شراء الآن</button>` : ''}
-            <button type="button" class="btn-3d btn-3d-sell" style="padding:8px 16px;" onclick="ui.executeEliteDeal('${d.id}', 'SELL'); ui.closeTrilliurinModals();">▼ تنفيذ بيع / إغلاق</button>
+            ${ex.isApproved ? `<button type="button" class="btn-3d btn-3d-buy" style="padding:8px 18px;" data-sp-modal-info="1" disabled style="display:none;">▲ تنفيذ شراء الآن</button>` : ''}
+            <button type="button" class="btn-3d btn-3d-sell" style="padding:8px 16px;" data-sp-legacy-removed="1" style="display:none;">▼ تنفيذ بيع / إغلاق</button>
             <button type="button" class="btn-3d btn-3d-gold" style="padding:8px 16px;" onclick="speakSmartResponse('${ex.spokenSummary.replace(/'/g, '')}', 'I am Trilliurin. Decision for ${d.sym} is built on ${d.conf}% calibrated consensus.', '🔊 ترليورين يشرح القرار')">🔊 استمع لشرح ترليورين</button>
           </div>
         `;
@@ -7327,8 +7219,8 @@
               </td>
               <td>
                 <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-                  ${ex.isApproved ? `<button type="button" class="btn-3d btn-3d-buy btn-3d-sm" onclick="ui.executeEliteDeal('${d.id}', 'BUY')">▲ شراء</button>` : ''}
-                  <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" onclick="ui.executeEliteDeal('${d.id}', 'SELL')">▼ بيع</button>
+                  ${ex.isApproved ? `<button type="button" class="btn-3d btn-3d-buy btn-3d-sm" data-sp-buy="${d.id}">▲ شراء</button>` : ''}
+                  <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" data-sp-legacy-removed="1" style="display:none;">▼ بيع</button>
                   <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" onclick="ui.closeTrilliurinModals(); ui.openDecisionBasisModal('${d.id}')">🧠 تفصيل</button>
                 </div>
               </td>
@@ -7484,8 +7376,8 @@
             <td><strong style="color:#ffffff;font-size:12px;">${tradeLabel}</strong></td>
             <td>
               <div style="display:inline-flex;gap:5px;justify-content:center;flex-wrap:wrap;">
-                <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" onclick="ui.executeEliteDeal('${dealId}', 'BUY')">▲ شراء</button>
-                <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" onclick="ui.executeEliteDeal('${dealId}', 'SELL')">▼ بيع</button>
+                <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" data-sp-buy="${dealId}">▲ شراء</button>
+                <button type="button" class="btn-3d btn-3d-sell btn-3d-sm" data-sp-legacy-removed="1" style="display:none;">▼ بيع</button>
                 <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" onclick="ui.openDecisionBasisModal('${dealId}')">🧠 شرح القرار</button>
               </div>
             </td>
@@ -7537,7 +7429,7 @@
           const m = computeDealMetrics(d);
           return `<div class="holo-chamber row-between">
             <span class="num"><strong>${d.sym}</strong> • ${d.conf}% • $${m.invest.toLocaleString()} (${d.qty})</span>
-            <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" onclick="ui.closeModals();ui.executeEliteDeal('${d.id}','${d.recSide}')">▲ تنفيذ</button>
+            <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" data-sp-legacy-removed="1" style="display:none;">▲ تنفيذ</button>
           </div>`;
         }).join('');
         document.getElementById('modal-agent-trades').classList.remove('hidden');
@@ -7557,28 +7449,13 @@
             <div class="row-between"><span class="hex-shield">${s.market}</span><span class="num-3d-ok">${s.conf}%</span></div>
             <strong style="font-size:14px;">#${i + 1} ${s.name} <span class="num text-pri">(${s.ticker})</span></strong>
             <div class="row-between" style="font-size:11.5px;"><span>مخصص تلقائياً: <strong class="num-3d">$${autoUsd.toLocaleString()}</strong></span><strong class="num-3d-ok">${s.expPct}</strong></div>
-            <button type="button" class="btn-3d btn-3d-buy btn-3d-sm" onclick="ui.buyStockCard('${s.ticker}','${s.name}',${autoUsd})">▲ شراء واعتماد</button>
+            <button type="button" class="btn-3d btn-3d-sm" onclick="ui.tab('elite90')">عرض في الفرص</button>
           </div>`;
         }).join('');
       },
-      buyStockCard(ticker, name, autoUsd) {
-        sfx.buySuccess();
-        const orderId = 'STK-' + Math.floor(100000 + Math.random() * 899999);
-        const simGain = Math.round(autoUsd * 0.032);
-        const bots20 = state.auto20Enabled ? +(simGain * 0.20).toFixed(2) : 0;
-        const owner80 = +(simGain - bots20).toFixed(2);
-        state.netProfit = +(state.netProfit + simGain).toFixed(2);
-        state.equity = +(state.equity + owner80).toFixed(2);
-        if (state.auto20Enabled && bots20 > 0) {
-          const perBot = +(bots20 / AI_AGENTS.length).toFixed(2);
-          AI_AGENTS.forEach((b) => { b.alloc = +(b.alloc + perBot).toFixed(2); b.bal = +(b.bal + perBot * 1.05).toFixed(2); });
-        }
-        const rec = { orderId, time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }), sym: ticker, name, side: 'BUY', qty: +(autoUsd / 140).toFixed(2), invest: autoUsd, profit: simGain, bots20 };
-        state.executedDeals.unshift(rec);
-        state.dailyTrades.unshift(rec);
-        this.refreshKpis();
-        this.renderDailyPage();
-        this.toast(`✅ تم شراء ${name} (${ticker}) بمبلغ $${autoUsd.toLocaleString()} (#${orderId})`);
+      buyStockCard(ticker, name) {
+        this.tab('elite90');
+        this.toast('الشراء يتم من بطاقة الفرصة فقط وبعد تأكيد الخادم. لا يتغير الرصيد محلياً.', 'var(--gold)');
       },
 
       renderGoogleAuthQR() {
@@ -9371,7 +9248,8 @@
         const btn = document.getElementById('qdf-btn-approve');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التنفيذ...'; }
         if (item.kind === 'SELL') {
-          await this.executeSpotSellNow(item.sell.sym);
+          this.tab('daily');
+          this.toast('البيع من المركز فقط بعد تأكيد الخادم.', 'var(--gold)');
         } else {
           await this.executeEliteDeal(item.deal.id, 'BUY');
           document.getElementById('modal-exec-receipt')?.classList.add('hidden');
@@ -9724,7 +9602,7 @@
                 <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">السعر الحالي</div><strong class="num" dir="ltr" style="font-size:12px;color:#22C55E;">$${curPx.toLocaleString()}</strong></div>
                 <div class="qdf-metric"><div class="muted" style="font-size:9.8px;">الكاش المحرّر</div><strong class="num" dir="ltr" style="font-size:12px;">$${freed.toLocaleString()}</strong></div>
               </div>
-              <button type="button" class="btn-3d btn-3d-sell" style="height:38px;width:100%;font-size:12px;font-weight:800;" onclick="ui.executeSpotSellNow('${s.sym}')">تنفيذ البيع الآن وتحويل القيمة للكاش الحر</button>
+              <button type="button" class="btn-3d btn-3d-sm" style="height:38px;width:100%;font-size:12px;font-weight:800;" data-sp-open-portfolio="1">عرض المركز للبيع</button>
             </article>
           `;
         }).join('');
@@ -9817,7 +9695,7 @@
               <div style="display:grid;grid-template-columns:1.2fr 1fr 0.75fr;gap:6px;">
                 ${doneToday
                   ? `<button type="button" class="btn-3d" disabled style="height:36px;opacity:0.55;cursor:not-allowed;">تم التنفيذ اليوم ✓</button>`
-                  : `<button type="button" class="btn-3d btn-3d-buy" ${canBuy ? '' : 'disabled'} style="height:36px;font-size:11px;font-weight:800;${canBuy ? '' : 'opacity:0.45;cursor:not-allowed;'}" onclick="ui.executeEliteDeal('${d.id}','BUY')">شراء ($${investAmt.toLocaleString()})</button>`}
+                  : `<button type="button" class="btn-3d btn-3d-buy" ${canBuy ? '' : 'disabled'} style="height:36px;font-size:11px;font-weight:800;${canBuy ? '' : 'opacity:0.45;cursor:not-allowed;'}" data-sp-buy="${d.id}">شراء ($${investAmt.toLocaleString()})</button>`}
                 <button type="button" id="tp-verify-btn-${d.id}" class="btn-3d btn-sd-electric-flag" style="height:36px;font-size:10.5px;font-weight:800;" onclick="ui.verifyDealFiveAgentsLive('${d.id}')">توثيق الـ 5 وكلاء</button>
                 <button type="button" class="btn-3d" style="height:36px;font-size:10.5px;font-weight:800;" onclick="ui.openDealChart('${d.id}')">الشموع</button>
               </div>
@@ -9867,9 +9745,9 @@
               <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:7px;">
                 ${doneToday
                   ? `<button type="button" class="btn-3d" disabled style="height:36px;opacity:0.55;cursor:not-allowed;">تم التنفيذ ✓</button>`
-                  : `<button type="button" class="btn-3d btn-3d-buy" ${m.invest > 0 ? '' : 'disabled'} style="height:36px;font-size:11.5px;font-weight:800;" onclick="ui.executeEliteDeal('${d.id}','BUY')">استثمار طويل الأجل ($${m.invest.toLocaleString()})</button>`}
+                  : `<button type="button" class="btn-3d btn-3d-buy" ${m.invest > 0 ? '' : 'disabled'} style="height:36px;font-size:11.5px;font-weight:800;" data-sp-buy="${d.id}">استثمار طويل الأجل ($${m.invest.toLocaleString()})</button>`}
                 ${owned > 0
-                  ? `<button type="button" class="btn-3d btn-3d-sell" style="height:36px;font-size:11px;font-weight:800;" onclick="ui.executeSpotSellNow('${d.sym}')">بيع المملوك (${owned})</button>`
+                  ? `<button type="button" class="btn-3d btn-3d-sm" style="height:36px;font-size:11px;font-weight:800;" data-sp-open-portfolio="1">عرض المركز</button>`
                   : `<button type="button" class="btn-3d" disabled style="height:36px;font-size:10.5px;opacity:0.42;cursor:not-allowed;">غير مملوك (0)</button>`}
               </div>
             </article>
@@ -9902,7 +9780,7 @@
       ui.renderStagedWealthBar();
       ui.setExecWorkspaceMode('today');
       ui.checkTokyoBinancePing(false);
-      setInterval(() => ui.checkManagedAutoSells(), 5000);
+      ui.syncServerState();
       if (location.hash && location.hash.toLowerCase().includes('cfo')) {
         try { history.replaceState(null, '', location.pathname); } catch (_) {}
       }
