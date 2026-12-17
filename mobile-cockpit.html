@@ -2050,18 +2050,34 @@
     html:not(.su-on) .su-back-simple{display:block;position:fixed;bottom:86px;left:16px;z-index:104;padding:10px 16px;border-radius:999px;border:1px solid rgba(130,185,255,.55);
       background:linear-gradient(135deg,#3E9CFF,#1560E6);color:#fff;font:900 13px 'Cairo',sans-serif;box-shadow:0 10px 26px rgba(21,96,230,.45);cursor:pointer}
 
-    /* ---------- شريط الوضع التجريبي الثابت ---------- */
-    .su-demo-banner{display:none;align-items:center;justify-content:center;gap:10px;margin:2px auto 10px;width:min(760px,100%);
-      padding:10px 16px;border-radius:16px;border:1px solid rgba(245,165,36,.45);
-      background:linear-gradient(90deg,rgba(245,165,36,.10),rgba(245,165,36,.18),rgba(245,165,36,.10));
-      color:#FCD9A0;font:900 14px 'Cairo',sans-serif;position:sticky;top:6px;z-index:46;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    /* ---------- مدخل الصفحة: هيدر هندسي ---------- */
+    .su-mast{position:relative;margin:0 0 16px;border-radius:28px;overflow:hidden;isolation:isolate;
+      border:1px solid rgba(228,234,244,.32);
+      background:
+        radial-gradient(circle at 8% -10%,rgba(210,16,52,.28),transparent 32%),
+        radial-gradient(circle at 96% 120%,rgba(0,114,41,.32),transparent 38%),
+        linear-gradient(160deg,rgba(14,20,34,.92),rgba(7,10,18,.84));
+      box-shadow:0 24px 54px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16)}
+    .su-mast::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+      background:
+        linear-gradient(90deg,#D21034 0 25%,#F4F7FB 25% 50%,#0B0B0D 50% 75%,#007229 75%) top/100% 4px no-repeat,
+        repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.04) 22px 23px)}
+    .su-mast::after{content:"";position:absolute;width:240px;height:240px;inset-inline-start:-70px;top:-90px;pointer-events:none;z-index:0;
+      background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,0) 62%);
+      clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+    .su-demo-banner{display:none;position:relative;z-index:1;align-items:center;justify-content:flex-start;gap:10px;margin:0;width:auto;
+      padding:12px 22px 0;border:0;border-radius:0;background:transparent;
+      color:#F6E7C1;font:900 13px 'Cairo',sans-serif}
     .su-demo-banner.su-show{display:flex}
-    .su-demo-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--su-amber);color:#1A1203;font-size:13px;font-weight:900}
+    .su-demo-ico{width:22px;height:22px;display:grid;place-items:center;background:#F6E7C1;color:#1A1203;font-size:13px;font-weight:900;
+      clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 
-    /* ---------- الشريط العلوي النحيف ---------- */
-    .su-topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin:0 0 14px;padding:14px 18px;
-      border-radius:var(--su-radius);background:var(--su-glass);border:1px solid var(--su-border);
-      -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--su-shadow);font-family:'Cairo',sans-serif;color:var(--su-text)}
+    /* ---------- الشريط العلوي ---------- */
+    .su-topbar{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin:0;padding:12px 20px 16px;
+      border-radius:0;background:transparent;border:0;box-shadow:none;font-family:'Cairo',sans-serif;color:var(--su-text)}
+    .su-topbar .su-logo-sm{width:46px;height:52px;border-radius:0;background:transparent;box-shadow:none}
+    .su-topbar .su-logo-sm svg{width:36px;height:40px}
+    .su-topbar .su-tb-word{font-size:clamp(16px,1.6vw,22px);letter-spacing:.16em}
     .su-tb-brand{display:flex;align-items:center;gap:10px}
     .su-tb-names{display:flex;flex-direction:column;line-height:1.2}
     .su-tb-names strong{font-size:17px;font-weight:900;color:#fff}
@@ -2069,7 +2085,9 @@
     .su-mode-pill{padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.5);color:#FCD9A0}
     .su-mode-pill.su-live{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#FCA5A5}
     .su-tb-kpis{display:flex;align-items:stretch;justify-content:center;gap:12px}
-    .su-kpi{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 16px;border-radius:16px;background:rgba(5,12,28,.45);border:1px solid var(--su-border);min-width:130px}
+    .su-kpi{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 16px 10px 22px;border-radius:0;min-width:130px;
+      background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(228,234,244,.22);
+      clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
     .su-kpi-lbl{font-size:11.5px;font-weight:800;color:var(--su-muted)}
     .su-kpi-balance{min-width:220px;background:linear-gradient(135deg,rgba(47,140,255,.16),rgba(5,12,28,.5));border-color:rgba(47,140,255,.35)}
     .su-kpi-big{display:flex;align-items:baseline;gap:6px;direction:ltr;justify-content:flex-end}
@@ -2081,10 +2099,11 @@
     .su-dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;display:inline-block}
     .su-risk-ok{color:var(--su-green)}
     .su-risk-bad{color:var(--su-red)}
-    .su-tabs{display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(5,12,28,.5);border:1px solid var(--su-border)}
-    .su-tab{display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:13px;border:0;background:transparent;color:#B8C8E6;font:800 14px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap}
-    .su-tab:hover{color:#fff;background:rgba(47,140,255,.08)}
-    .su-tab.active{background:linear-gradient(135deg,#3E9CFF,#1560E6);color:#fff;box-shadow:0 8px 20px rgba(21,96,230,.4)}
+    .su-tabs{display:flex;gap:0;padding:0;border-radius:0;background:rgba(0,0,0,.28);border:1px solid rgba(228,234,244,.22);overflow:hidden}
+    .su-tab{display:flex;align-items:center;gap:6px;height:46px;padding:0 18px;border-radius:0;border:0;border-inline-start:1px solid rgba(255,255,255,.08);background:transparent;color:#D5DEEE;font:800 14px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap}
+    .su-tabs .su-tab:first-child{border-inline-start:0}
+    .su-tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+    .su-tab.active{background:linear-gradient(180deg,#F4F7FB,#C9D0DA);color:#090B0C;box-shadow:inset 0 -3px 0 #007229}
     .su-tab-adv{color:var(--su-muted)}
     .su-tab-adv.active{background:var(--su-blue-soft);color:#fff;box-shadow:none;border:1px solid rgba(47,140,255,.4)}
     .su-tab-ico{font-size:14px}
@@ -2103,10 +2122,18 @@
     .su-menu-grp button.su-danger{color:#FCA5A5;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08)}
 
     /* ---------- صفحة الفرص: بطاقة واحدة واسعة في كل مرة ---------- */
-    html.su-on #today-path-view{max-width:780px;margin:0 auto}
-    html.su-on #today-path-view .opp-head{justify-content:center;text-align:center}
-    html.su-on #today-path-view .opp-head h2{font-size:28px}
-    html.su-on #today-path-view .opp-head p{color:var(--su-muted);margin-inline:auto}
+    html.su-on #today-path-view{max-width:none;margin:0;position:relative;overflow:hidden;padding:20px 22px 14px;border-radius:28px;
+      border:1px solid rgba(228,234,244,.26);
+      background:linear-gradient(180deg,rgba(8,14,28,.8),rgba(6,10,20,.66));
+      box-shadow:0 18px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.1)}
+    html.su-on #today-path-view::before{content:"";position:absolute;width:190px;height:190px;inset-inline-end:-48px;top:-64px;pointer-events:none;
+      background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 70%);
+      clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+    html.su-on #today-path-view::after{content:"";position:absolute;inset:0 0 auto 0;height:4px;pointer-events:none;
+      background:linear-gradient(90deg,#D21034 0 25%,#F4F7FB 25% 50%,#0B0B0D 50% 75%,#007229 75%)}
+    html.su-on #today-path-view .opp-head{position:relative;z-index:1;justify-content:space-between;text-align:right;align-items:flex-end}
+    html.su-on #today-path-view .opp-head h2{font-size:clamp(30px,3vw,42px);letter-spacing:.02em}
+    html.su-on #today-path-view .opp-head p{color:#C5D0E4;margin:6px 0 0;max-width:42em}
     html.su-on .opp-horizon{justify-content:center;gap:8px;margin-bottom:16px}
     html.su-on .opp-horizon .ghz-btn{min-width:64px;height:38px;border-radius:999px !important;background:var(--su-glass2) !important;border:1px solid var(--su-border2) !important;color:#C9D7F2 !important;box-shadow:none !important;font:800 13px 'Cairo',sans-serif !important;text-shadow:none !important}
     html.su-on .opp-horizon .ghz-btn.btn-3d-gold{background:linear-gradient(135deg,#3E9CFF,#1560E6) !important;color:#fff !important;border-color:rgba(130,185,255,.6) !important;box-shadow:0 8px 20px rgba(21,96,230,.35) !important}
@@ -2171,7 +2198,7 @@
     html.su-on[data-layout="mobile"] .su-kpi-balance{grid-column:1/-1}
     html.su-on[data-layout="mobile"] .su-bottomnav:not(.hidden){display:grid}
     html.su-on[data-layout="mobile"] .su-adv-menu{top:auto;bottom:84px;left:12px;right:12px;width:auto}
-    html.su-on .su-bottomnav:not(.hidden){position:fixed;bottom:0;left:0;right:0;z-index:100;grid-template-columns:repeat(4,1fr);gap:4px;
+    html.su-on .su-bottomnav:not(.hidden){position:fixed;bottom:0;left:0;right:0;z-index:100;grid-template-columns:repeat(5,1fr);gap:4px;
       padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(8,16,34,.92);border-top:1px solid var(--su-border2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
     .su-bn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;border:0;background:transparent;color:#8FA3C4;font:800 12px 'Cairo',sans-serif;cursor:pointer}
     .su-bn span:first-child{font-size:18px}
@@ -2344,7 +2371,7 @@
     .su-l-ok i{background:#22C55E;box-shadow:0 0 6px #22C55E}.su-l-warn i{background:#F59E0B}.su-l-bad i{background:#EF4444}
     .su-lval{font-weight:800}
     .su-lat-at{color:#93A4C3}
-    .su-tf{display:flex;flex-wrap:wrap;gap:10px}
+    .su-tf{display:flex;flex-wrap:nowrap;gap:6px;flex:0 0 auto}
     .su-tf-g{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border-radius:14px;background:rgba(8,18,40,.7);border:1px solid rgba(96,165,250,.2)}
     .su-tf-cap{font-size:11.5px;color:#93A4C3;font-weight:800;padding:0 6px}
     .su-tf-b{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:#C9D7F2;font:800 14px 'Cairo',sans-serif;cursor:pointer}
@@ -2369,6 +2396,23 @@
     .su-ag-up .su-ag-ring{--c:#22C55E}.su-ag-dn .su-ag-ring{--c:#EF4444}
     .su-ag-t{display:flex;flex-direction:column;line-height:1.25;font-size:11px;color:#A9B8D6}
     .su-ag-t strong{font-size:12px;color:#E8F0FF}.su-ag-t em{font-style:normal;font-weight:800;color:#E8F0FF}.su-ag-t small{font-size:10px;color:#7C8DB0}
+    .su-desk{display:flex;flex-direction:column;gap:12px}
+    .su-desk-side{display:flex;flex-direction:column;gap:10px}
+    .su-profit-hero{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+    .su-profit-hero span{font:800 13px 'Cairo',sans-serif;color:#C5D0E4}
+    .su-profit-hero b{font:900 clamp(42px,5vw,64px)/0.95 'Cairo',sans-serif;color:#4ADE80;letter-spacing:-.03em}
+    .su-profit-hero em{font:900 22px/1 'Cairo',sans-serif;color:#86EFAC;font-style:normal}
+    .su-dial{position:relative;height:16px;margin:14px 8px 6px;border-radius:99px;background:rgba(255,255,255,.1)}
+    .su-dial i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:var(--mark);min-width:8px;border-radius:99px;background:linear-gradient(90deg,#14532D,#4ADE80)}
+    .su-dial b{position:absolute;top:-7px;inset-inline-start:var(--mark);width:6px;height:30px;border-radius:3px;background:#F6E3A4;transform:translateX(50%);box-shadow:0 0 0 4px rgba(246,227,164,.25)}
+    .su-slice{margin:0;font:700 14px/1.55 'Cairo',sans-serif;color:#E8EEF6}
+    .su-slice b{color:#fff}
+    .su-xb-big{width:100%;min-height:58px;font-size:20px;border-radius:16px}
+    .su-drop,.su-rise{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px;padding:12px 14px;border-radius:16px;font:700 15px/1.5 'Cairo',sans-serif}
+    .su-drop{background:rgba(80,16,16,.94);border:1px solid #F87171;color:#FEE2E2}
+    .su-drop b{color:#FCA5A5;font-size:18px}
+    .su-drop button{margin-inline-start:auto;min-height:42px;padding:0 16px;border:0;border-radius:999px;background:#F87171;color:#1A0505;font:900 14px 'Cairo',sans-serif;cursor:pointer}
+    .su-rise{background:rgba(8,40,22,.94);border:1px solid #4ADE80;color:#D1FAE5}
     .su-oc-mid{display:grid;grid-template-columns:1fr 170px;gap:10px;align-items:stretch}
     .su-oc-cv{width:100%;height:auto;border-radius:12px;background:rgba(3,10,24,.7);border:1px solid rgba(148,180,255,.12)}
     .su-conf{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:14px;background:rgba(37,99,235,.12);border:1px solid rgba(96,165,250,.35);text-align:center;padding:8px}
@@ -2391,8 +2435,157 @@
     .su-oz-err{border-color:rgba(239,68,68,.5)}.su-oz-hist{border-color:rgba(245,158,11,.45)}
     .su-oz .su-pm{text-align:right}
     .su-opps-note{margin:0;font-size:12px;line-height:1.7;color:#93A4C3}
+    .su-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+    .su-stake{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid rgba(22,184,83,.5);background:rgba(8,22,16,.92);color:#F4F7FB;font:700 13px 'Cairo',sans-serif}
+    .su-stake b{font-weight:900}
+    .su-stake .su-up{color:#4ADE80;font-weight:900}
+    .su-stake .su-dn{color:#F87171;font-weight:900}
+    .su-stake.is-empty{border-color:rgba(228,234,244,.22);background:rgba(8,12,20,.75);color:#C5D0E4}
+    .su-modes{display:flex;gap:8px;min-width:0}
+    .su-mode{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,247,251,.28);background:transparent;color:#F4F7FB;font:800 14px 'Cairo',sans-serif;cursor:pointer}
+    .su-mode.active{background:#F4F7FB;color:#111418;border-color:#F4F7FB}
+    .su-ping{display:inline-flex;align-items:baseline;gap:6px;flex:0 0 auto;color:#C5D0E4;font:700 13px 'Cairo',sans-serif}
+    .su-ping strong{font:800 18px/1 'Cairo',sans-serif;color:#F6E3A4}
+    .su-ping.su-ping-bad strong{color:#F87171}
+    .su-band{display:flex;flex-direction:column;gap:8px}
+    .su-band-h{margin:0;font:900 16px/1.2 'Cairo',sans-serif}
+    .su-band-ok{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}
+    .su-band-ok .su-band-h{color:#86EFAC;flex:0 0 auto}
+    .su-band-close{padding:14px 14px 12px;border-radius:18px;background:rgba(8,12,22,.94);border:1px solid rgba(232,200,114,.45)}
+    .su-band-close .su-band-h{color:#F6E3A4;font-size:20px}
+    .su-advice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .su-adv-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:right;padding:10px 12px;border-radius:12px;border:1px solid rgba(244,247,251,.22);background:rgba(8,14,28,.92);color:#F4F7FB;font:700 13px/1.45 'Cairo',sans-serif;cursor:pointer}
+    .su-adv-line b{font-weight:900}
+    .su-toast{position:fixed;z-index:220;top:16px;inset-inline-start:16px;max-width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:#10160f;color:#F4F7FB;border:1px solid #16B853;box-shadow:0 18px 40px rgba(0,0,0,.45);cursor:pointer;font:700 14px/1.45 'Cairo',sans-serif}
+    .su-toast.hidden{display:none}
+    .su-toast small{color:#C5D0E4;font-weight:700}
+    .su-pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .su-pair{display:flex;flex-direction:column;gap:6px;padding:10px 12px 8px;text-align:right;cursor:pointer;color:#F4F7FB;background:rgba(8,14,28,.96);border:1px solid rgba(228,234,244,.22);border-radius:14px;font:800 13px 'Cairo',sans-serif}
+    .su-pair header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .su-pair canvas{width:100%;height:112px;display:block;border-radius:8px;background:#070b14}
+    .su-pair small{color:#C5D0E4;font:700 12px/1.45 'Cairo',sans-serif}
+    @media (max-width:700px){.su-pairs,.su-advice{grid-template-columns:1fr}}
+    .su-band-no{margin-top:2px;padding:14px 16px 16px;border-radius:18px;background:rgba(7,10,18,.72);border:1px solid rgba(228,234,244,.14)}
+    .su-band-no .su-band-h{color:#C5D0E4}
+    .su-band-lead{margin:0;color:#C5D0E4;font:600 13px/1.55 'Cairo',sans-serif}
+    .su-band-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 18px}
+    .su-near-n{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-inline-start:8px;padding:0 8px;border-radius:999px;background:rgba(243,210,122,.16);border:1px solid rgba(243,210,122,.55);color:#F3D27A;font:800 13px/1 'Cairo',sans-serif;vertical-align:middle}
+    .su-band-near{position:relative;padding:16px 16px 14px;border-radius:6px 22px 6px 22px;overflow:hidden;
+      background:linear-gradient(160deg,rgba(243,210,122,.14),rgba(10,14,24,.2) 34%),rgba(8,12,22,.94);
+      border:1px solid rgba(232,200,114,.62);
+      box-shadow:inset 0 1px 0 rgba(255,236,180,.28),0 16px 36px rgba(0,0,0,.28)}
+    .su-band-near::before,.su-band-near::after{content:"";position:absolute;width:22px;height:22px;pointer-events:none;border-color:#F3D27A;border-style:solid}
+    .su-band-near::before{top:8px;inset-inline-start:8px;border-width:1px 0 0 1px}
+    .su-band-near::after{bottom:8px;inset-inline-end:8px;border-width:0 1px 1px 0}
+    .su-band-near .su-band-h{color:#F6E3A4;font-size:20px}
+    .su-band-near .su-band-lead{color:#E7D7A8;max-width:46em}
+    .su-band-ok .su-mkt{display:flex;flex:1;flex-wrap:wrap;justify-content:flex-start;gap:8px;min-width:0}
+    .su-band-ok .su-mk{flex:0 1 auto;width:auto;max-width:100%;min-height:0;flex-direction:row;align-items:center;gap:8px 12px;padding:8px 12px;white-space:nowrap}
+    .su-band-ok .su-mk small{display:none}
+    .su-mkt-near{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+    .su-mk-near{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id px" "bar bar";align-items:center;gap:8px 14px;min-height:118px;padding:14px 14px 12px;text-align:right;
+      background:linear-gradient(180deg,rgba(24,28,40,.98),rgba(8,11,18,.98));
+      border:1px solid rgba(232,200,114,.7);border-radius:4px 16px 4px 16px;
+      box-shadow:inset 3px 0 0 #C9A227,inset 0 0 0 1px rgba(243,210,122,.18)}
+    .su-near-id{grid-area:id;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+    .su-near-px{grid-area:px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+    .su-near-bar{grid-area:bar;display:flex;flex-direction:column;gap:5px;width:100%}
+    .su-mk-kicker{font:800 11px/1 'Cairo',sans-serif;letter-spacing:.04em;color:#F3D27A}
+    .su-mk-meter{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+    .su-mk-meter i{display:block;height:100%;background:linear-gradient(90deg,#8A7340,#F6E3A4)}
+    .su-mk-near small{color:#F6E3A4;font:700 12px/1.35 'Cairo',sans-serif}
+    .su-mk-near strong{font-size:20px}
+    .su-band-no .su-mk{min-height:74px;background:rgba(8,12,20,.8);border-color:rgba(228,234,244,.16)}
+    .su-mkt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .su-mkt.su-mkt-near{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+    .su-mk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:96px;padding:10px 12px;text-align:right;cursor:pointer;
+      background:rgba(8,14,28,.96);border:1px solid rgba(228,234,244,.28);color:#F4F7FB;border-radius:14px;font:800 13px 'Cairo',sans-serif}
+    .su-mk b{font-size:15px}.su-mk .num{color:#D5DEEE;font-size:12px}.su-mk strong{font-size:18px;color:#fff}
+    .su-mk small{color:#C5D0E4;font:700 11px/1.35 'Cairo',sans-serif}
+    .su-mk.su-mk-near{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id px" "bar bar";align-items:center;gap:8px 14px;min-height:118px;padding:14px 14px 12px;
+      background:linear-gradient(180deg,rgba(24,28,40,.98),rgba(8,11,18,.98));
+      border:1px solid rgba(232,200,114,.7);border-radius:4px 16px 4px 16px;
+      box-shadow:inset 3px 0 0 #C9A227,inset 0 0 0 1px rgba(243,210,122,.18)}
+    .su-mk.su-mk-near strong{font-size:20px;color:#fff}
+    .su-mk.su-mk-near small{color:#F6E3A4;font:700 12px/1.35 'Cairo',sans-serif}
+    .su-mk-on{border-color:#16B853;box-shadow:inset 0 0 0 1px rgba(22,184,83,.35)}
+    .su-mk-sel{outline:2px solid #F4F7FB}
+    .su-mk-buy{color:#4ADE80;font-style:normal}.su-mk-sell{color:#F87171;font-style:normal}.su-mk-neutral{color:#E8EEF6;font-style:normal}
+    .su-mk-wait{margin:0;color:#D5DEEE}
+    .cfo-market-board{margin-bottom:12px;padding:14px;border-radius:18px;background:rgba(8,14,28,.97);border:1px solid rgba(228,234,244,.28);color:#F4F7FB}
+    .cfo-market-board strong{font-size:18px}
+    html.su-on #sec-cfo{background:rgba(7,11,20,.96);color:#F4F7FB;border-radius:24px;border:1px solid rgba(228,234,244,.3);padding:16px 18px 22px}
+    html.su-on #sec-cfo .holo-chamber{background:rgba(12,18,32,.98) !important;color:#F4F7FB !important;text-align:right !important;padding:14px 16px !important}
+    html.su-on #sec-cfo .muted{color:#D5DEEE !important;font-size:13px !important}
+    html.su-on #sec-cfo strong{color:#fff}
+    html.su-on #sec-cfo .num-3d,html.su-on #sec-cfo .num-3d-cyan,html.su-on #sec-cfo .num-3d-ok{font-size:22px !important;color:#fff !important}
+    html.su-on #app-cockpit-shell > main{position:relative;z-index:3}
+    html.su-on #sec-cfo,
+    html.su-on #sec-daily,
+    html.su-on #sec-talk,
+    html.su-on #sec-settings,
+    html.su-on #sec-boardroom,
+    html.su-on #sec-ledger,
+    html.su-on #sec-stocks,
+    html.su-on #sec-testnet14,
+    html.su-on #sec-charts3d{background:#070b14 !important;color:#F4F7FB !important}
+    html.su-on #sec-cfo .holo-chamber,
+    html.su-on #sec-cfo .cfo-market-board,
+    html.su-on #sec-daily .holo-chamber,
+    html.su-on #sec-talk .holo-chamber{background:#121a2b !important;color:#F4F7FB !important;opacity:1 !important;border:1px solid rgba(244,247,251,.28) !important}
+    html.su-on #sec-cfo .holo-chamber span,
+    html.su-on #sec-cfo .holo-chamber strong,
+    html.su-on #sec-cfo .holo-chamber div,
+    html.su-on #sec-cfo .holo-chamber label,
+    html.su-on #sec-cfo .holo-chamber p,
+    html.su-on #sec-cfo .muted{color:#F4F7FB !important;opacity:1 !important;visibility:visible !important}
+    html.su-on #sec-cfo input,html.su-on #sec-cfo select{color:#fff !important;background:#0a1020 !important;opacity:1 !important}
+    .su-mybook{margin:0 0 14px;padding:16px 18px;border-radius:22px;background:#10182a;border:1px solid rgba(244,247,251,.28);color:#F4F7FB}
+    .su-mybook h2{margin:0 0 10px;font-size:22px}
+    .su-mybook-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .su-mybook-grid div{padding:12px 14px;border-radius:16px;background:#0b1220;border:1px solid rgba(255,255,255,.12)}
+    .su-mybook-grid span{display:block;font-size:12px;font-weight:800;color:#C5D0E4}
+    .su-mybook-grid b{font-size:clamp(26px,3vw,40px);font-weight:900;color:#fff}
+    .su-mybook-lines{margin-top:10px;font-size:14px;line-height:1.7;color:#E7EEF8}
+    .su-verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 14px;position:relative;z-index:2}
+    .su-v{padding:12px 14px;border-radius:16px;background:#10182a;border:1px solid rgba(255,255,255,.22)}
+    .su-v b{display:block;font-size:12px;font-weight:800;color:#C5D0E4}
+    .su-v span{display:block;margin-top:4px;font-size:16px;font-weight:900;line-height:1.45;color:#fff}
+    .su-v.is-yes{background:#0c2418;border-color:#16B853}.su-v.is-yes span{color:#4ADE80}
+    .su-v.is-no{background:#2a1016;border-color:#D21034}.su-v.is-no span{color:#FCA5A5}
+    .su-v.is-wait{background:#2a220c;border-color:#C9A227}.su-v.is-wait span{color:#F6E3A4}
+    .su-path-wrap{position:sticky;top:0;z-index:40;margin:0 0 12px;padding:10px 12px 12px;border-radius:18px;background:rgba(8,12,22,.96);border:1px solid rgba(244,247,251,.32);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+    .su-path-now{margin:0 0 8px;font:900 15px/1.55 'Cairo',sans-serif;color:#fff}
+    .su-path{display:flex;gap:6px;margin:0;padding:0;list-style:none;overflow-x:auto}
+    .su-path li{flex:1 0 auto}
+    .su-path button{width:100%;min-height:42px;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#121826;color:#C5D0E4;font:800 13px 'Cairo',sans-serif;cursor:pointer}
+    .su-path li.is-done button{background:#0c2418;border-color:#16B853;color:#86EFAC}
+    .su-path li.is-now button{background:#F4F7FB;border-color:#F4F7FB;color:#090B0C}
+    @media (max-width:700px){.su-verdict{grid-template-columns:1fr}}
+    .su-tasks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .su-tasks button{min-height:42px}
+    html.su-on #sec-daily:not(.su-show-sim) .daily-kpi-grid,
+    html.su-on #sec-daily:not(.su-show-sim) .daily-split-grid{display:none}
+    @media (max-width:700px){.su-mybook-grid{grid-template-columns:1fr 1fr}}
+    @media (max-width:820px){.su-mkt{grid-template-columns:repeat(2,minmax(0,1fr))}.su-mkt.su-mkt-near{grid-template-columns:1fr}}
     .su-ref{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:#C9D7F2;padding:9px 12px;border-radius:12px;background:rgba(8,18,40,.6);border:1px solid rgba(148,180,255,.14)}
     .su-ref-tag{font-weight:900;color:#FCD34D}.su-ref-why{flex-basis:100%;font-size:11.5px;color:#7C8DB0}
+    @media (min-width:1100px){
+      .su-opps{display:grid;grid-template-columns:1.15fr .85fr;grid-template-areas:"bar bar" "body body" "nav nav" "close close" "note note" "ref ref";gap:10px 12px}
+      .su-toolbar{grid-area:bar}
+      .su-opps-body{grid-area:body}
+      .su-opps-nav{grid-area:nav}
+      .su-band-close{grid-area:close}
+      .su-opps-note{grid-area:note}
+      .su-opps > .su-ref{grid-area:ref}
+      .su-tf-g{justify-content:space-between}
+      .su-oc{gap:10px}
+      .su-desk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.72fr);gap:14px;align-items:stretch}
+      .su-oc-mid{grid-template-columns:1fr 132px;min-height:280px}
+      .su-oc-cv{height:280px}
+      .su-desk-side{justify-content:space-between}
+      .su-ags{grid-template-columns:repeat(5,minmax(0,1fr))}
+    }
     @media (max-width:767px){
       .su-ags{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.su-ag{padding:6px 2px}.su-ag-ring{width:46px;height:46px}.su-ag-ring b{width:36px;height:36px;font-size:11px}
       .su-ag-t span,.su-ag-t small{display:none}
@@ -2622,6 +2815,7 @@
 
   <div id="app-cockpit-shell" class="holo-stage hidden">
     <!-- ===== طبقة الواجهة المبسّطة: شريط الوضع التجريبي + شريط علوي نحيف + ثلاث تبويبات + قائمة «متقدم» ===== -->
+    <div class="su-mast">
     <div id="su-demo-banner" class="su-demo-banner su-show" role="status" aria-live="polite">
       <span class="su-demo-ico" aria-hidden="true">!</span>
       <span>وضع تجريبي، الأموال غير حقيقية</span>
@@ -2630,31 +2824,48 @@
         <button type="button" id="su-add-user" class="su-add-user hidden" onclick="suOwner.openAddUser()">👥 إضافة مستخدم</button><button type="button" id="su-sec-bell" class="su-sec-bell hidden" onclick="suSec.openAlerts()" aria-label="تنبيهات الأمان">🔔 تنبيهات الأمان <b id="su-sec-bell-n" class="num">0</b></button></div>
     <header id="su-topbar" class="su-topbar">
       <div class="su-tb-brand">
-        <span class="su-logo su-logo-sm"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <span class="su-logo su-logo-sm" aria-hidden="true"><svg viewBox="0 0 64 72" width="36" height="40"><polygon points="32,2 62,18 62,54 32,70 2,54 2,18" fill="#090B0C" stroke="#F4F7FB" stroke-width="2"/><polygon points="32,11 53,23 53,49 32,61 11,49 11,23" fill="none" stroke="#16B853" stroke-width="1.5"/><path d="M16 28h32l-5 7H35v18h-6V35H21z" fill="#F4F7FB"/></svg></span>
         <strong class="su-tb-word" dir="ltr" aria-label="SUDANESE TRILLIONAIRE"><span>SUDANESE TRILLIONAIRE</span></strong>
         <span id="su-mode-pill" class="su-mode-pill" title="وضع التداول">تجريبي</span>
       </div>
       <div class="su-tb-kpis">
         <div class="su-kpi su-kpi-balance">
-          <span class="su-kpi-lbl">الرصيد المتاح</span>
-          <div class="su-kpi-big"><strong id="su-balance" class="num" dir="ltr">0</strong><span class="su-unit">USDT</span></div>
+          <span class="su-kpi-lbl" id="su-balance-lbl">رصيد تجريبي</span>
+          <div class="su-kpi-big"><strong id="su-balance" class="num" dir="ltr">1,000</strong><span class="su-unit">USDT</span></div>
         </div>
         <div class="su-kpi">
-          <span class="su-kpi-lbl">الربح/الخسارة اليوم</span>
-          <strong id="su-pnl" class="num su-kpi-mid" dir="ltr">+$0.00</strong>
+          <span class="su-kpi-lbl">المستثمر</span>
+          <strong id="su-invested" class="num su-kpi-mid" dir="ltr">0</strong>
         </div>
         <div class="su-kpi">
-          <span class="su-kpi-lbl">حالة المخاطر</span>
-          <strong id="su-risk" class="su-kpi-mid su-risk-ok"><i class="su-dot" aria-hidden="true"></i><span id="su-risk-txt">آمن</span></strong>
+          <span class="su-kpi-lbl">الربح المتوقع</span>
+          <strong id="su-expect" class="num su-kpi-mid su-pos" dir="ltr">+0.00</strong>
         </div>
       </div>
       <nav class="su-tabs" role="tablist" aria-label="التبويبات الرئيسية">
         <button type="button" class="su-tab active" data-su-tab="elite90" onclick="su.go('elite90')"><span class="su-tab-ico" aria-hidden="true">📈</span>الفرص</button>
         <button type="button" class="su-tab" data-su-tab="daily" onclick="su.go('daily')"><span class="su-tab-ico" aria-hidden="true">👛</span>محفظتي</button>
+        <button type="button" class="su-tab" data-su-tab="talk" onclick="su.go('talk')"><span class="su-tab-ico" aria-hidden="true">💬</span>نقاش</button>
         <button type="button" class="su-tab" data-su-tab="cfo" onclick="su.go('cfo')"><span class="su-tab-ico" aria-hidden="true">💼</span>المدير المالي</button>
         <button type="button" class="su-tab su-tab-adv" data-su-adv="1" onclick="su.toggleMenu(event)" aria-haspopup="menu" aria-controls="su-adv-menu">متقدم ⋯</button>
       </nav>
     </header>
+    <div id="su-verdict" class="su-verdict" aria-live="polite">
+      <div id="su-v-buy" class="su-v is-no"><b>الشراء</b><span>لم يتم الشراء. لم يُرسل أمر بعد.</span></div>
+      <div id="su-v-sell" class="su-v is-no"><b>البيع</b><span>لم يتم البيع. لا أصل في المحفظة.</span></div>
+    </div>
+    </div>
+    <nav class="su-path-wrap" aria-label="مسار العمل">
+      <p id="su-path-now" class="su-path-now">أنت الآن عند اختيار الوقت. الشراء لا يتم إلا عندما تضغط الزر ويقبل الخادم.</p>
+      <ol id="su-path" class="su-path">
+        <li data-step="1"><button type="button" onclick="su.goPath(1)">١ الدخول</button></li>
+        <li data-step="2" class="is-now"><button type="button" onclick="su.goPath(2)">٢ اختيار الوقت</button></li>
+        <li data-step="3"><button type="button" onclick="su.goPath(3)">٣ مراجعة الصفقة</button></li>
+        <li data-step="4"><button type="button" onclick="su.goPath(4)">٤ الشراء</button></li>
+        <li data-step="5"><button type="button" onclick="su.goPath(5)">٥ المحفظة</button></li>
+        <li data-step="6"><button type="button" onclick="su.goPath(6)">٦ البيع</button></li>
+      </ol>
+    </nav>
 
     
     <div id="su-adduser" class="su-kyc hidden" role="dialog" aria-modal="true" aria-labelledby="su-adduser-title">
@@ -2948,6 +3159,7 @@
         </div>
       </div>
 
+      <div id="paper-dock"></div>
       <div class="lux-kpi-five-grid">
         <!-- 1. إجمالي حقوق الملكية -->
         <div class="lux-kpi-card kpi-sd-silver" onclick="ui.openKpiDetailModal('equity')" role="button" tabindex="0">
@@ -2955,7 +3167,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M12 3l9 5H3l9-5z"/></svg>
           </span>
           <div class="kpi-centered-title">إجمالي حقوق الملكية</div>
-          <div id="kpi-equity" class="lux-kpi-val val-gold num" dir="ltr">$1,004,850.00</div>
+          <div id="kpi-equity" class="lux-kpi-val val-gold num" dir="ltr">$30.00</div>
           <div class="kpi-centered-sub"><span>صافي المحفظة</span><span>•</span><span class="num">USD</span></div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل الحساب</div>
         </div>
@@ -2966,8 +3178,8 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>
           </span>
           <div class="kpi-centered-title">صافي نمو المحفظة</div>
-          <div id="kpi-net-profit" class="lux-kpi-val val-emerald num" dir="ltr">+$4,850.00</div>
-          <div class="kpi-centered-sub"><span id="kpi-bots-pool" class="num" style="color:#F2F4F7;">20% للوكلاء: $8,128</span><span>•</span><span id="kpi-pnl-pct" class="num text-ok">+0.49%</span></div>
+          <div id="kpi-net-profit" class="lux-kpi-val val-emerald num" dir="ltr">+$0.00</div>
+          <div class="kpi-centered-sub"><span id="kpi-bots-pool" class="num" style="color:#F2F4F7;">ربح مفتوح: $0.00</span><span>•</span><span id="kpi-pnl-pct" class="num text-ok">+0.00%</span></div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل الحساب</div>
         </div>
 
@@ -2977,7 +3189,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M12 9v7"/></svg>
           </span>
           <div class="kpi-centered-title">سيولة USDT المتاحة</div>
-          <div id="kpi-avail-usdt" class="lux-kpi-val val-cyan num" dir="ltr">871,205 USDT</div>
+          <div id="kpi-avail-usdt" class="lux-kpi-val val-cyan num" dir="ltr">30.00 USDT</div>
           <div class="kpi-centered-sub"><span id="kpi-elite-count" class="num" style="color:#F2F4F7;">7 مؤهلة • 5 منفذة</span></div>
           <div class="kpi-click-hint">🔍 اضغط لتفاصيل الحساب</div>
         </div>
@@ -3035,7 +3247,7 @@
         <div class="trilliurin-bar-top">
           <!-- اليمين: الهدف المالي الحالي -->
           <div style="font-size:12.5px;font-weight:800;color:#93c5fd;">
-            مسار التريليون: <strong id="ribbon-cur-eq" class="num" style="color:#F2F4F7;font-size:14px;">$1,004,850.00</strong>
+            مسار التريليون: <strong id="ribbon-cur-eq" class="num" style="color:#F2F4F7;font-size:14px;">$30.00</strong>
             <span style="color:#64748b;margin:0 4px;">←</span>
             <strong class="num" style="color:#f8fafc;">$1,000,000,000,000</strong>
             (<strong id="ribbon-1t-pct" class="num" style="color:#16B853;">50.0%</strong>)
@@ -3131,7 +3343,7 @@
             <p id="tp-market-subtitle">اختر الفرصة، راجع الشارت ورأي الوكلاء، ثم اضغط «نفّذ». الحد الأقصى للأمر 10 USDT.</p>
           </div>
           <div class="opp-meta">
-            <span>المتاح <strong id="tp-free-cash" class="num" dir="ltr">$0</strong></span>
+            <span>المتاح <strong id="tp-free-cash" class="num" dir="ltr">$1,000</strong></span>
             <span id="tp-dyn-count">0 فرصة</span>
             <span id="tp-loss-guard-badge">آمن</span>
           </div>
@@ -3139,16 +3351,17 @@
 
         <!-- ===== الفرص الحية: شموع Binance Spot Testnet العامة + مؤشر ثقة فني محسوب (SuScore) ===== -->
         <section id="su-opps" class="su-opps" aria-label="الفرص الحية">
-          <div class="su-opps-warn" role="note"><b>⚠️ أسعار Testnet قد تختلف عن السوق الحقيقي</b><span>الأسعار والشموع من Binance Spot Testnet العامة — بيئة اختبار وليست سوقًا حقيقية.</span></div>
-          <div class="su-lat" id="su-lat" aria-label="زمن الاستجابة">
-            <span class="su-lchip su-l-wait" id="su-lat-api" title="من المتصفح إلى الخادم المحلي (/api/health)"><i></i>المتصفح ← الخادم <span class="su-lval num" dir="ltr">…</span></span>
-            <span class="su-lchip su-l-wait" id="su-lat-tn" title="من المتصفح إلى Binance Testnet (/api/v3/time)"><i></i>المتصفح ← Testnet <span class="su-lval num" dir="ltr">…</span></span>
-            <span class="su-lchip su-l-wait" id="su-lat-srv" title="من الخادم إلى Binance Testnet (/api/executive/latency/ping)"><i></i>الخادم ← Testnet <span class="su-lval num" dir="ltr">…</span></span>
-            <span class="su-lat-at">آخر قياس <span id="su-lat-up" class="num" dir="ltr">—</span></span>
-          </div>
-          <div class="su-tf" role="tablist" aria-label="الإطار الزمني">
-            <div class="su-tf-g"><span class="su-tf-cap">قصير الأجل</span><button type="button" class="su-tf-b" role="tab" data-su-tf="15m" aria-selected="false" onclick="suOpps.setTf('15m')"><span>15د</span><b class="su-tf-n num" data-su-tfn="15m">…</b></button><button type="button" class="su-tf-b" role="tab" data-su-tf="1h" aria-selected="false" onclick="suOpps.setTf('1h')"><span>ساعة</span><b class="su-tf-n num" data-su-tfn="1h">…</b></button><button type="button" class="su-tf-b" role="tab" data-su-tf="4h" aria-selected="false" onclick="suOpps.setTf('4h')"><span>4 ساعات</span><b class="su-tf-n num" data-su-tfn="4h">…</b></button></div>
-            <div class="su-tf-g"><span class="su-tf-cap">طويل الأجل</span><button type="button" class="su-tf-b" role="tab" data-su-tf="1d" aria-selected="false" onclick="suOpps.setTf('1d')"><span>يوم</span><b class="su-tf-n num" data-su-tfn="1d">…</b></button><button type="button" class="su-tf-b" role="tab" data-su-tf="1w" aria-selected="false" onclick="suOpps.setTf('1w')"><span>أسبوع</span><b class="su-tf-n num" data-su-tfn="1w">…</b></button><button type="button" class="su-tf-b" role="tab" data-su-tf="1M" aria-selected="false" onclick="suOpps.setTf('1M')"><span>شهر</span><b class="su-tf-n num" data-su-tfn="1M">…</b></button><button type="button" class="su-tf-b" role="tab" data-su-tf="1y" aria-selected="false" onclick="suOpps.setTf('1y')"><span>سنة</span><b class="su-tf-n num" data-su-tfn="1y">…</b></button></div>
+          <div class="su-toolbar">
+            <div class="su-modes" role="tablist" aria-label="أجل الفرصة">
+              <button type="button" class="su-mode active" data-su-grp="short" aria-selected="true" onclick="suOpps.setGrp('short')">قصير الأجل</button>
+              <button type="button" class="su-mode" data-su-grp="long" aria-selected="false" onclick="suOpps.setGrp('long')">طويل الأجل</button>
+            </div>
+            <div class="su-tf" id="su-tf" role="tablist" aria-label="مدة الشمعة"></div>
+            <div class="su-stake is-empty" id="su-stake">يُحسب الاستثمار بعد الشموع</div>
+            <div class="su-ping" id="su-lat" title="زمن ذهاب الخادم إلى Binance Spot Testnet وعودته">
+              <span>بينق</span>
+              <strong class="num" id="su-lat-srv" dir="ltr">…</strong>
+            </div>
           </div>
           <div id="su-opps-body" class="su-opps-body" aria-live="polite"><div class="su-oz"><p>جارٍ جلب الشموع الحية…</p></div></div>
           <div id="su-opps-nav" class="su-opp-pager su-opps-nav hidden" aria-label="التنقل بين الفرص">
@@ -3156,7 +3369,17 @@
             <span id="su-opps-pos" class="num">الفرصة 1 من 1</span>
             <button type="button" class="su-pg-btn" data-su-on="1" onclick="suOpps.step(1)" aria-label="الفرصة التالية"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           </div>
-          <p class="su-opps-note">«مؤشر ثقة فني» محسوب في متصفحك من الشموع الحية: خمسة مقيّمين حتميين (اتجاه، زخم، تدفق حجم، مخاطر، بوابة معايرة PAVA على نفس التاريخ). تظهر الفرصة فقط إذا توافق 2 من 3 مقيّمين اتجاهيين، ولم يعترض مقيّم المخاطر، وبلغت الثقة المعايَرة 55% فأكثر. ليس احتمال ربح مضمونًا ولا نصيحة استثمارية.</p>
+          <section class="su-band su-band-close" aria-label="الأقرب إلى النجاح">
+            <div class="su-band-top">
+              <h3 class="su-band-h">قصير أم طويل؟</h3>
+              <p class="su-band-lead">ما دمت لا تملك أصلًا، الشاشة شراء فقط. البيع يظهر بعد أن تشتري.</p>
+            </div>
+            <div id="su-advice" class="su-advice"></div>
+            <p id="su-study" class="su-opps-note">تُدرس الساعة و4 ساعات واليوم والأسبوع. إن لم يوجد شراء على الساعة يُعرض شراء اليوم أو الأسبوع إن بلغ حد التنفيذ.</p>
+            <div id="su-close" class="su-pairs"></div>
+          </section>
+          <div id="su-toast" class="su-toast hidden" role="status" aria-live="assertive"></div>
+          <p class="su-opps-note">أربع حالات فقط: الأعلى إصابة على هذا الإطار، عملتان في كل سطر، ومع كل واحدة شموعها. الباقي لا يُعرض.</p>
           <div class="su-ref"><b>أصول مرجعية</b> NVDA • AAPL • TSLA • الذهب (XAU) <span class="su-ref-tag">للعرض فقط — لا يُنفَّذ</span><span class="su-ref-why">لا توجد شموع حية لها على Binance Spot Testnet، لذلك لا تُعرض لها أي ثقة.</span></div>
         </section>
         <div class="opp-horizon" role="group" aria-label="الأفق الزمني">
@@ -3671,11 +3894,24 @@
          التبويب 5 (الجديد): تفاصيل صفقات اليوم + المشتراة والمباعة + الدخل والمستثمر + استثمار الـ 20% للبوتات
          ================================================================ -->
     <main id="sec-daily" class="holo-prism hidden">
-      <div class="su-daily-links"><button type="button" class="su-btn-ghost" onclick="su.go('ledger')">📜 سجل الأوامر</button></div>
+      <section id="su-mybook" class="su-mybook" aria-label="محفظتي">
+        <h2>محفظتك</h2>
+        <div class="su-mybook-grid">
+          <div><span>النقد</span><b id="mb-cash" class="num" dir="ltr">1,000</b></div>
+          <div><span>المستثمر</span><b id="mb-in" class="num" dir="ltr">0</b></div>
+          <div><span>الربح المتوقع</span><b id="mb-ex" class="num su-pos" dir="ltr">+0.00</b></div>
+          <div><span>النقد بعد هذا الجزء</span><b id="mb-left" class="num" dir="ltr">1,000</b></div>
+        </div>
+        <div id="mb-lines" class="su-mybook-lines">لم تشترِ بعد. أول شراء بعشرة دولارات ينقص النقد، ويثبت المبلغ المستثمر، ويُظهر الربح المتوقع.</div>
+      </section>
+      <div class="su-daily-links">
+        <button type="button" class="su-btn-ghost" onclick="su.go('ledger')">📜 سجل الأوامر</button>
+        <button type="button" class="su-btn-ghost" onclick="document.getElementById('sec-daily').classList.toggle('su-show-sim')">محاكاة الوكلاء — ليست محفظتك</button>
+      </div>
       <div id="server-portfolio-strip" class="holo-chamber" style="margin-bottom:8px;font-size:12.5px;">النقد المتاح والمحجوز يظهران بعد الاتصال بالخادم.</div>
       <div class="row-between" style="margin-bottom:8px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:15px;color:var(--pri);">📊 سجل وتفاصيل صفقات اليوم واستثمارات الـ 20% للبوتات</strong>
+          <strong style="font-size:15px;color:var(--pri);">محاكاة داخلية للوكلاء — ليست رصيدك</strong>
           <span class="hex-shield num" style="color:var(--ok);border-color:var(--ok);">تحديث فوري مع كل عملية شراء أو بيع ✓</span>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -3766,7 +4002,47 @@
     <!-- ================================================================
          الصفحة 6: المدير المالي الشخصي ومعماري الثروة ومسار الـ 1T$ (كافة الإضافات دون أي نقص!)
          ================================================================ -->
+    <main id="sec-talk" class="holo-prism hidden">
+      <section class="su-mybook" aria-label="نقاش">
+        <h2>ناقش ترليورين</h2>
+        <p class="su-mybook-lines">اسأل عن الصفقة الحالية، المبلغ، أو الوقت الأنسب. الجواب من الوكيل المتصل، أو من المحرك المحلي إذا لم يُربط مفتاح.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <input id="su-ask-inp" class="holo-inp" style="flex:1;min-width:220px;padding:12px 14px;font-size:15px;" placeholder="مثال: هل ساعة أفضل من ساعتين على البيتكوين الآن؟" />
+          <button type="button" class="btn-3d btn-3d-gold" onclick="ui.askConnectedAiAgentUI()">اسأل</button>
+          <button type="button" class="btn-3d" onclick="ui.toggleMicTalk()">🎙️ تحدث</button>
+        </div>
+        <div id="su-ask-reply" class="su-mybook-lines">بانتظار سؤالك.</div>
+        <div class="su-tasks" aria-label="أقسام كانت مخفية">
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.go('boardroom')">الوكلاء</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.go('ledger')">السجل</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.go('stocks')">الأسهم</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.go('testnet14')">المعايرة</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.go('charts3d')">مدار 3D</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.go('settings')">الإعدادات</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.openExecMode('advanced')">الشارت المتقدم</button>
+          <button type="button" class="btn-3d btn-3d-sm" onclick="su.closeMenu();ui.openNextHourBriefModal()">قرارات الساعة</button>
+        </div>
+      </section>
+    </main>
+
     <main id="sec-cfo" class="holo-prism hidden">
+      <section class="su-mybook" aria-label="أرقامك">
+        <h2>أرقامك الآن</h2>
+        <div class="su-mybook-grid">
+          <div><span>النقد</span><b id="cfo-now-cash" class="num" dir="ltr">1,000</b></div>
+          <div><span>المستثمر</span><b id="cfo-now-in" class="num" dir="ltr">0</b></div>
+          <div><span>الربح المتوقع</span><b id="cfo-now-ex" class="num su-pos" dir="ltr">+0.00</b></div>
+          <div><span>النقد بعد هذا الجزء</span><b id="cfo-now-left" class="num" dir="ltr">1,000</b></div>
+        </div>
+        <div id="cfo-now-lines" class="su-mybook-lines">هذه محفظة التداول. التوزيع بالريال تحتها أداة تخطيط، وليست رصيد المنصة.</div>
+      </section>
+      <section class="cfo-market-board" aria-label="السوق">
+        <div class="row-between">
+          <strong>السوق الآن — اختر الزوج</strong>
+          <span class="muted">كل الأسعار ظاهرة. الإطار الأخضر يعني أن البوابة أهّلت الصفقة، والباقي معروض لتختار بنفسك.</span>
+        </div>
+        <div id="cfo-market" class="su-mkt"></div>
+      </section>
       <!-- 1. متتبع رحلة التريليون دولار اللوغاريتمي ($1,000,000,000,000) ومحاكي الـ CAGR -->
       <div class="holo-chamber" style="margin-bottom:8px;">
         <div class="row-between" style="flex-wrap:wrap;gap:6px;">
@@ -3805,12 +4081,12 @@
       <div class="cfo-top-kpis">
         <div class="holo-chamber">
           <div class="muted">💼 إجمالي حقوق الملكية</div>
-          <div id="cfo-kpi-eq" class="num-3d" style="font-size:16.5px;">$1,004,850.00</div>
-          <div class="muted" style="font-size:10px;">رأس المال الأولي: $1,000,000</div>
+          <div id="cfo-kpi-eq" class="num-3d" style="font-size:16.5px;">$1,000.00</div>
+          <div class="muted" style="font-size:10px;">رأس المال الحالي في المنصة</div>
         </div>
         <div class="holo-chamber">
           <div class="muted">💧 السيولة النقدية المتاحة</div>
-          <div id="cfo-kpi-cash" class="num-3d-cyan" style="font-size:16.5px;">$848,210.00</div>
+          <div id="cfo-kpi-cash" class="num-3d-cyan" style="font-size:16.5px;">$1,000.00</div>
           <div id="cfo-kpi-cash-pct" class="muted" style="font-size:10px;">احتياطي سيولة 84.4%</div>
         </div>
         <div class="holo-chamber">
@@ -4176,6 +4452,7 @@
   <nav id="su-bottomnav" class="su-bottomnav hidden" aria-label="التنقل السفلي">
     <button type="button" class="su-bn active" data-su-tab="elite90" onclick="su.go('elite90')"><span aria-hidden="true">📈</span><span>الفرص</span></button>
     <button type="button" class="su-bn" data-su-tab="daily" onclick="su.go('daily')"><span aria-hidden="true">👛</span><span>محفظتي</span></button>
+    <button type="button" class="su-bn" data-su-tab="talk" onclick="su.go('talk')"><span aria-hidden="true">💬</span><span>نقاش</span></button>
     <button type="button" class="su-bn" data-su-tab="cfo" onclick="su.go('cfo')"><span aria-hidden="true">💼</span><span>المدير المالي</span></button>
     <button type="button" class="su-bn su-tab-adv" data-su-adv="1" onclick="su.toggleMenu(event)"><span aria-hidden="true">⋯</span><span>متقدم</span></button>
   </nav>
@@ -4702,8 +4979,8 @@
       orbitHorizon: '24h',
       orbYaw: 0.5,
       auto20Enabled: true,
-      dayStartEquity: 0.00,
-      equity: 0.00,
+      dayStartEquity: 30.00,
+      equity: 30.00,
       highWaterMark: 0.00,
       netProfit: 0.00,
       deflatedSharpe: 0.00,
@@ -5415,7 +5692,7 @@
           return;
         }
         state.activeTab = id;
-        const allTabs = ['elite90', 'charts3d', 'stocks', 'testnet14', 'boardroom', 'daily', 'ledger', 'cfo', 'settings'];
+        const allTabs = ['elite90', 'charts3d', 'stocks', 'testnet14', 'boardroom', 'daily', 'ledger', 'cfo', 'settings', 'talk'];
         allTabs.forEach((k) => {
           document.getElementById('sec-' + k)?.classList.toggle('hidden', k !== id);
         });
@@ -5578,6 +5855,19 @@
         const elDayRealSub = document.getElementById('kpi-daily-realized-sub');
         if (elDayRealSub) {
           elDayRealSub.innerHTML = `<span class="num">${todayList.length} صفقة اليوم</span><span>•</span><span class="num ${dailyRoiPct >= 0 ? 'text-ok' : 'text-err'}">${dailyRoiPct >= 0 ? '+' : ''}${dailyRoiPct.toFixed(2)}%</span>`;
+        }
+
+        if (state.paperWallet) {
+          const w = state.paperWallet;
+          const signed = (n) => (Number(n) >= 0 ? '+' : '-') + '$' + Math.abs(Number(n) || 0).toFixed(2);
+          if (elEq) elEq.textContent = '$' + Number(w.totalUsd || 0).toFixed(2);
+          const ribbon = document.getElementById('ribbon-cur-eq'); if (ribbon) ribbon.textContent = '$' + Number(w.totalUsd || 0).toFixed(2);
+          if (elProf) elProf.textContent = signed(w.realizedPnlUsd);
+          if (elPnlPct) elPnlPct.textContent = signed(((Number(w.dayNetUsd) || 0) / Math.max(1, Number(w.dayStartUsd) || 30)) * 100).replace('$', '') + '%';
+          if (elBots) elBots.textContent = 'ربح مفتوح: $' + Number(w.openPnlUsd || 0).toFixed(2);
+          if (elAvail) elAvail.textContent = Number(w.cashUsd || 0).toFixed(2) + ' USDT';
+          if (elDayInv) elDayInv.textContent = '$' + Number(w.investedUsd || 0).toFixed(2);
+          if (elDayReal) elDayReal.textContent = signed(w.dayNetUsd);
         }
       },
 
@@ -5938,14 +6228,18 @@
       async syncServerState() {
         try {
           const resp = await fetch('/api/trading/portfolio', { credentials: 'include' });
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          if (!resp.ok) throw new Error((resp.status === 401 || resp.status === 403 || resp.status === 503 ? 'AUTH ' : 'HTTP ') + resp.status);
           const data = await resp.json();
           state.backendConnected = true;
+          state.executionBlockReason = '';
           state.serverPositions = Array.isArray(data.positions) ? data.positions : [];
           state.serverAlerts = Array.isArray(data.alerts) ? data.alerts : [];
           const b = data.budget || {};
           state.serverBudget = b;
-          state.equity = Number(b.available_usd || 0);
+          var cash = Number(b.available_usd || 0);
+          state.exchangeCash = cash;
+          state.paperTrial = !b.live_armed && cash <= 0;
+          state.equity = state.paperTrial ? 1000 : cash;
           const badge = document.getElementById('env-mode-badge');
           if (badge) badge.textContent = (b.live_armed ? 'LIVE' : (state.tradingMode || 'TEST'));
           const holdings = {};
@@ -5956,9 +6250,15 @@
             const ordJson = await ordResp.json();
             state.serverOrders = Array.isArray(ordJson.orders) ? ordJson.orders : [];
           }
+          this.applyOrdersToVerdict();
+          if (window.suPaintBook) window.suPaintBook();
+          if (window.suRefreshOpps) window.suRefreshOpps();
         } catch (err) {
           state.backendConnected = false;
-          state.executionBlockReason = 'الخادم غير متصل: ' + (err && err.message ? err.message : 'تعذر الاتصال');
+          const syncMsg = err && err.message ? err.message : '';
+          state.executionBlockReason = syncMsg.indexOf('AUTH') === 0
+            ? 'الخادم يعمل. جلسة التنفيذ غير مفتوحة، لذلك لن يُرسل أمر.'
+            : ('الخادم غير متصل: ' + (syncMsg || 'تعذر الاتصال'));
           const badge = document.getElementById('env-mode-badge');
           if (badge) badge.textContent = 'غير متصل';
         }
@@ -6007,15 +6307,83 @@
         this.toast(resp.ok ? 'تم تفعيل LIVE بالبصمة' : ('مرفوض ' + resp.status + ': ' + (data.detail || 'البصمة غير مرتبطة بغرض LIVE_ARM')), resp.ok ? 'var(--ok)' : 'var(--hot)');
       },
 
+      async ensureCsrf() {
+        try {
+          const r = await fetch('/api/auth/session/status', { credentials: 'include', cache: 'no-store' });
+          const j = r.ok ? await r.json() : {};
+          state.csrfToken = j && j.csrfToken ? j.csrfToken : '';
+          return state.csrfToken;
+        } catch (_) {
+          return state.csrfToken || '';
+        }
+      },
+
+      _plainTrade(side, status, detail) {
+        const buy = side === 'BUY';
+        const name = buy ? 'الشراء' : 'البيع';
+        const extra = detail ? (' ' + detail) : '';
+        const map = {
+          FILLED: ['is-yes', 'تم ' + name + '.' + extra],
+          PARTIALLY_FILLED: ['is-wait', 'تم جزء من ' + name + ' فقط، ولم يكتمل.' + extra],
+          REJECTED: ['is-no', 'لم يتم ' + name + '.' + extra],
+          CANCELED: ['is-no', 'لم يتم ' + name + '. أُلغي الأمر.' + extra],
+          EXPIRED: ['is-no', 'لم يتم ' + name + '. انتهت صلاحية الأمر.' + extra],
+          SENDING: ['is-wait', name + ' لم يكتمل. الإرسال جارٍ.'],
+          NEW: ['is-wait', name + ' لم يكتمل. الأمر عند المنصة ولم يُنفَّذ.'],
+          CREATED: ['is-wait', name + ' لم يكتمل. الأمر سُجّل ولم يُنفَّذ.'],
+          UNKNOWN: ['is-wait', 'نتيجة ' + name + ' غير مؤكدة. لا تُعد الإرسال.'],
+          BLOCKED: ['is-no', 'لم يتم ' + name + '.' + extra]
+        };
+        const pair = map[status] || ['is-no', 'لم يتم ' + name + '.' + extra];
+        return { cls: pair[0], text: pair[1], at: Date.now(), local: true };
+      },
+
+      noteTrade(side, status, detail) {
+        const slot = side === 'BUY' ? 'buy' : 'sell';
+        state.verdict = state.verdict || {};
+        state.verdict[slot] = this._plainTrade(side, status, detail);
+        const dealKey = Object.keys(state.orderStatusByDeal || {}).pop();
+        if (dealKey && side === 'BUY') state.orderStatusByDeal[dealKey] = { label: state.verdict.buy.text, status: status };
+        if (window.suPaintBook) window.suPaintBook();
+        if (status !== 'SENDING') this.toast(state.verdict[slot].text, state.verdict[slot].cls === 'is-yes' ? 'var(--ok)' : 'var(--hot)');
+      },
+
+      applyOrdersToVerdict() {
+        const orders = state.serverOrders || [];
+        const held = (state.serverPositions || []).some((p) => Number(p.qty) > 0);
+        const last = (side) => {
+          const rows = orders.filter((o) => o.side === side);
+          return rows.length ? rows[rows.length - 1] : null;
+        };
+        const fresh = (slot) => slot && slot.local && slot.at && (Date.now() - slot.at < 20000);
+        state.verdict = state.verdict || {};
+        const b = last('BUY');
+        const s = last('SELL');
+        if (b && !fresh(state.verdict.buy)) {
+          state.verdict.buy = this._plainTrade('BUY', b.status, (b.symbol || '') + (Number(b.executed_qty) > 0 ? (' • كمية ' + b.executed_qty) : ''));
+          state.verdict.buy.local = false;
+        } else if (!b && !state.verdict.buy) {
+          state.verdict.buy = { cls: 'is-no', text: 'لم يتم الشراء. لم يُرسل أمر.', local: false };
+        }
+        if (s && !fresh(state.verdict.sell)) {
+          state.verdict.sell = this._plainTrade('SELL', s.status, s.symbol || '');
+          state.verdict.sell.local = false;
+        } else if (!s && !fresh(state.verdict.sell)) {
+          state.verdict.sell = held
+            ? { cls: 'is-wait', text: 'لم يتم البيع. الأصل موجود، ولم يُرسل بيع.', local: false }
+            : { cls: 'is-no', text: 'لم يتم البيع. لا أصل في المحفظة.', local: false };
+        }
+      },
+
       async executeEliteDeal(dealId, chosenSide, positionIdOverride) {
         if (!state.backendConnected || location.hostname.endsWith('github.io')) {
           sfx.sellSuccess();
-          this.toast('⚠️ التنفيذ معطّل: ' + (state.executionBlockReason || 'الخادم غير متصل.'), 'var(--hot)');
+          this.noteTrade(chosenSide === 'SELL' ? 'SELL' : 'BUY', 'BLOCKED', state.executionBlockReason || 'الخادم غير متصل، لذلك لم يُرسل الأمر.');
           return;
         }
         if (state.killSwitch) {
           sfx.sellSuccess();
-          this.toast('🛑 زر الطوارئ مفعّل — قم بفك الإيقاف أولاً.', 'var(--hot)');
+          this.noteTrade(chosenSide === 'SELL' ? 'SELL' : 'BUY', 'BLOCKED', 'زر الطوارئ مفعّل.');
           return;
         }
         let bodyPayload;
@@ -6034,12 +6402,13 @@
             opportunity_id: d.id,
             quote_usd: quoteUsd
           };
-          state.orderStatusByDeal[d.id] = { label: 'جارٍ التحقق', status: 'SENDING' };
+          state.orderStatusByDeal[d.id] = { label: 'الشراء لم يكتمل. الإرسال جارٍ.', status: 'SENDING' };
+          this.noteTrade('BUY', 'SENDING');
         } else {
           const pos = (state.serverPositions || []).find((p) => (positionIdOverride ? p.position_id === positionIdOverride : p.symbol === dealId)) || null;
           if (!pos || Number(pos.qty) <= 0) {
             sfx.sellSuccess();
-            this.toast('🚫 لا يوجد مركز مفتوح على الخادم للبيع.', 'var(--hot)');
+            this.noteTrade('SELL', 'BLOCKED', 'لا أصل مفتوح على الخادم.');
             return;
           }
           sym = pos.symbol;
@@ -6055,9 +6424,16 @@
         }
 
         try {
+          const csrf = await this.ensureCsrf();
+          if (!csrf) {
+            if (chosenSide === 'BUY') delete state.orderStatusByDeal[dealId];
+            sfx.sellSuccess();
+            this.noteTrade(chosenSide, 'BLOCKED', 'لا توجد جلسة. اخرج ثم ادخل من جديد.');
+            return;
+          }
           const resp = await fetch('/api/orders', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
             credentials: 'include',
             body: JSON.stringify(bodyPayload)
           });
@@ -6065,26 +6441,35 @@
           if (!resp.ok) {
             if (chosenSide === 'BUY') delete state.orderStatusByDeal[dealId];
             sfx.sellSuccess();
-            this.toast('❌ رفض الخادم الأمر: ' + (jr.detail || resp.status), 'var(--hot)');
+            this.noteTrade(chosenSide, 'REJECTED', String(jr.detail || resp.status));
             return;
           }
           const ord = jr.order || {};
           const stResp = await fetch('/api/orders/' + encodeURIComponent(ord.request_id), { credentials: 'include' });
           const stData = stResp.ok ? await stResp.json() : { order: ord };
           const finalOrd = stData.order || ord;
-          if (chosenSide === 'BUY') {
-            if (finalOrd.status === 'FILLED' || finalOrd.status === 'PARTIALLY_FILLED') {
-              state.orderStatusByDeal[dealId] = { label: 'عرض المركز', status: finalOrd.status, requestId: finalOrd.request_id };
-            } else {
-              state.orderStatusByDeal[dealId] = { label: 'جارٍ التحقق', status: finalOrd.status, requestId: finalOrd.request_id };
-            }
+          const done = finalOrd.status === 'FILLED' || finalOrd.status === 'PARTIALLY_FILLED';
+          this.noteTrade(chosenSide, finalOrd.status || 'UNKNOWN', sym + (finalOrd.binance_order_id ? '' : ' • بلا رقم تنفيذ من المنصة'));
+          if (chosenSide === 'BUY' && done) {
+            var quoteNow = Number(bodyPayload.quote_usd || 0);
+            var liveSlice = window.suLiveSlice || {};
+            state.localFills = state.localFills || [];
+            state.localFills.push({
+              sym: sym,
+              quote: quoteNow,
+              profit: liveSlice.sym === sym ? liveSlice.profit : null,
+              pct: liveSlice.pct,
+              status: finalOrd.status,
+              tf: liveSlice.tf || ''
+            });
+            state.equity = Math.max(0, Number(state.equity || 0) - quoteNow);
+            if (window.suPaintBook) window.suPaintBook();
           }
           await this.syncServerState();
           this.refreshKpis();
           this.renderElite90Page();
         } catch (err) {
-          if (chosenSide === 'BUY') state.orderStatusByDeal[dealId] = { label: 'جارٍ التحقق', status: 'UNKNOWN' };
-          this.toast('⏳ انقطع الاتصال أثناء الإرسال — جارٍ التحقق (لا إعادة إرسال)', 'var(--gold)');
+          this.noteTrade(chosenSide, 'UNKNOWN', 'انقطع الاتصال. لا تُعد الإرسال حتى يظهر تم أو لم يتم.');
         }
       },
 
@@ -8278,7 +8663,17 @@
       // بوابة تسجيل الدخول السيادية (البصمة الحيوية + كلمة السر المعتمدة)
       // =====================================================================
       syncLoginGateUI() {
-        const hasPass = !!safeStore.get('htb_custom_pass_hash');
+        const hasPass = !!safeStore.get('htb_custom_pass_hash') || safeStore.get('htb_server_pass') === '1';
+        if (!this._passStatusAsked && location.origin && location.origin !== 'null') {
+          this._passStatusAsked = true;
+          fetch('/api/executive/auth/password-status').then((r) => (r.ok ? r.json() : null)).then((j) => {
+            if (j && j.approved) {
+              safeStore.set('htb_server_pass', '1');
+              if (!safeStore.get('htb_custom_pass_hash')) state.gatePassMode = 'login';
+              this.syncLoginGateUI();
+            }
+          }).catch(() => {});
+        }
         const mode = state.gatePassMode || (hasPass ? 'login' : 'setup');
         state.gatePassMode = mode;
         document.getElementById('gate-setup-panel')?.classList.toggle('hidden', mode !== 'setup');
@@ -8397,11 +8792,6 @@
         const savedHash = safeStore.get('htb_custom_pass_hash');
         const entered = (document.getElementById('gate-login-pass')?.value || '').trim();
         const email = (document.getElementById('gate-admin-id')?.value || 'majed@trillionaire.sa').trim();
-        if (!savedHash) {
-          this.setGatePassMode('setup');
-          this.toast('ℹ️ اعتمد كلمة السر التي تريدها أولاً ليتم تفعيلها لحسابك', 'var(--pri)');
-          return;
-        }
         if (!entered) {
           this.toast('⚠️ يرجى إدخال كلمة السر المعتمدة', 'var(--hot)');
           return;
@@ -8415,7 +8805,10 @@
             });
             if (r.ok) {
               const j = await r.json();
-              if (j.verified === true) verified = true;
+              if (j.verified === true) {
+                verified = true;
+                safeStore.set('htb_server_pass', '1');
+              }
             }
           }
         } catch (_) {}
@@ -8684,11 +9077,12 @@
 
       renderCfoPage() {
         // 1. حساب التقدم اللوغاريتمي ومسار الـ 1T$
-        const eq = Math.max(100000, state.equity);
-        const logPct = Math.max(1, Math.min(100, ((Math.log10(eq) - 5) / (12 - 5)) * 100));
+        const eq = Math.max(1, Number(state.equity) || 1);
+        const logPct = Math.max(0.1, Math.min(100, (Math.log10(eq) / 12) * 100));
         const cagr = Math.max(0.05, (state.cfoCagrPct || 65) / 100);
         const yrs = eq >= 1e12 ? 0 : Math.log(1e12 / eq) / Math.log(1 + cagr);
-        const incPct = ((state.equity - 1000000) / 1000000) * 100;
+        const base = Math.max(1, Number(state.dayStartEquity) || eq);
+        const incPct = ((eq - base) / base) * 100;
 
         const elLog = document.getElementById('cfo-log-pct');
         if (elLog) elLog.textContent = `${logPct.toFixed(2)}%`;
@@ -9615,8 +10009,9 @@
       },
 
       async askConnectedAiAgentUI() {
-        const inp = document.getElementById('ai-agent-ask-inp');
-        const box = document.getElementById('ai-agent-reply-box');
+        const talkOn = document.getElementById('sec-talk') && !document.getElementById('sec-talk').classList.contains('hidden');
+        const inp = document.getElementById(talkOn ? 'su-ask-inp' : 'ai-agent-ask-inp') || document.getElementById('su-ask-inp') || document.getElementById('ai-agent-ask-inp');
+        const box = document.getElementById(talkOn ? 'su-ask-reply' : 'ai-agent-reply-box') || document.getElementById('su-ask-reply') || document.getElementById('ai-agent-reply-box');
         const prompt = (inp?.value || '').trim();
         if (!prompt || !box) { this.toast('⚠️ اكتب سؤالك للوكيل أولاً', 'var(--pri)'); return; }
         box.classList.remove('hidden');
@@ -10468,7 +10863,7 @@
     var html = document.documentElement;
     var LS_TOUR = 'su_tour_done_v1';
     var LS_FULL = 'su_full_ui_v1';
-    var PRIMARY = ['elite90', 'daily', 'cfo'];
+    var PRIMARY = ['elite90', 'daily', 'cfo', 'talk'];
     var ls = {
       get: function (k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
       set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} }
@@ -10489,6 +10884,7 @@
       var isPrimary = PRIMARY.indexOf(id) !== -1;
       document.querySelectorAll('[data-su-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-su-tab') === id); });
       document.querySelectorAll('[data-su-adv]').forEach(function (b) { b.classList.toggle('active', !isPrimary); });
+      paintPath();
     }
 
     // ---------- الجولة التعريفية ----------
@@ -10588,9 +10984,11 @@
       if (bal) {
         var raw = ($('tp-free-cash') && $('tp-free-cash').textContent) || '';
         var num = raw.replace(/[^\d.,\-]/g, '');
-        if (!num && s && Number.isFinite(Number(s.equity))) num = Math.max(0, Math.round(Number(s.equity))).toLocaleString('en-US');
+        if (s && Number.isFinite(Number(s.equity))) num = Math.max(0, Math.round(Number(s.equity))).toLocaleString('en-US');
         bal.textContent = num || '0';
       }
+      var balLbl = $('su-balance-lbl');
+      if (balLbl) balLbl.textContent = (s && s.paperTrial === false && Number(s.exchangeCash) > 0) ? 'الرصيد المتاح' : 'رصيد تجريبي';
       var pnl = $('su-pnl');
       if (pnl) {
         var pv = (($('kpi-daily-realized') && $('kpi-daily-realized').textContent) || '+$0.00').trim();
@@ -10613,9 +11011,136 @@
       var banner = $('su-demo-banner'); if (banner) banner.classList.toggle('su-show', !live);
       var pill = $('su-mode-pill');
       if (pill) { pill.textContent = live ? 'حقيقي' : 'تجريبي'; pill.classList.toggle('su-live', live); }
+      paintBook();
     }
+    function money(n) {
+      var x = Number(n);
+      if (!isFinite(x)) x = 0;
+      return x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function paintBook() {
+      var s = getState() || {};
+      var cash = Number(s.equity);
+      if (!isFinite(cash)) cash = 1000;
+      var reserved = Number((s.serverBudget || {}).reserved_usd || 0);
+      var investedPos = 0;
+      var lines = [];
+      (s.serverPositions || []).forEach(function (p) {
+        var q = Number(p.qty || 0), c = Number(p.avg_cost || 0);
+        if (q <= 0) return;
+        var cost = c > 0 ? q * c : 0;
+        investedPos += cost;
+        lines.push(String(p.symbol || '') + ' • كمية ' + q + (cost ? (' • تكلفة ' + money(cost)) : ''));
+      });
+      var fills = (s.localFills || []).filter(function (f) { return f && (f.status === 'FILLED' || f.status === 'PARTIALLY_FILLED'); });
+      var expect = 0;
+      fills.forEach(function (f) { if (f.profit != null) expect += Number(f.profit) || 0; });
+      var invested = investedPos;
+      if (!investedPos) fills.forEach(function (f) { invested += Number(f.quote || 0); });
+      if (!lines.length && fills.length) {
+        fills.forEach(function (f) {
+          lines.push((f.sym || 'صفقة') + ' • جزء ' + money(f.quote) + (f.profit != null ? (' • متوقع +' + money(f.profit)) : '') + (f.tf ? (' • ' + f.tf) : '') + (f.status ? (' • ' + f.status) : ''));
+        });
+      }
+      var slice = window.suLiveSlice;
+      var note = '';
+      if (invested < 1 && slice && slice.profit != null) {
+        expect = Number(slice.profit) || 0;
+        note = 'لم يُشترَ بعد. المقترح ' + Math.round(Number(slice.ticket) || 0) + ' USDT على ' + (slice.ar || slice.sym || '') + '، والربح المتوقع +' + money(expect) + '.' + (reserved > 0 ? (' يوجد حجز ' + money(reserved) + ' لأمر لم يكتمل، ولا يُحسب مستثمرًا.') : '');
+      } else if (!lines.length) {
+        note = 'لم تشترِ بعد. أول شراء بعشرة دولارات ينقص النقد ويظهر هنا.';
+      } else {
+        note = lines.join(' — ');
+      }
+      var ticket = slice ? Number(slice.ticket) || 0 : 10;
+      var left = Math.max(0, cash - (invested > 0 ? 0 : ticket));
+      var set = function (id, text) { var el = $(id); if (el) el.textContent = text; };
+      set('su-balance', Math.max(0, Math.round(cash)).toLocaleString('en-US'));
+      set('su-invested', money(invested));
+      set('su-expect', (expect >= 0 ? '+' : '') + money(expect));
+      set('mb-cash', money(cash));
+      set('mb-in', money(invested));
+      set('mb-ex', (expect >= 0 ? '+' : '') + money(expect));
+      set('mb-left', money(left));
+      set('mb-lines', note);
+      set('cfo-now-cash', money(cash));
+      set('cfo-now-in', money(invested));
+      set('cfo-now-ex', (expect >= 0 ? '+' : '') + money(expect));
+      set('cfo-now-left', money(left));
+      set('cfo-now-lines', note);
+      var verdict = s.verdict || {};
+      var buy = verdict.buy || { cls: 'is-no', text: 'لم يتم الشراء. لم يُرسل أمر بعد.' };
+      var sell = verdict.sell || { cls: 'is-no', text: heldLine(s) };
+      paintSlot('su-v-buy', buy);
+      paintSlot('su-v-sell', sell);
+      paintPath();
+    }
+    function paintPath() {
+      var s = getState() || {};
+      var tab = s.activeTab || 'elite90';
+      var v = s.verdict || {};
+      var buyCls = v.buy && v.buy.cls;
+      var sellCls = v.sell && v.sell.cls;
+      var held = (s.serverPositions || []).some(function (p) { return Number(p.qty) > 0; });
+      var slice = window.suLiveSlice;
+      var step = 2;
+      var now = 'أنت الآن عند اختيار الوقت. غيّر المدة وراجع الصفقة. الشراء لا يتم إلا بالزر.';
+      if (!s.authenticated) {
+        step = 1;
+        now = 'أنت عند الدخول. بعد فتح الحساب يبدأ مسار الصفقة من اختيار الوقت.';
+      } else if (sellCls === 'is-yes') {
+        step = 6;
+        now = 'تم البيع. هذه الصفقة أُغلقت. اختر وقتًا جديدًا إن أردت صفقة أخرى.';
+      } else if (sellCls === 'is-wait' && held) {
+        step = 6;
+        now = 'أنت عند البيع. الأصل موجود ولم يُرسل بيع بعد.';
+      } else if (held || buyCls === 'is-yes') {
+        step = 5;
+        now = 'تم الشراء. أنت في المحفظة. البيع هو الخطوة التالية عندما تقرر.';
+      } else if (slice && slice.qualifies && slice.sym) {
+        step = 4;
+        now = 'فرصة شراء معروضة أمامك: ' + (slice.ar || slice.sym) + ' على «' + (slice.tf || 'هذا الوقت') + '». الشراء يبدأ فقط إذا ضغطت «اشترِ الجزء» وقبل الخادم.';
+      } else if (tab === 'daily' || tab === 'cfo') {
+        step = 5;
+        now = tab === 'cfo'
+          ? 'أنت في المدير المالي. لم يُعرض شراء، ولم يتم شراء.'
+          : 'أنت في المحفظة. لا توجد فرصة شراء معروضة، لذلك لا يوجد شيء اشتريته.';
+      } else if (tab === 'talk') {
+        step = 3;
+        now = 'أنت تناقش الوكيل. هذا ليس شراءً. الشراء ينتظر حتى يعرض الوكلاء فرصة وزر «اشترِ الجزء».';
+      } else if (slice && slice.sym) {
+        step = 3;
+        now = 'تراجع ' + (slice.ar || slice.sym) + ' على «' + (slice.tf || 'هذا الوقت') + '». الوكلاء لم يقترحوا شراءً قابلًا للتنفيذ، لذلك لا يوجد شراء الآن.';
+      } else {
+        step = 3;
+        now = 'الوكلاء لم يعرضوا فرصة شراء. لا يمكن الشراء قبل أن تظهر البطاقة وزر «اشترِ الجزء».';
+      }
+      var page = { elite90: 'الفرص', daily: 'المحفظة', talk: 'النقاش', cfo: 'المدير المالي', ledger: 'السجل', boardroom: 'الوكلاء', settings: 'الإعدادات', stocks: 'الأسهم', testnet14: 'المعايرة', charts3d: 'المدار' }[tab];
+      if (page && s.authenticated) now = 'الصفحة: ' + page + '. ' + now;
+      document.querySelectorAll('#su-path li').forEach(function (li) {
+        var n = Number(li.getAttribute('data-step'));
+        li.classList.toggle('is-done', n < step);
+        li.classList.toggle('is-now', n === step);
+      });
+      var line = document.getElementById('su-path-now');
+      if (line) line.textContent = now;
+    }
+    function heldLine(s) {
+      var n = (s.serverPositions || []).filter(function (p) { return Number(p.qty) > 0; }).length;
+      return n ? 'لم يتم البيع. الأصل موجود، ولم يُرسل بيع.' : 'لم يتم البيع. لا أصل في المحفظة.';
+    }
+    function paintSlot(id, slot) {
+      var el = $(id); if (!el) return;
+      el.className = 'su-v ' + (slot.cls || 'is-no');
+      var span = el.querySelector('span'); if (span) span.textContent = slot.text || '';
+    }
+    window.suPaintBook = paintBook;
 
     var su = {
+      goPath: function (n) {
+        if (n >= 5) this.go('daily');
+        else this.go('elite90');
+      },
       go: function (id) {
         closeMenu();
         var u = getUi(); if (!u) return;
@@ -10689,7 +11214,6 @@
         var bn = $('su-bottomnav'); if (bn) bn.classList.remove('hidden');
         var s = getState(); syncTabs((s && s.activeTab) || 'elite90');
         syncTopbar();
-        if (ls.get(LS_TOUR) !== '1' && html.classList.contains('su-on')) setTimeout(su.openTour, 650);
         return r;
       };
       var origLock = u0.lockCockpit;
@@ -11319,13 +11843,23 @@
     ];
     // interval: فاصل Binance • need: أقل عدد شموع لحساب أمين
     var TFS = {
-      '15m': { iv: '15m', ar: '15 دقيقة', grp: 'short' }, '1h': { iv: '1h', ar: 'ساعة', grp: 'short' },
-      '4h': { iv: '4h', ar: '4 ساعات', grp: 'short' }, '1d': { iv: '1d', ar: 'يوم', grp: 'long' },
-      '1w': { iv: '1w', ar: 'أسبوع', grp: 'long' }, '1M': { iv: '1M', ar: 'شهر', grp: 'long' },
-      '1y': { iv: '1M', ar: 'سنة', grp: 'long', need: 40 }
+      '15m': { iv: '15m', fold: 1, ar: '15 د', grp: 'short' },
+      '1h': { iv: '1h', fold: 1, ar: 'ساعة', grp: 'short' },
+      '90m': { iv: '30m', fold: 3, ar: 'ساعة ونص', grp: 'short' },
+      '2h': { iv: '2h', fold: 1, ar: 'ساعتان', grp: 'short' },
+      '3h': { iv: '1h', fold: 3, ar: '3 ساعات', grp: 'short' },
+      '4h': { iv: '4h', fold: 1, ar: '4 ساعات', grp: 'short' },
+      '6h': { iv: '6h', fold: 1, ar: '6 ساعات', grp: 'short' },
+      '23h': { iv: '1h', fold: 23, ar: '23 ساعة', grp: 'short' },
+      '1d': { iv: '1d', fold: 1, ar: 'يوم', grp: 'long' },
+      '1w': { iv: '1w', fold: 1, ar: 'أسبوع', grp: 'long' },
+      '1M': { iv: '1M', fold: 1, ar: 'شهر', grp: 'long' },
+      '3M': { iv: '1M', fold: 3, ar: 'ربع سنة', grp: 'long' },
+      '6M': { iv: '1M', fold: 6, ar: '6 أشهر', grp: 'long' },
+      '1y': { iv: '1M', fold: 12, ar: 'سنة', grp: 'long' }
     };
-    var ORDER = ['15m', '1h', '4h', '1d', '1w', '1M', '1y'];
-    var O = { tf: '15m', idx: 0, res: {}, kl: {}, pm: {}, busy: {}, lat: {}, started: false };
+    var ORDER = ['15m', '1h', '90m', '2h', '3h', '4h', '6h', '23h', '1d', '1w', '1M', '3M', '6M', '1y'];
+    var O = { tf: '1h', idx: 0, picked: null, res: {}, kl: {}, pm: {}, busy: {}, lat: {}, seen: {}, seeded: {}, started: false };
     window.suOpps = O;
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var NF = function (n, d) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -11342,13 +11876,24 @@
       }).catch(function () { return { ok: false, status: 0, ms: null, res: null }; });
     }
     function parseRaw(raw) { return raw.map(function (k) { return { openTime: +k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }; }); }
+    function foldCandles(candles, n) {
+      if (!n || n < 2 || !candles) return candles || [];
+      var out = [], start = candles.length % n;
+      for (var i = start; i + n <= candles.length; i += n) {
+        var sl = candles.slice(i, i + n), hi = sl[0].high, lo = sl[0].low, vol = 0, j;
+        for (j = 0; j < sl.length; j++) { if (sl[j].high > hi) hi = sl[j].high; if (sl[j].low < lo) lo = sl[j].low; vol += sl[j].volume; }
+        out.push({ openTime: sl[0].openTime, open: sl[0].open, high: hi, low: lo, close: sl[sl.length - 1].close, volume: vol });
+      }
+      return out;
+    }
     function fetchKlines(sym, iv) {
       var key = sym + ':' + iv, c = O.kl[key];
       if (c && Date.now() - c.at < 55000) return Promise.resolve(c);
-      return timed(TN + '/api/v3/klines?symbol=' + sym + '&interval=' + iv + '&limit=300').then(function (r) {
+      return timed(TN + '/api/v3/klines?symbol=' + sym + '&interval=' + iv + '&limit=1000').then(function (r) {
         if (r.ok) return r.res.json().then(function (raw) { return { candles: parseRaw(raw), source: 'Binance Spot Testnet (مباشر)' }; });
         throw new Error('direct');
       }).catch(function () {
+        if ({ '15m': 1, '30m': 1, '1h': 1, '4h': 1, '1d': 1 }[iv] !== 1) throw new Error('direct');
         return timed('/api/executive/testnet/klines/' + sym + '?interval=' + iv + '&limit=120').then(function (r) {
           if (!r.ok) throw new Error('server');
           return r.res.json().then(function (j) {
@@ -11363,14 +11908,17 @@
       var T = TFS[tf];
       var p = Promise.all(UNIVERSE.map(function (u) {
         return fetchKlines(u.sym, T.iv).then(function (k) {
-          var r = SuScore.analyze(k.candles, T.need ? { minCandles: T.need } : {});
-          r.sym = u.sym; r.ar = u.ar; r.deal = u.deal; r.source = k.source; r.candles = k.candles;
+          var candles = foldCandles(k.candles, T.fold || 1);
+          var r = SuScore.analyze(candles, {});
+          r.sym = u.sym; r.ar = u.ar; r.deal = u.deal; r.source = k.source; r.candles = candles;
           return r;
         }).catch(function () { return { ok: false, reason: 'FETCH_FAILED', sym: u.sym, ar: u.ar }; });
       })).then(function (rs) {
         var ranked = SuScore.rank(rs);
         O.res[tf] = { at: Date.now(), all: rs, list: ranked };
         delete O.busy[tf];
+        watchNew(tf, O.res[tf]);
+        paintAdvice();
         paintCount(tf);
         if (tf === '1h') neutraliseStatic(rs);
         return O.res[tf];
@@ -11417,17 +11965,91 @@
       return '<div class="su-ag su-ag-' + cls + '" style="--p:' + a.pct + '"><div class="su-ag-ring"><b class="num">' + a.pct + '%</b></div>' +
         '<div class="su-ag-t"><strong>' + a.id + '</strong><span>' + esc(a.role) + '</span><em>' + esc(STANCE[a.stance] || a.stance) + '</em>' + extra + '</div></div>';
     }
+    function heldQty(sym) {
+      var st = getState() || {};
+      var q = Number((st.spotHoldings || {})[sym] || 0);
+      (st.serverPositions || []).forEach(function (p) { if (p.symbol === sym) q = Math.max(q, Number(p.qty || 0)); });
+      return q > 0 ? q : 0;
+    }
+    function cashUsd() {
+      var st = getState() || {}, eq = Number(st.equity);
+      return Number.isFinite(eq) && eq > 0 ? eq : 1000;
+    }
+    function ticketUsd() { return Math.min(10, Math.max(0, cashUsd())); }
+    function slicePlan(r) {
+      var cash = cashUsd(), ticket = ticketUsd(), pct = profitPct(r) || 0;
+      var qty = r && r.price > 0 ? ticket / Number(r.price) : 0;
+      var q = qty >= 1 ? qty.toFixed(4) : qty.toFixed(6);
+      return { cash: cash, ticket: ticket, pct: pct, profit: ticket * pct / 100, qty: q, pos: cash > 0 ? Math.max(1.2, Math.min(100, ticket / cash * 100)) : 0 };
+    }
+    function profitPct(r) {
+      if (!r || !r.levels || !(Number(r.price) > 0)) return null;
+      return Math.abs((Number(r.levels.tp) - Number(r.price)) / Number(r.price)) * 100;
+    }
+    function canAct(r) {
+      if (!r || !r.ok) return false;
+      if (r.side === 'BUY') return cashUsd() >= 5;
+      if (r.side === 'SELL') return heldQty(r.sym) > 0;
+      return false;
+    }
+    function actionableList(R) {
+      return ((R && R.list) || []).filter(canAct).sort(function (a, b) {
+        return (profitPct(b) || 0) - (profitPct(a) || 0) || ((b.confidence || 0) - (a.confidence || 0));
+      });
+    }
+    function ownsAnything() {
+      var st = getState() || {}, h = st.spotHoldings || {}, k;
+      for (k in h) if (Number(h[k]) > 0) return true;
+      return (st.serverPositions || []).some(function (p) { return Number(p.qty) > 0; });
+    }
+    function buysOf(R) {
+      return ((R && R.all) || []).filter(function (r) { return r && r.ok && r.side === 'BUY' && r.price; })
+        .sort(function (a, b) { return (b.confidence || 0) - (a.confidence || 0); });
+    }
+    function paintStake(R) {
+      var el = $('su-stake'); if (!el) return;
+      var cash = Math.round(cashUsd()), ticket = Math.round(ticketUsd());
+      if (!R) { el.className = 'su-stake is-empty'; el.textContent = 'يُحسب الاستثمار بعد الشموع'; return; }
+      var acts = actionableList(R).filter(function (r) { return ownsAnything() || r.side === 'BUY'; });
+      if (!acts.length) {
+        var b0 = buysOf(R)[0];
+        if (!ownsAnything() && b0) {
+          el.className = 'su-stake';
+          el.innerHTML = '<b class="su-up">شراء ' + esc(b0.ar) + '</b><span class="num su-up" dir="ltr">إصابة ' + Math.round((b0.confidence || 0) * 100) + '%</span><span>استثمر ' + ticket + ' من ' + cash.toLocaleString('en-US') + '</span>';
+          return;
+        }
+        el.className = 'su-stake is-empty';
+        el.textContent = 'لا شراء على هذا الإطار • الرصيد ' + cash.toLocaleString('en-US') + ' USDT جاهز';
+        return;
+      }
+      var best = acts[0], pct = profitPct(best), side = best.side === 'BUY' ? 'شراء' : 'بيع';
+      var cls = best.side === 'BUY' ? 'su-up' : 'su-dn';
+      var money = best.side === 'BUY'
+        ? ('استثمر ' + ticket + ' من ' + cash.toLocaleString('en-US'))
+        : ('بع ما تملك من ' + best.ar);
+      el.className = 'su-stake';
+      el.innerHTML = '<b class="' + cls + '">' + side + ' ' + esc(best.ar) + '</b>' +
+        '<span class="num ' + cls + '" dir="ltr">' + (pct == null ? '—' : ('+' + pct.toFixed(1) + '%')) + '</span>' +
+        '<span>' + esc(money) + '</span>';
+    }
     function execBlock(r) {
       var st = getState() || {}, connected = !!st.backendConnected && !/github\.io$/.test(location.hostname);
       var mode = esc(st.tradingMode || 'TEST');
       var head = '<div class="su-ex-line">التنفيذ: محرك الأوامر الموحد على الخادم (/api/orders) • الوضع ' + mode + ' • Binance Spot Testnet • سقف 10 USDT</div>';
-      if (!connected) return head + '<div class="su-ex-st su-ex-off">التنفيذ معطّل الآن: الخادم غير متصل — لن يُرسل أي أمر.</div>' +
+      if (r.side !== 'BUY' && r.side !== 'SELL') return head + '<div class="su-ex-st su-ex-off">لا اتجاه واضح على هذا الإطار، لذلك لا يوجد أمر.</div>';
+      if (!connected) return head + '<div class="su-ex-st su-ex-off">' + esc(st.executionBlockReason || 'التنفيذ معطّل الآن: الخادم غير متصل — لن يُرسل أي أمر.') + '</div>' +
         '<div class="su-ex-btns"><button type="button" class="su-xb su-xb-' + (r.side === 'BUY' ? 'buy' : 'sell') + '" disabled>' + (r.side === 'BUY' ? '▲ شراء' : '▼ بيع') + '</button></div>';
       if (st.killSwitch) return head + '<div class="su-ex-st su-ex-off">زر الطوارئ مفعّل — التنفيذ موقوف.</div>';
       if (r.side === 'BUY') {
+        var plan = slicePlan(r);
         var os = (st.orderStatusByDeal || {})[r.deal];
-        var lab = os ? esc(os.label + (os.status ? ' • ' + os.status : '')) : 'جاهز — الخادم يتحقق من الأمر قبل إرساله';
-        return head + '<div class="su-ex-st">' + lab + '</div><div class="su-ex-btns"><button type="button" class="su-xb su-xb-buy" data-sp-buy="' + esc(r.deal) + '">▲ شراء · <span dir="ltr">≤10 USDT</span></button></div>';
+        var lab = os ? esc(os.label + (os.status ? ' • ' + os.status : '')) : '';
+        var can = connected && plan.ticket >= 5 && r.qualifies;
+        return '<div class="su-profit-hero"><span>ربح هذا الجزء إذا بلغ الهدف</span><b class="num" dir="ltr">+' + plan.profit.toFixed(2) + '</b><em class="num" dir="ltr">+' + plan.pct.toFixed(1) + '%</em></div>' +
+          '<div class="su-dial" style="--mark:' + plan.pos.toFixed(2) + '%" aria-hidden="true"><i></i><b></b></div>' +
+          '<p class="su-slice">المقترح <b class="num" dir="ltr">' + Math.round(plan.ticket) + ' USDT</b> من محفظة <b class="num" dir="ltr">' + Math.round(plan.cash).toLocaleString('en-US') + '</b>. شراء جزئي: <b class="num" dir="ltr">' + plan.qty + ' ' + esc(r.sym.replace('USDT', '')) + '</b>، وليس عملة كاملة. سعر الوحدة <b class="num" dir="ltr">$' + px(r.price) + '</b>.</p>' +
+          (lab ? '<div class="su-ex-st">' + lab + '</div>' : '') +
+          '<div class="su-ex-btns"><button type="button" class="su-xb su-xb-buy su-xb-big" data-sp-buy="' + esc(r.deal) + '"' + (can ? '' : ' disabled') + '>' + (r.qualifies ? ('اشترِ الجزء · <span dir="ltr">' + Math.round(plan.ticket) + ' USDT</span>') : 'لا شراء مقترح — للعرض فقط') + '</button></div>';
       }
       var pos = (st.serverPositions || []).find(function (p) { return p.symbol === r.sym && Number(p.qty) > 0; });
       if (pos) return head + '<div class="su-ex-st">لديك مركز مفتوح <span class="num" dir="ltr">' + esc(pos.qty) + '</span></div><div class="su-ex-btns"><button type="button" class="su-xb su-xb-sell" data-sp-sell="' + esc(pos.position_id) + '">▼ بيع المركز</button></div>';
@@ -11438,13 +12060,12 @@
       var lv = r.levels, sideAr = r.side === 'BUY' ? 'شراء' : 'بيع', arrow = r.side === 'BUY' ? '▲' : '▼';
       return '<article class="su-oc su-oc-' + r.side.toLowerCase() + '" data-sym="' + esc(r.sym) + '">' +
         '<header class="su-oc-h"><span class="su-oc-rank num">#' + (i + 1) + '</span><div class="su-oc-name"><h3>' + esc(r.ar) + ' <span class="num" dir="ltr">' + esc(r.sym) + '</span></h3>' +
-        '<p><span class="num" dir="ltr">$' + px(r.price) + '</span> • آخر شمعة <span class="num" dir="ltr">' + hm(r.lastOpenTime) + '</span> • ' + esc(r.source) + '</p></div>' +
+        '<p>' + (r.side === 'BUY' ? 'شراء جزئي من المحفظة، لا شراء العملة كاملة' : ('كمية مملوكة <span class="num" dir="ltr">' + heldQty(r.sym) + '</span>')) + '</p></div>' +
         '<span class="su-side su-side-' + r.side.toLowerCase() + '">' + arrow + ' ' + sideAr + '</span></header>' +
-        '<div class="su-ags">' + r.agents.map(gauge).join('') + '</div>' +
-        '<div class="su-oc-mid"><canvas class="su-oc-cv" width="720" height="190" data-su-cv="' + esc(r.sym) + '" aria-hidden="true"></canvas>' +
+        '<div class="su-desk"><div class="su-oc-mid"><canvas class="su-oc-cv" width="960" height="300" data-su-cv="' + esc(r.sym) + '" aria-hidden="true"></canvas>' +
         '<div class="su-conf"><span>مؤشر ثقة فني</span><b class="num">' + Math.round(r.confidence * 100) + '%</b><small>معايَر على <span class="num">' + r.samples + '</span> عينة • توافق ' + r.agree + ' من 3</small></div></div>' +
-        (lv ? '<div class="su-lv"><span>هدف مرجعي <b class="num" dir="ltr">$' + px(lv.tp) + '</b></span><span>وقف مرجعي <b class="num" dir="ltr">$' + px(lv.sl) + '</b></span><span class="su-lv-n">من ATR على ' + lv.horizonBars + ' شموع — ليس ضمانًا</span></div>' : '') +
-        '<div class="su-ex">' + execBlock(r) + '</div>' +
+        '<div class="su-desk-side"><div class="su-ex">' + execBlock(r) + '</div></div></div>' +
+        '<div class="su-ags">' + r.agents.map(gauge).join('') + '</div>' +
         '<div class="su-pm" data-su-pm="' + esc(r.sym) + '"><div class="su-pm-h"><b>تعليق مدير المحفظة</b><span class="su-demo">بيانات تجريبية</span></div><p class="su-pm-t">جارٍ جلب تعليق كبير المستشارين…</p></div>' +
         '</article>';
     }
@@ -11480,6 +12101,96 @@
       ctx.beginPath(); e.forEach(function (v, i) { var x = 10 + i * bw + bw / 2; i ? ctx.lineTo(x, y(v)) : ctx.moveTo(x, y(v)); }); ctx.strokeStyle = '#60A5FA'; ctx.lineWidth = 1.6; ctx.stroke();
       if (r.levels) [[r.levels.tp, '#22C55E'], [r.levels.sl, '#EF4444']].forEach(function (L) { ctx.setLineDash([5, 5]); ctx.strokeStyle = L[1]; ctx.beginPath(); ctx.moveTo(10, y(L[0])); ctx.lineTo(W - 10, y(L[0])); ctx.stroke(); ctx.setLineDash([]); });
     }
+    function repOf(grp) {
+      if ((TFS[O.tf] || {}).grp === grp) return O.tf;
+      return grp === 'short' ? '1h' : '1d';
+    }
+    function adviceLine(grp, title) {
+      var tf = repOf(grp), R = O.res[tf], head = title + ' • ' + TFS[tf].ar;
+      if (!R) return '<div class="su-adv-line"><b>' + head + '</b><span>يُحسب الآن</span></div>';
+      var acts = actionableList(R);
+      if (acts.length) {
+        var r = acts[0], goal = profitPct(r), side = r.side === 'BUY' ? 'شراء' : 'بيع';
+        var money = r.side === 'BUY'
+          ? ('استثمر ' + Math.round(ticketUsd()) + ' من ' + Math.round(cashUsd()).toLocaleString('en-US'))
+          : 'بع ما تملك';
+        return '<button type="button" class="su-adv-line" onclick="suOpps.setTf(\'' + tf + '\')"><b>' + head + '</b><span class="' + (r.side === 'BUY' ? 'su-up' : 'su-dn') + '">' + side + ' ' + esc(r.ar) + '</span><span class="num" dir="ltr">' + (goal == null ? '' : ('+' + goal.toFixed(1) + '%')) + '</span><span>' + money + '</span></button>';
+      }
+      var near = (ownsAnything() ? (R.all || []).filter(function (r) { return r && r.ok && ((r.side === 'BUY' && cashUsd() >= 5) || (r.side === 'SELL' && heldQty(r.sym) > 0)); }) : buysOf(R))
+        .sort(function (a, b) { return (b.confidence || 0) - (a.confidence || 0); })[0];
+      if (!near) return '<div class="su-adv-line"><b>' + head + '</b><span>لا شراء على هذا الأجل • الرصيد جاهز والبيع مخفي</span></div>';
+      var why = near.qualifies ? ('استثمر ' + Math.round(ticketUsd()) + ' من ' + Math.round(cashUsd()).toLocaleString('en-US')) : 'شراء • الإصابة تحت 55% فلم يُرسل بعد';
+      return '<button type="button" class="su-adv-line" onclick="suOpps.setTf(\'' + tf + '\')"><b>' + head + '</b><span class="su-up">شراء ' + esc(near.ar) + '</span><span class="num" dir="ltr">إصابة ' + Math.round((near.confidence || 0) * 100) + '%</span><span>' + why + '</span></button>';
+    }
+    var CORE = ['1h', '4h', '1d', '1w'];
+    function studiedLine() {
+      var done = CORE.filter(function (t) { return O.res[t]; });
+      var names = done.map(function (t) { return TFS[t].ar; });
+      var buy = bestAcross();
+      if (!done.length) return 'تُدرس الآن الأزمنة التي يستخدمها المضارب والمستثمر: الساعة، 4 ساعات، اليوم، والأسبوع.';
+      var tail = (buy.r && buy.r.qualifies)
+        ? ('أفضل شراء بعد هذه الدراسة: ' + buy.r.ar + ' على «' + TFS[buy.tf].ar + '».')
+        : 'اكتملت دراسة هذه الأزمنة، ولا شراء بلغ حد التنفيذ. لا تُختلق صفقة.';
+      var missing = CORE.filter(function (t) { return !O.res[t]; }).map(function (t) { return TFS[t].ar; });
+      return 'دُرست: ' + names.join('، ') + '. ' + (missing.length ? ('ما زال يُحسب: ' + missing.join('، ') + '. ') : '') + tail;
+    }
+    function paintAdvice() {
+      var host = $('su-advice'); if (!host) return;
+      host.innerHTML = adviceLine('short', 'قصير الأجل') + adviceLine('long', 'طويل الأجل');
+      var study = $('su-study'); if (study) study.textContent = studiedLine();
+    }
+    function watchNew(tf, R) {
+      if (!R) return;
+      var acts = actionableList(R);
+      if (!O.seeded[tf]) {
+        O.seeded[tf] = true;
+        acts.forEach(function (r) { O.seen[tf + ':' + r.sym + ':' + r.side] = 1; });
+        return;
+      }
+      acts.forEach(function (r) {
+        var k = tf + ':' + r.sym + ':' + r.side;
+        if (O.seen[k]) return;
+        O.seen[k] = 1;
+        var host = $('su-toast'); if (!host) return;
+        var goal = profitPct(r), side = r.side === 'BUY' ? 'شراء' : 'بيع';
+        var money = r.side === 'BUY'
+          ? ('رأس المال موجود: استثمر ' + Math.round(ticketUsd()) + ' من ' + Math.round(cashUsd()).toLocaleString('en-US') + ' USDT')
+          : 'الأصل موجود: بع ما تملك';
+        host.classList.remove('hidden');
+        host.innerHTML = '<b>فرصة جديدة • ' + esc(TFS[tf].ar) + '</b><span>' + side + ' ' + esc(r.ar) + (goal == null ? '' : (' • هدف +' + goal.toFixed(1) + '%')) + '</span><small>' + money + '</small>';
+        host.onclick = function () { O.setTf(tf); };
+        clearTimeout(O.noteT);
+        O.noteT = setTimeout(function () { host.classList.add('hidden'); }, 9000);
+      });
+    }
+    function paintClose(R) {
+      var host = $('su-close'); if (!host) return;
+      if (!R) { host.innerHTML = '<p class="su-mk-wait">جارٍ جلب الشموع…</p>'; return; }
+      var rows = (ownsAnything()
+        ? (R.all || []).filter(function (r) { return r && r.ok && r.candles && r.candles.length && ((r.side === 'BUY' && cashUsd() >= 5) || (r.side === 'SELL' && heldQty(r.sym) > 0)); })
+        : buysOf(R).filter(function (r) { return r.candles && r.candles.length; }))
+        .sort(function (a, b) { return (b.confidence || 0) - (a.confidence || 0); }).slice(0, 4);
+      if (!rows.length) { host.innerHTML = '<p class="su-mk-wait">لا شراء على هذا الإطار. البيع لا يُعرض لأنك لا تملك أصلًا، والرصيد جاهز للشراء عندما يظهر.</p>'; return; }
+      host.innerHTML = rows.map(function (r) {
+        var hit = Math.round((r.confidence || 0) * 100);
+        var side = r.side === 'BUY' ? 'شراء' : 'بيع';
+        var tone = r.side === 'BUY' ? 'su-mk-buy' : 'su-mk-sell';
+        var act = r.side === 'BUY'
+          ? (r.qualifies ? ('شراء ممكن • ' + Math.round(ticketUsd()) + ' من ' + Math.round(cashUsd()).toLocaleString('en-US')) : 'تحت عتبة الشراء')
+          : (heldQty(r.sym) > 0 ? 'بيع ما تملك' : 'لا يُنفَّذ • لا أصل');
+        var goal = profitPct(r);
+        return '<button type="button" class="su-pair" data-su-pick="' + esc(r.sym) + '">' +
+          '<header><b>' + esc(r.ar) + ' <span class="num" dir="ltr">' + esc(r.sym) + '</span></b><strong class="num" dir="ltr">$' + px(r.price) + '</strong></header>' +
+          '<canvas data-su-mini="' + esc(r.sym) + '" width="640" height="160" aria-hidden="true"></canvas>' +
+          '<small><em class="' + tone + '">' + side + '</em> • إصابة <span class="num" dir="ltr">' + hit + '%</span>' +
+          (goal == null ? '' : (' • هدف <span class="num" dir="ltr">+' + goal.toFixed(1) + '%</span>')) +
+          ' • ' + esc(act) + '</small></button>';
+      }).join('');
+      host.querySelectorAll('canvas[data-su-mini]').forEach(function (cv) {
+        var hit = rows.filter(function (x) { return x.sym === cv.getAttribute('data-su-mini'); })[0];
+        if (hit) drawCv(cv, hit);
+      });
+    }
     // تعليق مدير المحفظة: قراءة فقط من سجل قرارات المجلس الموجود (/api/ai/decision-log — SELECT)،
     // لا نستدعي agents-analysis لأنه يعقد اجتماعًا جديدًا ويكتب في قاعدة البيانات.
     var PM_LOG = { at: 0, rows: null, p: null };
@@ -11503,46 +12214,208 @@
         var n = document.createElement('small'); n.textContent = 'آخر اجتماع مسجّل ' + (d.at ? hm(Date.parse(d.at)) : '—') + ' • من محرك مجلس محاكى (' + (d.model || 'deterministic') + ')؛ ليس جزءًا من مؤشر الثقة الفني.'; t.appendChild(n);
       });
     }
+    function paintMarket(R) {
+      var gate = 55;
+      var pctOf = function (r) { return Math.round((r.confidence || 0) * 100); };
+      var hard = function (r) {
+        return (r.reasons || []).some(function (x) {
+          return x.indexOf('فيتو') === 0 || x.indexOf('إشارة') === 0 || x.indexOf('عينات') === 0 || x.indexOf('لا توافق') === 0;
+        });
+      };
+      var kind = function (r) {
+        if (r.side === 'SELL' && heldQty(r.sym) <= 0) return 'far';
+        if (r.side === 'BUY' && cashUsd() < 5) return 'far';
+        if (r.qualifies) return 'ok';
+        var p = pctOf(r), dir = r.side === 'BUY' || r.side === 'SELL';
+        if (dir && !hard(r) && p >= 45 && p < gate) return 'near';
+        return 'far';
+      };
+      var gapLine = function (gap) {
+        if (gap <= 1) return 'تنقصها نقطة واحدة عن عتبة ' + gate + '%';
+        if (gap === 2) return 'تنقصها نقطتان عن عتبة ' + gate + '%';
+        return 'تنقصها ' + gap + ' نقاط عن عتبة ' + gate + '%';
+      };
+      var tile = function (r, k) {
+        var p = pctOf(r);
+        var side = r.side === 'BUY' ? 'شراء' : (r.side === 'SELL' ? 'بيع' : 'محايد');
+        var sel = O.picked === r.sym ? ' su-mk-sel' : '';
+        var tone = String(r.side || 'neutral').toLowerCase();
+        if (k === 'near') {
+          var gap = gate - p;
+          var w = Math.max(8, Math.min(100, Math.round(p / gate * 100)));
+          var kicker = (r.side === 'SELL' && heldQty(r.sym) <= 0) ? 'إشارة بيع — لا أصل لديك' : 'فرصة تحت المراقبة';
+          return '<button type="button" class="su-mk su-mk-near' + sel + '" data-su-pick="' + esc(r.sym) + '">' +
+            '<span class="su-near-id"><span class="su-mk-kicker">' + kicker + '</span><b>' + esc(r.ar) + '</b><span class="num" dir="ltr">' + esc(r.sym) + '</span></span>' +
+            '<span class="su-near-px"><strong class="num" dir="ltr">$' + px(r.price) + '</strong><em class="su-mk-' + tone + '">' + side + ' <span class="num" dir="ltr">' + p + '%</span></em></span>' +
+            '<span class="su-near-bar"><span class="su-mk-meter" aria-hidden="true"><i style="width:' + w + '%"></i></span><small>' + gapLine(gap) + '</small></span></button>';
+        }
+        var tag = k === 'ok' ? 'مرشحة' : (r.side === 'SELL' && heldQty(r.sym) <= 0 ? 'لا أصل للبيع' : ((r.reasons && r.reasons[0]) || 'خارج البوابة'));
+        return '<button type="button" class="su-mk' + (k === 'ok' ? ' su-mk-on' : ' su-mk-far') + sel + '" data-su-pick="' + esc(r.sym) + '">' +
+          '<b>' + esc(r.ar) + '</b><span class="num" dir="ltr">' + esc(r.sym) + '</span>' +
+          '<strong class="num" dir="ltr">$' + px(r.price) + '</strong>' +
+          '<em class="su-mk-' + tone + '">' + side + ' <span class="num" dir="ltr">' + p + '%</span></em>' +
+          '<small>' + esc(tag) + '</small></button>';
+      };
+      var byConf = function (a, b) { return (b.confidence || 0) - (a.confidence || 0); };
+      var top = $('su-market'), nearEl = $('su-market-near'), bottom = $('su-market-rest'), cfo = $('cfo-market'), nearN = $('su-near-n');
+      if (!R) {
+        var wait = '<p class="su-mk-wait">جارٍ جلب أسعار السوق…</p>';
+        if (top) top.innerHTML = wait;
+        if (nearEl) nearEl.innerHTML = wait;
+        if (bottom) bottom.innerHTML = wait;
+        if (cfo) cfo.innerHTML = wait;
+        if (nearN) nearN.textContent = '…';
+        return;
+      }
+      var rows = (R.all || []).filter(function (r) { return r && r.ok && r.price; });
+      var ok = rows.filter(function (r) { return kind(r) === 'ok'; }).sort(byConf);
+      var near = rows.filter(function (r) { return kind(r) === 'near'; }).sort(byConf);
+      var rest = rows.filter(function (r) { return kind(r) === 'far'; }).sort(byConf);
+      if (top) top.innerHTML = ok.length ? ok.map(function (r) { return tile(r, 'ok'); }).join('') : '<p class="su-mk-wait">لا صفقة مرشحة على هذا الإطار الآن.</p>';
+      if (nearN) nearN.textContent = String(near.length);
+      if (nearEl) nearEl.innerHTML = near.length ? near.map(function (r) { return tile(r, 'near'); }).join('') : '<p class="su-mk-wait">لا صفقة على حافة العتبة في هذا الإطار.</p>';
+      if (bottom) bottom.innerHTML = rest.length ? rest.map(function (r) { return tile(r, 'far'); }).join('') : '<p class="su-mk-wait">لا صفقة خارج البوابة.</p>';
+      if (cfo) cfo.innerHTML = ok.map(function (r) { return tile(r, 'ok'); }).join('') + near.map(function (r) { return tile(r, 'near'); }).join('') + rest.map(function (r) { return tile(r, 'far'); }).join('');
+    }
+    function paintTf() {
+      var host = $('su-tf'); if (!host) return;
+      var grp = (TFS[O.tf] || {}).grp || 'short';
+      document.querySelectorAll('[data-su-grp]').forEach(function (b) {
+        var on = b.getAttribute('data-su-grp') === grp;
+        b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      host.innerHTML = ORDER.filter(function (t) { return TFS[t].grp === grp; }).map(function (t) {
+        var on = t === O.tf;
+        return '<button type="button" class="su-tf-b' + (on ? ' active' : '') + '" role="tab" data-su-tf="' + t + '" aria-selected="' + (on ? 'true' : 'false') + '" onclick="suOpps.setTf(\'' + t + '\')">' + esc(TFS[t].ar) + '</button>';
+      }).join('');
+    }
+    function topBuy(R) {
+      return buysOf(R).slice().sort(function (a, b) { return ((b.qualifies ? 1000 : 0) + (profitPct(b) || 0)) - ((a.qualifies ? 1000 : 0) + (profitPct(a) || 0)); })[0] || null;
+    }
+    function bestAcross() {
+      var best = null, tf = null, rank = -1;
+      Object.keys(O.res).forEach(function (k) {
+        var r = topBuy(O.res[k]); if (!r) return;
+        var s = (r.qualifies ? 1000 : 0) + (profitPct(r) || 0);
+        if (s > rank) { rank = s; best = r; tf = k; }
+      });
+      return { tf: tf, r: best };
+    }
+    function timeBanner(tf, R) {
+      var here = R ? topBuy(R) : null;
+      var all = bestAcross();
+      if (!all.r || !all.tf) return '';
+      var hereP = here ? (profitPct(here) || 0) : 0;
+      var bestP = profitPct(all.r) || 0;
+      var gain = slicePlan(all.r);
+      if (all.tf === tf && here && here.qualifies) {
+        return '<div class="su-rise">أحسن صفقة الآن على هذا الوقت: شراء ' + esc(here.ar) + '، ربح الجزء <b class="num" dir="ltr">+' + gain.profit.toFixed(2) + ' USDT</b>.</div>';
+      }
+      var worse = !here || hereP + 0.15 < bestP || (all.r.qualifies && (!here || !here.qualifies));
+      if (worse && all.tf !== tf) {
+        return '<div class="su-drop"><b>احتمال هبوط الربح</b><span>على «' + esc(TFS[tf].ar) + '» ' + (here ? ('الربح +' + hereP.toFixed(1) + '%') : 'لا يوجد شراء') + '. أحسن صفقة: شراء ' + esc(all.r.ar) + ' على «' + esc(TFS[all.tf].ar) + '»، <b class="num" dir="ltr">+' + bestP.toFixed(1) + '%</b> أي +' + gain.profit.toFixed(2) + ' USDT على جزء ' + Math.round(gain.ticket) + '.</span><button type="button" onclick="suOpps.setTf(\'' + all.tf + '\')">افتح أحسن وقت</button></div>';
+      }
+      if (here && hereP > bestP + 0.15) return '<div class="su-rise">هذا الوقت أربح: +' + hereP.toFixed(1) + '%.</div>';
+      return '';
+    }
+    function rememberSlice(r) {
+      if (!r) { window.suLiveSlice = null; if (window.suPaintBook) window.suPaintBook(); return; }
+      var plan = slicePlan(r);
+      window.suLiveSlice = { sym: r.sym, ar: r.ar, ticket: plan.ticket, profit: plan.profit, pct: plan.pct, tf: (TFS[O.tf] && TFS[O.tf].ar) || O.tf, qualifies: !!r.qualifies };
+      if (window.suPaintBook) window.suPaintBook();
+    }
     function render() {
       var body = $('su-opps-body'), nav = $('su-opps-nav'); if (!body) return;
-      document.querySelectorAll('[data-su-tf]').forEach(function (b) { var on = b.getAttribute('data-su-tf') === O.tf; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      paintTf();
       var R = O.res[O.tf];
+      paintMarket(R);
+      paintStake(R);
+      paintAdvice();
+      paintClose(R);
       if (!R) { body.innerHTML = '<div class="su-oz"><p>جارٍ جلب الشموع الحية لإطار «' + TFS[O.tf].ar + '»…</p></div>'; nav.classList.add('hidden'); return; }
-      var n = R.list.length;
-      if (!n) { body.innerHTML = zero(O.tf, R); nav.classList.add('hidden'); }
+      var pool = (R.all || []).filter(function (r) { return r && r.ok && r.agents; });
+      var picked = O.picked ? pool.filter(function (r) { return r.sym === O.picked; })[0] : null;
+      var book = actionableList(R);
+      var n = book.length;
+      var banner = timeBanner(O.tf, R);
+      if (picked) {
+        body.innerHTML = banner + card(picked, 0, 1);
+        var cvp = body.querySelector('canvas[data-su-cv]'); if (cvp) drawCv(cvp, picked);
+        nav.classList.add('hidden');
+        rememberSlice(picked);
+      } else if (!n) {
+        var hereBuy = topBuy(R);
+        var show = hereBuy || bestAcross().r;
+        if (show) {
+          var fromOther = !hereBuy;
+          body.innerHTML = banner + (fromOther ? '<p class="su-opps-note">هذه بطاقة أحسن وقت («' + esc(TFS[bestAcross().tf].ar) + '») لأن «' + esc(TFS[O.tf].ar) + '» بلا شراء.</p>' : '') + card(show, 0, 1);
+          var cvh = body.querySelector('canvas[data-su-cv]'); if (cvh) drawCv(cvh, show);
+          rememberSlice(show);
+        } else {
+          body.innerHTML = banner || '<p class="su-opps-note">لا شراء على «' + esc(TFS[O.tf].ar) + '». الرصيد جاهز، والبيع مخفي حتى تشتري.</p>';
+          rememberSlice(null);
+        }
+        nav.classList.add('hidden');
+      }
       else {
         O.idx = Math.max(0, Math.min(O.idx, n - 1));
-        var r = R.list[O.idx]; body.innerHTML = card(r, O.idx, n);
+        var r = book[O.idx]; body.innerHTML = banner + card(r, O.idx, n);
         var cv = body.querySelector('canvas[data-su-cv]'); if (cv) drawCv(cv, r);
         nav.classList.toggle('hidden', false);
         $('su-opps-pos').textContent = 'الفرصة ' + (O.idx + 1) + ' من ' + n;
         nav.querySelector('[data-su-on="-1"]').disabled = O.idx === 0;
         nav.querySelector('[data-su-on="1"]').disabled = O.idx === n - 1;
+        rememberSlice(r);
       }
       body.querySelectorAll('[data-su-pm]').forEach(function (b) { loadPm(b, b.getAttribute('data-su-pm')); });
     }
+    window.suRefreshOpps = render;
     function measureLatency() {
-      var chip = function (id, ms, good, warn) {
-        var el = $(id); if (!el) return; var lv = ms == null ? 'bad' : (ms <= good ? 'ok' : (ms <= warn ? 'warn' : 'bad'));
-        el.className = 'su-lchip su-l-' + lv; el.querySelector('.su-lval').textContent = ms == null ? 'غير متاح' : Math.round(ms) + ' ms';
-      };
-      return Promise.all([timed('/api/health'), timed(TN + '/api/v3/time'),
-        fetch('/api/executive/latency/ping', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })])
-        .then(function (a) {
-          O.lat = { api: a[0].ok ? a[0].ms : null, tn: a[1].ok ? a[1].ms : null, srv: a[2] && a[2].reachable ? a[2].rttMs : null, at: Date.now() };
-          chip('su-lat-api', O.lat.api, 120, 350); chip('su-lat-tn', O.lat.tn, 300, 700); chip('su-lat-srv', O.lat.srv, 300, 700);
-          var up = $('su-lat-up'); if (up) up.textContent = hm(O.lat.at) + ':' + String(new Date(O.lat.at).getSeconds()).padStart(2, '0');
+      return fetch('/api/executive/latency/ping', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+        .then(function (j) {
+          var ms = j && j.reachable ? Math.round(j.rttMs) : null;
+          O.lat = { srv: ms, at: Date.now() };
+          var el = $('su-lat-srv'); if (el) el.textContent = ms == null ? '—' : (ms + ' ms');
+          var box = $('su-lat'); if (box) box.classList.toggle('su-ping-bad', ms == null);
         });
     }
-    O.setTf = function (tf) { if (!TFS[tf]) return; O.tf = tf; O.idx = 0; render(); computeTf(tf).then(function () { if (O.tf === tf) render(); }); };
+    O.setGrp = function (grp) {
+      if ((TFS[O.tf] || {}).grp === grp) return;
+      var first = ORDER.filter(function (t) { return TFS[t].grp === grp; })[0];
+      if (first) O.setTf(first);
+    };
+    O.setTf = function (tf) { if (!TFS[tf]) return; O.tf = tf; O.idx = 0; O.picked = null; render(); computeTf(tf).then(function () { if (O.tf === tf) render(); }); };
+    O.pick = function (sym) {
+      O.picked = sym;
+      if (window.su && su.go) su.go('elite90');
+      render();
+      var board = $('su-opps'); if (board && board.scrollIntoView) board.scrollIntoView({ block: 'start' });
+    };
     O.step = function (d) { O.idx += d; render(); };
     O.retry = function () { Object.keys(O.kl).forEach(function (k) { if (k.indexOf(':' + TFS[O.tf].iv) > 0) delete O.kl[k]; }); delete O.res[O.tf]; O.setTf(O.tf); };
-    O.refresh = function () { if (document.hidden) return; delete O.res[O.tf]; computeTf(O.tf).then(render); };
+    O.refresh = function () {
+      if (document.hidden) return;
+      CORE.forEach(function (tf) {
+        delete O.res[tf];
+        computeTf(tf).then(function () { if (O.tf === tf) render(); else paintAdvice(); });
+      });
+    };
     O.start = function () {
       if (O.started || typeof SuScore === 'undefined' || !$('su-opps')) return; O.started = true;
-      O.setTf(O.tf);
-      var rest = ORDER.filter(function (t) { return t !== O.tf; }), k = 0;
-      (function next() { if (k >= rest.length) return; var t = rest[k++]; computeTf(t).then(function () { if (O.tf === t) render(); setTimeout(next, 250); }); })();
+      var queue = [];
+      if (TFS[O.tf]) queue.push(O.tf);
+      CORE.forEach(function (t) { if (queue.indexOf(t) < 0) queue.push(t); });
+      ORDER.forEach(function (t) { if (queue.indexOf(t) < 0) queue.push(t); });
+      var wi = 0;
+      (function warm() {
+        if (wi >= queue.length) return;
+        var t = queue[wi++];
+        computeTf(t).then(function () {
+          if (O.tf === t || CORE.indexOf(t) >= 0) render();
+          else paintAdvice();
+          setTimeout(warm, 400);
+        });
+      })();
       measureLatency();
       setInterval(O.refresh, 60000); setInterval(function () { if (!document.hidden) measureLatency(); }, 30000);
     };
@@ -11553,7 +12426,11 @@
       if (ev.key === 'ArrowLeft' && O.idx < R.list.length - 1) O.step(1); else if (ev.key === 'ArrowRight' && O.idx > 0) O.step(-1);
     });
     // إعادة رسم حالة التنفيذ بعد نقر شراء/بيع (يحدّثها المحرك الحالي)
-    document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#su-opps [data-sp-buy],#su-opps [data-sp-sell]')) setTimeout(render, 1500); });
+    document.addEventListener('click', function (ev) {
+      var pick = ev.target.closest && ev.target.closest('[data-su-pick]');
+      if (pick) { O.pick(pick.getAttribute('data-su-pick')); return; }
+      if (ev.target.closest && ev.target.closest('#su-opps [data-sp-buy],#su-opps [data-sp-sell]')) setTimeout(render, 1500);
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', O.start); else setTimeout(O.start, 0);
   })();
   </script>
@@ -11690,6 +12567,171 @@
     }
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { S.closeRecover(); S.closeAlerts(); } });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else setTimeout(hook, 0);
+  })();
+  </script>
+
+
+  <script>
+  (function () {
+    var horizons = {
+      '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d'
+    };
+    var unsupported = ['90m', '2h', '3h', '6h', '23h', '1w', '1M', '3M', '6M', '1y'];
+    function money(n) { return Number(n || 0).toFixed(2); }
+    function key(prefix) {
+      var store = 'paper-key-' + prefix;
+      var cur = sessionStorage.getItem(store);
+      if (!cur) { cur = prefix + '-' + Date.now() + '-' + Math.random().toString(16).slice(2); sessionStorage.setItem(store, cur); }
+      return cur;
+    }
+    function clearKey(prefix) { sessionStorage.removeItem('paper-key-' + prefix); }
+    function paint(w) {
+      if (window.state) window.state.paperWallet = w;
+      if (window.ui && typeof window.ui.refreshKpis === 'function') window.ui.refreshKpis();
+      var dock = document.getElementById('paper-dock');
+      if (!dock) return;
+      dock.innerHTML = '<div class="lux-sec-heading" style="margin-top:8px"><span class="lux-sec-title">تجريبي · PAPER · LIVE مغلق</span>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-fund">إضافة رصيد</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-plan">خطتي اليوم</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-log">السجل</button></div></div>' +
+        (w.positions || []).map(function (p) {
+          return '<p>' + p.symbol + ' · الكمية ' + Number(p.qty).toFixed(6) + ' · متوسط الشراء ' + money(p.avgCost) +
+            ' · الربح المفتوح ' + money(p.openPnlUsd) +
+            ' <button type="button" class="btn-3d btn-3d-sm" data-sell="' + p.symbol + '" data-pct="0.25">بيع 25%</button>' +
+            ' <button type="button" class="btn-3d btn-3d-sm" data-sell="' + p.symbol + '" data-pct="0.5">بيع 50%</button>' +
+            ' <button type="button" class="btn-3d btn-3d-sm" data-sell="' + p.symbol + '" data-pct="1">بيع الكل</button></p>';
+        }).join('') +
+        '<p class="say" id="paper-note" style="margin:6px 0 0"></p><div id="paper-panel"></div>';
+      document.getElementById('paper-fund').onclick = openFund;
+      document.getElementById('paper-plan').onclick = openPlan;
+      document.getElementById('paper-log').onclick = function () { openLog(w); };
+      dock.querySelectorAll('[data-sell]').forEach(function (btn) {
+        btn.onclick = function () {
+          btn.disabled = true;
+          fetch('/api/paper/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: 'SELL', symbol: btn.getAttribute('data-sell'), sellPct: Number(btn.getAttribute('data-pct')), idempotencyKey: key('sell') }) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'لم يُنفَّذ البيع'); return j; }); })
+            .then(function (wallet) { clearKey('sell'); note(wallet.messageAr || 'تم البيع التجريبي'); paint(wallet); })
+            .catch(function (err) { note(err.message || 'لم يُنفَّذ البيع'); btn.disabled = false; });
+        };
+      });
+    }
+    function note(text) { var n = document.getElementById('paper-note'); if (n) n.textContent = text || ''; }
+    function load() {
+      return fetch('/api/paper/wallet', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('wallet');
+        return r.json();
+      }).then(function (w) { paint(w); return w; }).catch(function () {
+        var dock = document.getElementById('paper-dock');
+        if (dock) dock.innerHTML = '<p>تعذّر الاتصال بالمحفظة التجريبية. أعد تحميل الصفحة بعد عودة الخادم.</p>';
+      });
+    }
+    function openFund() {
+      var panel = document.getElementById('paper-panel');
+      panel.innerHTML = '<div class="lux-kpi-card" style="margin-top:8px"><p>كم تضيف إلى الرصيد الافتراضي؟</p>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' + [10,30,50,100,500,1000].map(function (n) {
+          return '<button type="button" class="btn-3d btn-3d-sm" data-fund="' + n + '">' + n + '</button>';
+        }).join('') + '</div><input id="paper-custom" dir="ltr" type="number" min="1" step="0.01" placeholder="مبلغ مخصص" style="margin-top:8px">' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-fund-go" style="margin-top:8px">راجع الإضافة</button></div>';
+      panel.querySelectorAll('[data-fund]').forEach(function (btn) {
+        btn.onclick = function () { document.getElementById('paper-custom').value = btn.getAttribute('data-fund'); };
+      });
+      document.getElementById('paper-fund-go').onclick = function () {
+        var amount = Number(document.getElementById('paper-custom').value);
+        if (!(amount > 0)) { note('أدخل مبلغًا أكبر من صفر.'); return; }
+        panel.innerHTML = '<div class="lux-kpi-card"><p>ستضاف ' + money(amount) + ' دولار افتراضي. هذا ليس رصيدًا حقيقيًا.</p>' +
+          '<button type="button" class="btn-3d btn-3d-sm" id="paper-fund-ok">تأكيد الإضافة</button></div>';
+        document.getElementById('paper-fund-ok').onclick = function () {
+          this.disabled = true;
+          fetch('/api/paper/fund', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amountUsd: amount, idempotencyKey: key('fund') }) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.detail || 'تعذرت الإضافة'); return j; }); })
+            .then(function (w) { clearKey('fund'); note(w.messageAr || 'تمت الإضافة'); paint(w); })
+            .catch(function (err) { note(err.message || 'تعذرت الإضافة'); });
+        };
+      };
+    }
+    function openLog(w) {
+      var rows = (w.ledger || []).map(function (row) {
+        return '<div>' + row.kind + ' ' + (row.symbol || '') + ' ' + money(row.quote_usd) + ' — ' + (row.note || '') + '</div>';
+      }).join('') || '<div>لا عمليات بعد الرصيد الافتتاحي.</div>';
+      document.getElementById('paper-panel').innerHTML = '<div class="lux-kpi-card" style="margin-top:8px">' + rows + '</div>';
+    }
+    function openPlan() {
+      var w = (window.state && window.state.paperWallet) || { cashUsd: 30 };
+      var options = ['15m','1h','90m','2h','3h','4h','6h','23h','1d','1w','1M','3M','6M','1y'].map(function (h) {
+        return '<option value="' + h + '">' + h + '</option>';
+      }).join('');
+      document.getElementById('paper-panel').innerHTML = '<div class="lux-kpi-card" style="margin-top:8px">' +
+        '<p>كم تريد أن تستثمر اليوم؟ المتاح ' + money(w.cashUsd) + ' دولار.</p>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' + [25,50,75,100].map(function (n) { return '<button type="button" class="btn-3d btn-3d-sm" data-pct="' + n + '">' + n + '%</button>'; }).join('') + '</div>' +
+        '<input id="plan-usd" dir="ltr" type="number" min="1" step="0.01" value="' + money(Math.min(10, w.cashUsd)) + '">' +
+        '<p>هدف الربح بالدولار</p><input id="plan-target" dir="ltr" type="number" min="0.01" step="0.01" value="0.20">' +
+        '<p>مدة المراجعة</p><select id="plan-horizon">' + options + '</select>' +
+        '<p>الخسارة التي تتحملها</p><select id="plan-risk"><option value="0.5">منخفضة</option><option value="1" selected>متوسطة</option><option value="1.5">مرتفعة</option></select>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="plan-go" style="margin-top:8px">حلّل السوق واعرض خطتي</button>' +
+        '<div id="plan-out"></div></div>';
+      document.querySelectorAll('[data-pct]').forEach(function (btn) {
+        btn.onclick = function () {
+          document.getElementById('plan-usd').value = money(w.cashUsd * Number(btn.getAttribute('data-pct')) / 100);
+        };
+      });
+      document.getElementById('plan-go').onclick = analyze;
+    }
+    function analyze() {
+      var horizon = document.getElementById('plan-horizon').value;
+      var out = document.getElementById('plan-out');
+      if (!horizons[horizon]) {
+        out.innerHTML = '<p>لا توجد فرصة مناسبة خلال هذه المدة حاليًا لأن شموعها غير متوفرة من المصدر.</p>' +
+          '<button type="button" class="btn-3d btn-3d-sm" data-switch="1h">استعراض فرص الساعة</button>' +
+          '<button type="button" class="btn-3d btn-3d-sm" data-switch="1d">استعراض فرص اليوم</button>';
+        out.querySelectorAll('[data-switch]').forEach(function (btn) {
+          btn.onclick = function () { document.getElementById('plan-horizon').value = btn.getAttribute('data-switch'); analyze(); };
+        });
+        return;
+      }
+      out.textContent = 'جلب الأسعار…';
+      var amount = Number(document.getElementById('plan-usd').value);
+      fetch('/api/executive/testnet/klines/BTCUSDT?interval=' + horizons[horizon] + '&limit=48', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('prices'); return r.json(); })
+        .then(function (book) {
+          var candles = book.candles || [];
+          if (candles.length < 8) { out.textContent = 'لا تتوفر بيانات كافية لهذه المدة.'; return; }
+          var last = Number(candles[candles.length - 1].close);
+          var ref = candles.slice(-8).reduce(function (s, c) { return s + Number(c.close); }, 0) / 8;
+          var up = last > ref * 1.001;
+          if (!up) { out.textContent = 'لا توجد فرصة مناسبة خلال هذه المدة حاليًا.'; return; }
+          var ranges = candles.slice(-8).map(function (c) { return Number(c.high) - Number(c.low); });
+          var atr = ranges.reduce(function (s, n) { return s + n; }, 0) / ranges.length;
+          var risk = Number(document.getElementById('plan-risk').value) || 1;
+          var profit = amount * (1.5 * atr) / last;
+          var loss = amount * (risk * atr) / last;
+          var fee = amount * 0.0015;
+          var qty = last ? amount / last : 0;
+          out.innerHTML = '<p>Bitcoin · شراء · ' + horizon + ' · المصدر تقدير سعري وليس رد وكيل.</p>' +
+            '<p>المبلغ ' + money(amount) + ' · الكمية ' + qty.toFixed(6) + ' · ربح محتمل ' + money(profit) + ' · خسارة محتملة ' + money(loss) + ' · الرسوم ' + money(fee) + ' · الصافي المحتمل ' + money(profit - fee) + '</p>' +
+            '<button type="button" class="btn-3d btn-3d-sm" id="plan-buy">راجع الشراء</button>';
+          document.getElementById('plan-buy').onclick = function () { reviewBuy(amount, qty, fee, last); };
+        }).catch(function () { out.textContent = 'تعذّر الاتصال بمصدر الأسعار. لم يُعرض تقدير.'; });
+    }
+    function reviewBuy(amount, qty, fee, price) {
+      var w = (window.state && window.state.paperWallet) || { cashUsd: 0 };
+      var after = Number(w.cashUsd) - amount - fee;
+      var panel = document.getElementById('paper-panel');
+      panel.innerHTML = '<div class="lux-kpi-card"><p>BTCUSDT · السعر ' + money(price) + ' · المبلغ ' + money(amount) + ' · الكمية ' + qty.toFixed(6) + '</p>' +
+        '<p>الرسوم ' + money(fee) + ' · الرصيد قبل ' + money(w.cashUsd) + ' · المتوقع بعد ' + money(after) + '</p>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-ok">تأكيد الشراء التجريبي</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-no">إلغاء</button></div>';
+      document.getElementById('paper-buy-no').onclick = openPlan;
+      document.getElementById('paper-buy-ok').onclick = function () {
+        this.disabled = true;
+        fetch('/api/paper/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: 'BUY', symbol: 'BTCUSDT', quoteUsd: amount, idempotencyKey: key('buy') }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'لم يُنفَّذ الشراء'); return j; }); })
+          .then(function (wallet) { clearKey('buy'); note(wallet.messageAr || 'تم الشراء التجريبي'); paint(wallet); })
+          .catch(function (err) { note(err.message || 'لم يُنفَّذ الشراء'); });
+      };
+    }
+    load();
+    setInterval(load, 15000);
   })();
   </script>
 

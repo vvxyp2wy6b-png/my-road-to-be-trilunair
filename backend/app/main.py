@@ -1116,6 +1116,10 @@ def _configure_optional_spa_serving(fastapi_app: FastAPI) -> None:
         if clean in ("mobile", "mobile.html") and mobile_file is not None:
             return FileResponse(str(mobile_file), headers=no_cache_headers)
 
+        sample = repo_root / "beginner-flow-sample.html"
+        if clean in ("sample", "beginner-sample") and sample.is_file():
+            return FileResponse(str(sample), headers=no_cache_headers)
+
         # التصميم الموحّد الوحيد: القمرة الهولوغرافية الأحدث v1.4.1 مباشرة لكل المسارات
         if cockpit_file is not None:
             return FileResponse(str(cockpit_file), headers=no_cache_headers)
@@ -1143,7 +1147,10 @@ app.include_router(spot_execution_router)
 app.include_router(executive_router)
 app.include_router(single_path_router)
 from app.registration_flow import registration_router  # dev/stub KYC registration (in-memory; no DB, no real email)
+from app.paper_wallet import paper_router
+
 app.include_router(registration_router)
+app.include_router(paper_router)
 
 
 _configure_optional_spa_serving(app)
