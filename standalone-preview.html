@@ -13,6 +13,19 @@
     }
   </script>
   <style>
+    :root {
+      --sd-bg: #070b14;
+      --sd-text: #F4F7FB;
+      --sd-green: #16B853;
+      --sd-red: #D21034;
+      --sd-gold: #C9A227;
+      --sd-space: 8px;
+      --sd-font: "Cairo", sans-serif;
+    }
+    #paper-dock button:focus-visible { outline: 2px solid var(--sd-gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      #paper-dock, #paper-dock * { animation: none !important; transition: none !important; }
+    }
     @font-face {
       font-family: 'Cairo';
       font-style: normal;
@@ -12577,6 +12590,9 @@
       '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d'
     };
     var unsupported = ['90m', '2h', '3h', '6h', '23h', '1w', '1M', '3M', '6M', '1y'];
+    var mode = localStorage.getItem('trilunair-mode') || 'beginner';
+    var lang = localStorage.getItem('trilunair-lang') || 'ar';
+    function tr(ar, en) { return lang === 'en' ? en : ar; }
     function money(n) { return Number(n || 0).toFixed(2); }
     function key(prefix) {
       var store = 'paper-key-' + prefix;
@@ -12590,11 +12606,17 @@
       if (window.ui && typeof window.ui.refreshKpis === 'function') window.ui.refreshKpis();
       var dock = document.getElementById('paper-dock');
       if (!dock) return;
-      dock.innerHTML = '<div class="lux-sec-heading" style="margin-top:8px"><span class="lux-sec-title">تجريبي · PAPER · LIVE مغلق</span>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-        '<button type="button" class="btn-3d btn-3d-sm" id="paper-fund">إضافة رصيد</button>' +
-        '<button type="button" class="btn-3d btn-3d-sm" id="paper-plan">خطتي اليوم</button>' +
-        '<button type="button" class="btn-3d btn-3d-sm" id="paper-log">السجل</button></div></div>' +
+      dock.dir = lang === 'en' ? 'ltr' : 'rtl';
+      dock.innerHTML = '<div class="lux-sec-heading" style="margin-top:8px"><span class="lux-sec-title">' + tr('تجريبي · PAPER · LIVE مغلق', 'Paper · PAPER · LIVE off') + '</span>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="' + tr('مستوى الاستخدام', 'Experience level') + '">' +
+        '<button type="button" class="btn-3d btn-3d-sm" data-mode="beginner" aria-pressed="' + (mode === 'beginner') + '">' + tr('مبتدئ', 'Beginner') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" data-mode="investor" aria-pressed="' + (mode === 'investor') + '">' + tr('مستثمر', 'Investor') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" data-mode="pro" aria-pressed="' + (mode === 'pro') + '">' + tr('محترف', 'Professional') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-lang">' + (lang === 'en' ? 'العربية' : 'English') + '</button></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-fund">' + tr('إضافة رصيد', 'Add cash') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-plan">' + tr('خطتي اليوم', 'Today plan') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-log">' + tr('السجل', 'Ledger') + '</button></div></div>' +
         (w.positions || []).map(function (p) {
           return '<p>' + p.symbol + ' · الكمية ' + Number(p.qty).toFixed(6) + ' · متوسط الشراء ' + money(p.avgCost) +
             ' · الربح المفتوح ' + money(p.openPnlUsd) +
@@ -12603,17 +12625,15 @@
             ' <button type="button" class="btn-3d btn-3d-sm" data-sell="' + p.symbol + '" data-pct="1">بيع الكل</button></p>';
         }).join('') +
         '<p class="say" id="paper-note" style="margin:6px 0 0"></p><div id="paper-panel"></div>';
+      dock.querySelectorAll('[data-mode]').forEach(function (btn) {
+        btn.onclick = function () { mode = btn.getAttribute('data-mode'); localStorage.setItem('trilunair-mode', mode); paint(w); };
+      });
+      document.getElementById('paper-lang').onclick = function () { lang = lang === 'en' ? 'ar' : 'en'; localStorage.setItem('trilunair-lang', lang); paint(w); };
       document.getElementById('paper-fund').onclick = openFund;
       document.getElementById('paper-plan').onclick = openPlan;
       document.getElementById('paper-log').onclick = function () { openLog(w); };
       dock.querySelectorAll('[data-sell]').forEach(function (btn) {
-        btn.onclick = function () {
-          btn.disabled = true;
-          fetch('/api/paper/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: 'SELL', symbol: btn.getAttribute('data-sell'), sellPct: Number(btn.getAttribute('data-pct')), idempotencyKey: key('sell') }) })
-            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'لم يُنفَّذ البيع'); return j; }); })
-            .then(function (wallet) { clearKey('sell'); note(wallet.messageAr || 'تم البيع التجريبي'); paint(wallet); })
-            .catch(function (err) { note(err.message || 'لم يُنفَّذ البيع'); btn.disabled = false; });
-        };
+        btn.onclick = function () { reviewSell(w, btn.getAttribute('data-sell'), Number(btn.getAttribute('data-pct'))); };
       });
     }
     function note(text) { var n = document.getElementById('paper-note'); if (n) n.textContent = text || ''; }
@@ -12707,20 +12727,69 @@
           var loss = amount * (risk * atr) / last;
           var fee = amount * 0.0015;
           var qty = last ? amount / last : 0;
-          out.innerHTML = '<p>Bitcoin · شراء · ' + horizon + ' · المصدر تقدير سعري وليس رد وكيل.</p>' +
-            '<p>المبلغ ' + money(amount) + ' · الكمية ' + qty.toFixed(6) + ' · ربح محتمل ' + money(profit) + ' · خسارة محتملة ' + money(loss) + ' · الرسوم ' + money(fee) + ' · الصافي المحتمل ' + money(profit - fee) + '</p>' +
-            '<button type="button" class="btn-3d btn-3d-sm" id="plan-buy">راجع الشراء</button>';
-          document.getElementById('plan-buy').onclick = function () { reviewBuy(amount, qty, fee, last); };
+          var detail = mode === 'beginner' ? '' : '<p>طريقة الحساب: آخر إغلاق مقابل متوسط 8 شموع. لا تُستخدم شموع لاحقة. لا تُعرض نسبة دقة.</p>';
+          out.innerHTML = '<p>Bitcoin · ' + tr('مراجعة شراء', 'Review buy') + ' · ' + horizon + ' · ' + tr('المصدر تقدير سعري وليس رد وكيل.', 'Source: price estimate, not an agent reply.') + '</p>' +
+            '<p>' + tr('المبلغ', 'Amount') + ' ' + money(amount) + ' · ' + tr('الكمية', 'Quantity') + ' ' + qty.toFixed(6) + ' · ' + tr('ربح محتمل', 'Potential gain') + ' ' + money(profit) + ' · ' + tr('خسارة محتملة', 'Potential loss') + ' ' + money(loss) + '</p>' + detail +
+            '<button type="button" class="btn-3d btn-3d-sm" id="plan-buy">' + tr('راجع الشراء', 'Review buy') + '</button>';
+          fetch('/api/paper/signals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ symbol: 'BTCUSDT', horizon: horizon, source: 'price-estimate', method: 'آخر إغلاق مقابل متوسط 8 شموع، من دون شموع لاحقة', bias: 'up', price: last, quoteUsd: amount, idempotencyKey: key('signal') }) }).catch(function () {});
+          document.getElementById('plan-buy').onclick = function () { clearKey('signal'); reviewBuy(amount, qty, fee, last, profit, loss); };
         }).catch(function () { out.textContent = 'تعذّر الاتصال بمصدر الأسعار. لم يُعرض تقدير.'; });
     }
-    function reviewBuy(amount, qty, fee, price) {
+    function reviewFacts(title, lines) {
+      return '<div class="lux-kpi-card" role="dialog" aria-label="' + title + '"><h3>' + title + '</h3>' +
+        lines.map(function (line) { return '<p>' + line + '</p>'; }).join('') +
+        '<p>' + tr('هذه تجربة ورقية. لا ضمان للربح، والتنفيذ لا يُرسل إلى البورصة.', 'This is a paper preview. Profit is not guaranteed, and nothing is sent to an exchange.') + '</p>';
+    }
+    function reviewSell(w, symbol, pct) {
+      var held = (w.positions || []).filter(function (p) { return p.symbol === symbol; })[0];
+      if (!held) { note(tr('لا تملك هذا الأصل.', 'You do not hold this asset.')); return; }
+      var qty = Number(held.qty) * pct;
+      var price = Number(held.lastPrice) || 0;
+      var proceeds = qty * price;
+      var fee = proceeds * 0.0015;
+      var net = proceeds - fee;
+      var panel = document.getElementById('paper-panel');
+      panel.innerHTML = reviewFacts(tr('راجع البيع', 'Review sell'), [
+        tr('الوضع', 'Mode') + ': PAPER',
+        tr('الكمية المملوكة', 'Owned quantity') + ': ' + Number(held.qty).toFixed(6),
+        tr('الكمية المعروضة للبيع', 'Quantity to sell') + ': ' + qty.toFixed(6),
+        tr('متوسط الشراء', 'Average buy') + ': ' + money(held.avgCost),
+        tr('آخر سعر محفوظ', 'Last saved price') + ': ' + money(price),
+        tr('الرسوم التقديرية', 'Estimated fee') + ': ' + money(fee),
+        tr('صافي المتوقع', 'Expected net') + ': ' + money(net),
+        tr('النقد قبل', 'Cash before') + ': ' + money(w.cashUsd) + ' · ' + tr('بعد', 'after') + ': ' + money(Number(w.cashUsd) + net),
+        tr('الانزلاق: يُعاد جلب السعر عند التأكيد. لا يُخترع انزلاق.', 'Slippage: the price is fetched again on confirm. No slippage figure is invented.')
+      ]) + '<button type="button" class="btn-3d btn-3d-sm" id="paper-sell-ok">' + tr('تأكيد البيع التجريبي', 'Confirm paper sell') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-sell-no">' + tr('إلغاء', 'Cancel') + '</button></div>';
+      document.getElementById('paper-sell-no').onclick = function () { paint(w); };
+      document.getElementById('paper-sell-ok').onclick = function () {
+        this.disabled = true;
+        fetch('/api/paper/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: 'SELL', symbol: symbol, sellPct: pct, idempotencyKey: key('sell') }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : tr('لم يُنفَّذ البيع', 'Sell was not filled')); return j; }); })
+          .then(function (wallet) { clearKey('sell'); note(wallet.messageAr || tr('تم البيع التجريبي', 'Paper sell filled')); paint(wallet); })
+          .catch(function (err) { note(err.message || tr('لم يُنفَّذ البيع', 'Sell was not filled')); });
+      };
+    }
+    function reviewBuy(amount, qty, fee, price, profit, loss) {
       var w = (window.state && window.state.paperWallet) || { cashUsd: 0 };
       var after = Number(w.cashUsd) - amount - fee;
       var panel = document.getElementById('paper-panel');
-      panel.innerHTML = '<div class="lux-kpi-card"><p>BTCUSDT · السعر ' + money(price) + ' · المبلغ ' + money(amount) + ' · الكمية ' + qty.toFixed(6) + '</p>' +
-        '<p>الرسوم ' + money(fee) + ' · الرصيد قبل ' + money(w.cashUsd) + ' · المتوقع بعد ' + money(after) + '</p>' +
-        '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-ok">تأكيد الشراء التجريبي</button>' +
-        '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-no">إلغاء</button></div>';
+      panel.innerHTML = reviewFacts(tr('راجع الشراء التجريبي', 'Review paper buy'), [
+        tr('الوضع', 'Mode') + ': PAPER · LIVE ' + tr('مغلق', 'off'),
+        'BTCUSDT',
+        tr('المبلغ', 'Amount') + ': ' + money(amount),
+        tr('الكمية', 'Quantity') + ': ' + qty.toFixed(6),
+        tr('سعر آخر شمعة', 'Last candle price') + ': ' + money(price),
+        tr('الرسوم', 'Fee') + ': ' + money(fee),
+        tr('صافي التكلفة', 'Net cost') + ': ' + money(amount + fee),
+        tr('النقد قبل', 'Cash before') + ': ' + money(w.cashUsd) + ' · ' + tr('بعد', 'after') + ': ' + money(after),
+        tr('ربح محتمل إذا بلغ السعر الهدف', 'Potential gain if price reaches the target') + ': ' + money(profit || 0),
+        tr('خسارة محتملة إذا بلغ السعر حد الإبطال', 'Potential loss if price reaches the invalidation') + ': ' + money(loss || 0),
+        tr('الانزلاق: سعر التنفيذ يُجلب عند التأكيد وقد يختلف عن سعر المراجعة. لا يُعرض انزلاق مخترع.', 'Slippage: the fill price is fetched on confirm and may differ. No slippage figure is invented.')
+      ]) + '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-ok">' + tr('تأكيد الشراء التجريبي', 'Confirm paper buy') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-edit">' + tr('تعديل المبلغ', 'Edit amount') + '</button>' +
+        '<button type="button" class="btn-3d btn-3d-sm" id="paper-buy-no">' + tr('إلغاء', 'Cancel') + '</button></div>';
+      document.getElementById('paper-buy-edit').onclick = openPlan;
       document.getElementById('paper-buy-no').onclick = openPlan;
       document.getElementById('paper-buy-ok').onclick = function () {
         this.disabled = true;

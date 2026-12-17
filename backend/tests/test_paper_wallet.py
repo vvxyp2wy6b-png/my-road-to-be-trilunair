@@ -62,6 +62,23 @@ class PaperWalletTests(unittest.TestCase):
         self.assertEqual(still["cashUsd"], 30)
         self.assertEqual(still["positions"], [])
 
+    def test_signal_log_does_not_invent_accuracy(self):
+        saved = self.pw.record_signal(self.pw.SignalInput(
+            symbol="BTCUSDT", horizon="1h", source="price-estimate",
+            method="آخر إغلاق مقابل متوسط 8 شموع، من دون شموع لاحقة",
+            bias="up", price=100, quoteUsd=10, idempotencyKey="signal-key-001",
+        ))
+        again = self.pw.record_signal(self.pw.SignalInput(
+            symbol="BTCUSDT", horizon="1h", source="price-estimate",
+            method="آخر إغلاق مقابل متوسط 8 شموع، من دون شموع لاحقة",
+            bias="up", price=100, quoteUsd=10, idempotencyKey="signal-key-001",
+        ))
+        listed = self.pw.list_signals()
+        self.assertIsNone(saved["accuracy"])
+        self.assertTrue(again["duplicate"])
+        self.assertEqual(len(listed["signals"]), 1)
+        self.assertIsNone(listed["signals"][0]["accuracy"])
+
 
 if __name__ == "__main__":
     unittest.main()

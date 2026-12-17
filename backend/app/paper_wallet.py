@@ -56,6 +56,22 @@ def _connect() -> sqlite3.Connection:
           last_price REAL NOT NULL DEFAULT 0,
           PRIMARY KEY (account_id, symbol)
         );
+        CREATE TABLE IF NOT EXISTS paper_signals (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          account_id TEXT NOT NULL,
+          symbol TEXT NOT NULL,
+          horizon TEXT NOT NULL,
+          source TEXT NOT NULL,
+          method TEXT NOT NULL,
+          bias TEXT NOT NULL,
+          price REAL NOT NULL DEFAULT 0,
+          quote_usd REAL NOT NULL DEFAULT 0,
+          accuracy REAL,
+          accuracy_reason TEXT NOT NULL,
+          idempotency_key TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          UNIQUE (account_id, idempotency_key)
+        );
         CREATE TABLE IF NOT EXISTS paper_ledger (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           account_id TEXT NOT NULL,
@@ -196,6 +212,17 @@ class OrderInput(BaseModel):
     symbol: str
     quoteUsd: float = 0
     sellPct: float = 0
+    idempotencyKey: str = Field(min_length=8, max_length=80)
+
+
+class SignalInput(BaseModel):
+    symbol: str
+    horizon: str = Field(min_length=2, max_length=16)
+    source: str = Field(min_length=2, max_length=80)
+    method: str = Field(min_length=8, max_length=240)
+    bias: str
+    price: float = 0
+    quoteUsd: float = 0
     idempotencyKey: str = Field(min_length=8, max_length=80)
 
 
@@ -348,5 +375,70 @@ def paper_order(payload: OrderInput, x_paper_account: str | None = Header(defaul
         except sqlite3.Error:
             pass
         raise
+    finally:
+        conn.close()
+
+
+@paper_router.post("/signals")
+def record_signal(payload: SignalInput, x_paper_account: str | None = Header(default=None)) -> dict[str, Any]:
+    """يسجّل مصدر الإشارة ووقتها. لا يخترع نسبة دقة."""
+    account_id = _account_id(x_paper_account)
+    symbol = payload.symbol.upper().strip()
+    bias = payload.bias.strip().lower()
+    if not _SYMBOL.fullmatch(symbol) or bias not in {"up", "down", "flat", "none"}:
+        raise HTTPException(status_code=400, detail="سجل الإشارة غير صالح.")
+    reason = "لا تُعرض نسبة دقة: لا توجد عينة معايرة مستقلة عن هذه الإشارة."
+    conn = _connect()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        _ensure(conn, account_id)
+        existing = conn.execute(
+            "SELECT id FROM paper_signals WHERE account_id=? AND idempotency_key=?",
+            (account_id, payload.idempotencyKey),
+        ).fetchone()
+        if existing is None:
+            conn.execute(
+                """INSERT INTO paper_signals
+                   (account_id, symbol, horizon, source, method, bias, price, quote_usd, accuracy, accuracy_reason, idempotency_key, created_at)
+                   VALUES (?,?,?,?,?,?,?,?,NULL,?,?,?)""",
+                (
+                    account_id,
+                    symbol,
+                    payload.horizon,
+                    payload.source,
+                    payload.method,
+                    bias,
+                    payload.price,
+                    payload.quoteUsd,
+                    reason,
+                    payload.idempotencyKey,
+                    _now(),
+                ),
+            )
+        conn.execute("COMMIT")
+        return {"ok": True, "duplicate": existing is not None, "accuracy": None, "accuracyReasonAr": reason, "mode": "PAPER", "liveEnabled": False}
+    except Exception:
+        try:
+            conn.execute("ROLLBACK")
+        except sqlite3.Error:
+            pass
+        raise
+    finally:
+        conn.close()
+
+
+@paper_router.get("/signals")
+def list_signals(x_paper_account: str | None = Header(default=None)) -> dict[str, Any]:
+    account_id = _account_id(x_paper_account)
+    conn = _connect()
+    try:
+        rows = []
+        for row in conn.execute(
+            """SELECT symbol, horizon, source, method, bias, price, quote_usd, accuracy, accuracy_reason, created_at
+               FROM paper_signals WHERE account_id=? ORDER BY id DESC LIMIT 40""",
+            (account_id,),
+        ):
+            rows.append({key: row[key] for key in row.keys()})
+        return {"ok": True, "mode": "PAPER", "liveEnabled": False, "signals": rows}
     finally:
         conn.close()
