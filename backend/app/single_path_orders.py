@@ -21,6 +21,7 @@ import base64
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -337,13 +338,32 @@ class LiveOrTestnetBinanceClient:
                 or DEFAULT_ED25519_PRIVATE_KEY_PATH
             )
         else:
+            self._load_testnet_env()
             self.base_url = os.getenv("BINANCE_TESTNET_BASE_URL", "https://testnet.binance.vision").rstrip("/")
             self.api_key = os.getenv("BINANCE_TESTNET_API_KEY", "").strip()
+            self.api_secret = os.getenv("BINANCE_TESTNET_API_SECRET", "").strip()
+            self.auth_type = os.getenv("BINANCE_TESTNET_AUTH_TYPE", "ED25519").strip().upper()
             self.private_key_path = (
                 os.getenv("BINANCE_TESTNET_ED25519_PRIVATE_KEY_PATH", "").strip()
                 or os.getenv("BINANCE_ED25519_PRIVATE_KEY_PATH", "").strip()
-                or DEFAULT_ED25519_PRIVATE_KEY_PATH
+                or str(Path.home() / "trilunair_ed25519_private.pem")
             )
+
+    def _load_testnet_env(self) -> None:
+        """يقرأ مفاتيح الاختبار من backend/.env إن لم تكن في بيئة العملية. لا يطبع القيم."""
+        if os.getenv("BINANCE_TESTNET_API_KEY", "").strip():
+            return
+        env_path = Path(__file__).resolve().parents[1] / ".env"
+        if not env_path.is_file():
+            return
+        for raw in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, _, value = line.partition("=")
+            name = name.strip()
+            if name.startswith("BINANCE_TESTNET_") and not os.getenv(name):
+                os.environ[name] = value.strip().strip('"').strip("'")
 
     def _load_ed25519_private_key(self) -> Ed25519PrivateKey:
         key_file = Path(self.private_key_path)
@@ -373,8 +393,11 @@ class LiveOrTestnetBinanceClient:
         p["timestamp"] = int(time.time() * 1000)
         p.setdefault("recvWindow", 5000)
         query = urllib.parse.urlencode(p)
-        sig_b64 = self.sign_payload_ed25519(query)
-        full_query = f"{query}&signature={urllib.parse.quote(sig_b64, safe='')}"
+        if self.mode != "LIVE" and getattr(self, "auth_type", "") == "HMAC" and getattr(self, "api_secret", ""):
+            sig = hmac.new(self.api_secret.encode("utf-8"), query.encode("ascii"), hashlib.sha256).hexdigest()
+        else:
+            sig = urllib.parse.quote(self.sign_payload_ed25519(query), safe="")
+        full_query = f"{query}&signature={sig}"
         url = f"{self.base_url}{path}?{full_query}" if method in ("GET", "DELETE") else f"{self.base_url}{path}"
         data = None if method in ("GET", "DELETE") else full_query.encode("utf-8")
         req = urllib.request.Request(
@@ -863,7 +886,7 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
         if side == "BUY":
             if payload.quote_usd <= 0:
                 raise HTTPException(status_code=422, detail="مبلغ الشراء يجب أن يكون أكبر من صفر.")
-            if payload.quote_usd > DEFAULT_MAX_ORDER_USD:
+            if mode != "TEST" and payload.quote_usd > DEFAULT_MAX_ORDER_USD:
                 raise HTTPException(status_code=400, detail=f"تجاوز الحد الأقصى للأمر الواحد ({DEFAULT_MAX_ORDER_USD}$).")
             if payload.quote_usd < min_notional:
                 raise HTTPException(status_code=422, detail=f"المبلغ أقل من الحد الأدنى للزوج MIN_NOTIONAL ({min_notional}$).")
@@ -887,12 +910,36 @@ def submit_single_path_order(payload: CreateOrderInput) -> dict[str, Any]:
                 (account_id, mode),
             ).fetchone()
             stray_unknown_usd = float(dict(stray_unknown)["s"]) if stray_unknown else 0.0
-            if open_pos_usd + active_res_usd + stray_unknown_usd + payload.quote_usd > DEFAULT_MAX_EXPOSURE_USD + 1e-6:
-                raise HTTPException(status_code=400, detail=f"تجاوز سقف التعرّض الكلي ({DEFAULT_MAX_EXPOSURE_USD}$).")
+            if mode == "TEST":
+                try:
+                    venue_free_now = float(client.get_account_balances().get("USDT", 0.0))
+                except Exception:
+                    venue_free_now = 0.0
+                if venue_free_now > float(budget["available_usd"]):
+                    conn.execute(
+                        "UPDATE account_budget SET available_usd = ?, updated_at = ? WHERE account_id = ? AND mode = ?",
+                        (venue_free_now, now, account_id, mode),
+                    )
+                    budget["available_usd"] = venue_free_now
+            exposure_cap = DEFAULT_MAX_EXPOSURE_USD if mode != "TEST" else max(DEFAULT_MAX_EXPOSURE_USD, float(budget["available_usd"]))
+            if open_pos_usd + active_res_usd + stray_unknown_usd + payload.quote_usd > exposure_cap + 1e-6:
+                raise HTTPException(status_code=400, detail=f"تجاوز سقف التعرّض الكلي ({exposure_cap:g}$).")
 
             fee_res = round(payload.quote_usd * FEE_RESERVE_RATE, 6)
             needed = payload.quote_usd + fee_res
             free_usd = float(budget["available_usd"]) - float(budget["reserved_usd"])
+            if mode == "TEST" and free_usd + 1e-9 < needed:
+                try:
+                    venue_free = float(client.get_account_balances().get("USDT", 0.0))
+                except Exception:
+                    venue_free = 0.0
+                if venue_free + 1e-9 >= needed:
+                    conn.execute(
+                        "UPDATE account_budget SET available_usd = ?, updated_at = ? WHERE account_id = ? AND mode = ?",
+                        (venue_free, now, account_id, mode),
+                    )
+                    budget["available_usd"] = venue_free
+                    free_usd = venue_free - float(budget["reserved_usd"])
             if free_usd + 1e-9 < needed:
                 raise HTTPException(status_code=400, detail="الرصيد المتاح غير كافٍ بعد احتساب الحجوزات والرسوم.")
 

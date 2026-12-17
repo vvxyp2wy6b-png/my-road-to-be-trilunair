@@ -33,7 +33,8 @@ def isolated_admin_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Te
 
     init_db()
     ensure_admin_identity_tables()
-    return TestClient(app)
+    # التأسيس الأول للأدمن صار مقصورًا على loopback مباشر
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 def test_trm_brand_and_four_factor_admin_mfa_flow(isolated_admin_client: TestClient) -> None:

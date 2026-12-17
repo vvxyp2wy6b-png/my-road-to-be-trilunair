@@ -11,7 +11,9 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+import json
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -868,7 +870,7 @@ import json
 import os
 import time as _time
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id as _CryptoArgon2id
-from fastapi import HTTPException, Response
+from fastapi import HTTPException, Request, Response
 
 from app.database import append_audit_log, db_session, is_postgres_active, utc_now_iso
 from app.safety_gateway import set_kill_switch
@@ -892,7 +894,13 @@ from app.quant_core import (
     twap_slices,
     validate_spot_signal,
 )
-from app.security import create_admin_session, set_session_cookie
+from app.security import (
+    ADMIN_SESSION_COOKIE,
+    HOST_ONLY_PRODUCTION_SESSION_COOKIE,
+    create_admin_session,
+    set_session_cookie,
+    verify_session_token,
+)
 
 _QUANT_CONSENSUS = ConsensusEngine(["AI1", "AI2", "AI3"])
 _QUANT_CALIBRATOR = IsotonicCalibrator().fit(
@@ -1061,14 +1069,78 @@ class ShadowOutcomeInput(BaseModel):
     netPnlUsd: float = 210.0
 
 
-@executive_router.post("/auth/approve-password")
-def approve_owner_password_argon2id(payload: Argon2PasswordInput, response: Response) -> dict[str, Any]:
+class ApprovePasswordInput(Argon2PasswordInput):
+    """currentPassword: مطلوب (أو جلسة مسؤول سارية) لتغيير كلمة سر مالك موجودة."""
+
+    currentPassword: str | None = Field(default=None, max_length=128)
+
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
+_PROXY_HEADERS = ("x-forwarded-for", "x-real-ip", "cf-connecting-ip", "forwarded", "x-forwarded-host")
+
+
+def _is_direct_loopback_request(request: Request) -> bool:
+    """True فقط إن جاء الطلب مباشرة من نفس الجهاز (بدون وكيل/نفق عكسي يُظهر عنوان المصدر كمحلي)."""
+    host = (request.client.host if request.client else "") or ""
+    if host not in _LOOPBACK_HOSTS:
+        return False
+    return not any(request.headers.get(h) for h in _PROXY_HEADERS)
+
+
+def _admin_session_claims(request: Request) -> dict[str, Any] | None:
+    auth_header = request.headers.get("authorization", "").strip()
+    bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else None
+    cookie = request.cookies.get(HOST_ONLY_PRODUCTION_SESSION_COOKIE) or request.cookies.get(ADMIN_SESSION_COOKIE)
+    return verify_session_token(bearer or cookie)
+
+
+@executive_router.get("/auth/password-status")
+def owner_password_status() -> dict[str, Any]:
+    """هل اعتُمدت كلمة سر للمالك. لا تُرجع البريد ولا البصمة."""
     ensure_phase1_quant_tables()
-    phc = hash_password_argon2id(payload.password)
+    with db_session() as conn:
+        row = conn.execute("SELECT COUNT(*) AS cnt FROM quant_owner_credentials").fetchone()
+    return {"approved": bool(row and int(row["cnt"]) > 0)}
+
+
+@executive_router.post("/auth/approve-password")
+def approve_owner_password_argon2id(payload: ApprovePasswordInput, request: Request, response: Response) -> dict[str, Any]:
+    """
+    اعتماد/تغيير كلمة سر المالك (Argon2id) — أُغلقت ثغرة الكتابة فوق كلمة السر دون مصادقة:
+    - إن وُجدت أي كلمة سر معتمدة مسبقًا: يلزم جلسة مسؤول سارية، أو currentPassword صحيحة لنفس البريد.
+    - الإعداد لأول مرة (لا توجد أي كلمة سر معتمدة): مسموح فقط من الجهاز نفسه (loopback مباشر بلا وكيل).
+    """
+    ensure_phase1_quant_tables()
     email_norm = payload.email.lower().strip()
+    with db_session() as conn:
+        total_row = conn.execute("SELECT COUNT(*) AS cnt FROM quant_owner_credentials").fetchone()
+        total = int(total_row["cnt"]) if total_row else 0
+        existing = conn.execute(
+            "SELECT email, argon2_phc FROM quant_owner_credentials WHERE email = ?", (email_norm,)
+        ).fetchone()
+    if total == 0:
+        if not _is_direct_loopback_request(request):
+            raise HTTPException(status_code=403, detail="الإعداد الأول لكلمة سر المالك مسموح فقط من الجهاز نفسه (localhost).")
+    else:
+        authorized = _admin_session_claims(request) is not None
+        if not authorized and existing is not None and payload.currentPassword:
+            authorized = verify_password_argon2id(payload.currentPassword, str(existing["argon2_phc"]))
+        if not authorized:
+            append_audit_log(
+                actor="UNAUTHENTICATED",
+                source="AUTH",
+                action="OWNER_PASSWORD_CHANGE_DENIED",
+                severity="WARNING",
+                details_ar="رُفض طلب اعتماد/تغيير كلمة سر المالك دون جلسة أو كلمة سر حالية.",
+                details_en="Rejected owner password approve/change request without a session or current password.",
+            )
+            raise HTTPException(
+                status_code=403,
+                detail="كلمة سر المالك معتمدة مسبقًا: لتغييرها يلزم تسجيل الدخول أو إدخال كلمة السر الحالية.",
+            )
+    phc = hash_password_argon2id(payload.password)
     now = utc_now_iso()
     with db_session() as conn:
-        existing = conn.execute("SELECT email FROM quant_owner_credentials WHERE email = ?", (email_norm,)).fetchone()
         if existing is None:
             conn.execute(
                 "INSERT INTO quant_owner_credentials (email, argon2_phc, updated_at) VALUES (?, ?, ?)",
@@ -1112,8 +1184,23 @@ def verify_owner_password_argon2id(payload: Argon2PasswordInput, response: Respo
 
 
 @executive_router.post("/auth/biometric-session")
-def issue_biometric_gate_session(response: Response) -> dict[str, Any]:
-    """Issues authenticated session cookie upon biometric Passkey unlock so Personal CFO APIs authorize cleanly."""
+def issue_biometric_gate_session(request: Request, response: Response) -> dict[str, Any]:
+    """
+    كانت هذه النقطة تُصدر جلسة مسؤول لأي طالب بلا أي تحقق (البصمة كانت تُفحص في المتصفح فقط).
+    الآن: تُجدَّد الجلسة فقط لمن يملك جلسة مسؤول سارية، أو لطلب loopback مباشر من جهاز المالك نفسه
+    (للإبقاء على مسار البصمة المحلي الحالي). أي طلب بعيد/عبر نفق بلا جلسة → 403 + سجل تدقيق.
+    TODO: استبدال مسار البصمة في الواجهة بالتحقق الخادمي /api/auth/passkey/authenticate/verify.
+    """
+    if _admin_session_claims(request) is None and not _is_direct_loopback_request(request):
+        append_audit_log(
+            actor="UNAUTHENTICATED",
+            source="AUTH",
+            action="BIOMETRIC_SESSION_DENIED",
+            severity="WARNING",
+            details_ar="رُفض طلب إصدار جلسة بصمة من مصدر غير محلي وبلا جلسة سارية.",
+            details_en="Denied biometric-session mint: non-local origin without a valid admin session.",
+        )
+        raise HTTPException(status_code=403, detail="BIOMETRIC_SESSION_REQUIRES_LOCAL_OR_SESSION")
     sess = create_admin_session(actor="OWNER:BIOMETRIC_PASSKEY")
     set_session_cookie(response, sess["sessionToken"], sess["ttlSeconds"])
     return {
@@ -1489,9 +1576,36 @@ def _sign_testnet_params(params: dict[str, Any]) -> tuple[str, str]:
         return query, sig
 
 
+def _load_testnet_keys_from_env() -> None:
+    """يقرأ مفاتيح Testnet من البيئة أو من backend/.env. الملف مستثنى من git ولا تُطبع القيم."""
+    import os
+
+    if (_TESTNET_CONN.get("apiKey") or "").strip():
+        return
+    values: dict[str, str] = {}
+    env_path = Path(__file__).resolve().parents[1] / ".env"
+    if env_path.is_file():
+        for raw in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, _, value = line.partition("=")
+            values[name.strip()] = value.strip().strip('"').strip("'")
+    api_key = (os.getenv("BINANCE_TESTNET_API_KEY") or values.get("BINANCE_TESTNET_API_KEY") or "").strip()
+    api_secret = (os.getenv("BINANCE_TESTNET_API_SECRET") or values.get("BINANCE_TESTNET_API_SECRET") or "").strip()
+    if not api_key:
+        return
+    auth = (os.getenv("BINANCE_TESTNET_AUTH_TYPE") or values.get("BINANCE_TESTNET_AUTH_TYPE") or ("HMAC" if api_secret else "ED25519")).strip().upper()
+    _TESTNET_CONN["apiKey"] = api_key
+    _TESTNET_CONN["apiSecret"] = api_secret
+    _TESTNET_CONN["authType"] = auth
+
+
 def _fetch_testnet_account_sync() -> dict[str, Any]:
     import httpx
+    import time
 
+    _load_testnet_keys_from_env()
     api_key = (_TESTNET_CONN.get("apiKey") or "").strip()
     if not api_key:
         raise ValueError("لم يتم ربط مفتاح Binance Spot Testnet بعد.")
@@ -1534,6 +1648,377 @@ def _fetch_testnet_account_sync() -> dict[str, Any]:
         "balances": balances,
         "lastSyncIso": _TESTNET_CONN["lastSyncIso"],
     }
+
+
+_SAMPLE_PREVIEW_PATH = Path(__file__).resolve().parents[1] / "data" / "sample_preview.json"
+_SAMPLE_BUDGET_USD = 30.0
+_SAMPLE_ORDER_USD = 10.0
+_SAMPLE_FEE_USD = 0.015
+
+
+def _sample_preview_default() -> dict[str, Any]:
+    return {
+        "owned": None,
+        "positions": [],
+        "ledger": [],
+        "reminders": {},
+        "priceAlerts": {},
+        "plan": None,
+        "events": [],
+        "realizedNetUsd": 0.0,
+    }
+
+
+def _sample_normalize(state: dict[str, Any]) -> dict[str, Any]:
+    positions = [row for row in (state.get("positions") or []) if isinstance(row, dict) and row.get("sym")]
+    if "positions" not in state and isinstance(state.get("owned"), dict) and state["owned"].get("sym"):
+        positions = [state["owned"]]
+    state["positions"] = positions
+    state["owned"] = positions[0] if positions else None
+    state["events"] = [row for row in (state.get("events") or []) if isinstance(row, dict)]
+    try:
+        state["realizedNetUsd"] = round(float(state.get("realizedNetUsd") or 0), 2)
+    except (TypeError, ValueError):
+        state["realizedNetUsd"] = 0.0
+    return state
+
+
+def _sample_preview_load() -> dict[str, Any]:
+    try:
+        raw = json.loads(_SAMPLE_PREVIEW_PATH.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            base = _sample_preview_default()
+            base.update({k: raw.get(k, base[k]) for k in base})
+            if "positions" not in raw:
+                base.pop("positions", None)
+            return _sample_normalize(base)
+    except Exception:
+        pass
+    return _sample_preview_default()
+
+
+def _sample_preview_save(state: dict[str, Any]) -> None:
+    _SAMPLE_PREVIEW_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _SAMPLE_PREVIEW_PATH.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+
+class SamplePreviewInput(BaseModel):
+    action: Literal["confirm-buy", "confirm-sell", "remind", "price", "save-plan", "preview-partial", "clear-partial"]
+    sym: str = ""
+    ar: str = ""
+    which: str = "day"
+    qty: float = 0.0
+    price: str = ""
+    whenLabel: str = ""
+    horizon: str = ""
+    investUsd: float = 0.0
+    targetPct: float = 0.0
+    targetUsd: float = 0.0
+    targetField: Literal["pct", "usd"] = "pct"
+    opportunities: list[dict[str, Any]] = Field(default_factory=list)
+    pricesOk: bool = True
+    quoteAgeSec: int = 0
+    quoteLabel: str = ""
+    reviewLabel: str = ""
+    watchLabel: str = ""
+    amountUsd: float = 0.0
+    qtyFilled: float = 0.0
+    qtyTotal: float = 0.0
+
+
+def _sample_reserved(state: dict[str, Any]) -> float:
+    return round(sum(float(row.get("paid") or 0) for row in state.get("positions") or []), 2)
+
+
+def _riyadh_today() -> str:
+    from datetime import datetime, timedelta, timezone
+
+    return datetime.now(timezone(timedelta(hours=3))).date().isoformat()
+
+
+def _sample_build_plan(
+    invest: float,
+    target_usd: float,
+    target_pct: float,
+    opportunities: list[dict[str, Any]],
+    owned_syms: set[str],
+    prices_ok: bool,
+    quote_age_sec: int,
+    quote_label: str,
+    review_label: str,
+    watch_label: str,
+    available: float,
+) -> dict[str, Any]:
+    """يبني الخطة من القراءات المرسلة. لا يزيد حجم الأمر ولا عدد الصفقات لمجاراة الهدف."""
+    counts = {"up": 0, "down": 0, "flat": 0}
+    seen_bias: dict[str, str] = {}
+    best: dict[str, dict[str, Any]] = {}
+    for raw in opportunities[:20]:
+        if not isinstance(raw, dict):
+            continue
+        sym = str(raw.get("sym") or "").upper().strip()
+        bias = str(raw.get("bias") or "flat")
+        if bias not in counts:
+            bias = "flat"
+        if sym and (raw.get("which") == "day" or sym not in seen_bias):
+            seen_bias[sym] = bias
+        if bias != "up" or sym in owned_syms or not sym:
+            continue
+        try:
+            profit_on_10 = float(raw.get("profitOn10") or 0)
+            loss_on_10 = float(raw.get("lossOn10") or 0)
+        except (TypeError, ValueError):
+            continue
+        net_on_10 = profit_on_10 - _SAMPLE_FEE_USD
+        if net_on_10 <= 0:
+            continue
+        current = best.get(sym)
+        if current is None or net_on_10 > current["netOn10"]:
+            best[sym] = {
+                "sym": sym,
+                "ar": str(raw.get("ar") or sym),
+                "which": "hour" if raw.get("which") == "hour" else "day",
+                "last": float(raw.get("last") or 0),
+                "target": float(raw.get("target") or 0),
+                "stop": float(raw.get("stop") or 0),
+                "profitOn10": profit_on_10,
+                "lossOn10": loss_on_10,
+                "netOn10": net_on_10,
+                "why": str(raw.get("why") or "تقدير سعري: الإغلاق فوق مرجع هذه المدة."),
+            }
+    ranked = sorted(best.values(), key=lambda row: row["netOn10"], reverse=True)
+    remaining = round(invest, 2)
+    allocations: list[dict[str, Any]] = []
+    for row in ranked:
+        if remaining < 1:
+            break
+        ticket = round(min(_SAMPLE_ORDER_USD, remaining), 2)
+        gross = row["profitOn10"] * ticket / 10.0
+        fee = _SAMPLE_FEE_USD * ticket / 10.0
+        net = round(gross - fee, 4)
+        if net <= 0:
+            continue
+        allocations.append({
+            "sym": row["sym"],
+            "ar": row["ar"],
+            "which": row["which"],
+            "usd": ticket,
+            "last": row["last"],
+            "target": row["target"],
+            "stop": row["stop"],
+            "grossUsd": round(gross, 4),
+            "feeUsd": round(fee, 4),
+            "netUsd": net,
+            "lossUsd": round(row["lossOn10"] * ticket / 10.0, 4),
+            "why": row["why"],
+            "source": "price-estimate",
+            "agentReached": False,
+        })
+        remaining = round(remaining - ticket, 2)
+    for bias in seen_bias.values():
+        counts[bias] = counts.get(bias, 0) + 1
+    conditional = round(sum(row["netUsd"] for row in allocations), 2)
+    gap = round(max(0.0, target_usd - conditional), 2)
+    stale = (not prices_ok) or quote_age_sec > 5400
+    if not prices_ok:
+        stance, reason = "wait", "تعذّر جلب الأسعار، لذلك لا تُقترح فرصة."
+        allocations = []
+        conditional, gap, remaining = 0.0, round(target_usd, 2), round(invest, 2)
+    elif stale:
+        stance = "wait" if not allocations else "act"
+        reason = "الأسعار أقدم من ساعة ونصف. الخطة تُعرض مع وقت آخر تحديث، دون رفع المخاطرة."
+    elif not allocations:
+        stance, reason = "wait", "لا توجد فرصة يبقى ربحها الصافي موجبًا بعد احتياطي الرسوم. لم نرفع المخاطرة ولم نزد الصفقات لمجاراة الهدف."
+    else:
+        stance, reason = "act", "هذه حصيلة مشروطة إذا تحققت الأهداف، بعد احتياطي الرسوم. العائد الفعلي مرهون بالسوق."
+    now = utc_now_iso()
+    return {
+        "riyadhDate": _riyadh_today(),
+        "investUsd": round(invest, 2),
+        "availableUsd": round(available, 2),
+        "outsideUsd": round(max(0.0, available - invest), 2),
+        "targetPct": round(target_pct, 2),
+        "targetUsd": round(target_usd, 2),
+        "savedAt": now,
+        "quoteLabel": quote_label,
+        "quoteAgeSec": int(quote_age_sec),
+        "pricesOk": bool(prices_ok),
+        "pricesStale": stale,
+        "agentReached": False,
+        "source": "price-estimate",
+        "counts": counts,
+        "allocations": allocations,
+        "reservedOnce": True,
+        "laterUsd": remaining if prices_ok else round(invest, 2),
+        "conditionalNetUsd": conditional,
+        "gapUsd": gap,
+        "stance": stance,
+        "reason": reason,
+        "reviewLabel": review_label,
+        "watchLabel": watch_label,
+        "notifyOutsideApp": False,
+        "liveEnabled": False,
+        "steps": [
+            {"id": "prices", "label": "جلب الأسعار", "ok": bool(prices_ok), "note": quote_label or "بلا وقت تحديث"},
+            {"id": "opps", "label": "تحليل الفرص", "ok": True, "note": "تقدير سعري. لم يصل رد وكيل."},
+            {"id": "risk", "label": "فحص الرسوم والمخاطر", "ok": True, "note": "الحد 10 دولارات للأمر. لم تُرفع المخاطرة لمجاراة الهدف."},
+            {"id": "ready", "label": "الخطة جاهزة", "ok": bool(prices_ok), "note": _riyadh_today()},
+        ],
+    }
+
+
+def _sample_response(state: dict[str, Any], ok: bool = True, message: str = "") -> dict[str, Any]:
+    reserved = _sample_reserved(state)
+    return {
+        "ok": ok,
+        "messageAr": message,
+        "notifyOutsideApp": False,
+        "liveEnabled": False,
+        "budgetUsd": _SAMPLE_BUDGET_USD,
+        "orderUsd": _SAMPLE_ORDER_USD,
+        "feeReserveUsd": _SAMPLE_FEE_USD,
+        "reservedUsd": reserved,
+        "availableUsd": round(max(0.0, _SAMPLE_BUDGET_USD - reserved), 2),
+        **_sample_normalize(state),
+    }
+
+
+@executive_router.get("/sample-preview")
+def get_sample_preview() -> dict[str, Any]:
+    """حالة معاينة الشاشات الثلاث. ليست أمر بينانس، ولا ترسل إشعارًا خارج التطبيق."""
+    return _sample_response(_sample_preview_load())
+
+
+@executive_router.post("/sample-preview")
+def post_sample_preview(payload: SamplePreviewInput) -> dict[str, Any]:
+    """يحفظ الخطة أو تأكيد المعاينة. لا يرسل أمرًا إلى بينانس ولا يفتح LIVE."""
+    state = _sample_preview_load()
+    now = utc_now_iso()
+    message = ""
+    if payload.action == "save-plan":
+        available = round(max(0.0, _SAMPLE_BUDGET_USD - _sample_reserved(state)), 2)
+        invest = round(float(payload.investUsd or 0), 2)
+        if invest < 1:
+            return _sample_response(state, ok=False, message="أقل مبلغ للخطة دولار واحد.")
+        if invest > _SAMPLE_BUDGET_USD or invest > available + 0.001:
+            return _sample_response(state, ok=False, message=f"المبلغ أعلى من المتاح بعد الحجوزات: {available:.2f} دولار.")
+        if payload.targetField == "usd":
+            target = round(float(payload.targetUsd or 0), 2)
+            pct = (target / invest * 100.0) if invest else 0.0
+        else:
+            pct = float(payload.targetPct or 0)
+            target = round(invest * pct / 100.0, 2)
+        if target <= 0 or pct <= 0 or pct > 100:
+            return _sample_response(state, ok=False, message="هدف الربح يجب أن يكون أكبر من صفر ولا يتجاوز 100٪ من المبلغ المخصص.")
+        owned_syms = {str(row.get("sym")) for row in state.get("positions") or []}
+        state["plan"] = _sample_build_plan(
+            invest, target, pct, list(payload.opportunities or []), owned_syms,
+            payload.pricesOk, int(payload.quoteAgeSec or 0), payload.quoteLabel.strip(),
+            payload.reviewLabel.strip(), payload.watchLabel.strip(), available,
+        )
+        state["duplicate"] = False
+        message = state["plan"]["reason"]
+    elif payload.action == "confirm-buy":
+        sym = payload.sym.upper().strip()
+        positions = list(state.get("positions") or [])
+        if any(row.get("sym") == sym for row in positions):
+            state["duplicate"] = True
+            message = "هذه الفرصة محفوظة مسبقًا. لم يُضف صف ثانٍ."
+        else:
+            plan = state.get("plan") or {}
+            allocated = next((row for row in plan.get("allocations") or [] if row.get("sym") == sym), None)
+            amount = round(float(payload.amountUsd or (allocated or {}).get("usd") or _SAMPLE_ORDER_USD), 2)
+            amount = min(_SAMPLE_ORDER_USD, amount)
+            available = round(_SAMPLE_BUDGET_USD - _sample_reserved(state), 2)
+            if amount < 1 or amount > available + 0.001:
+                return _sample_response(state, ok=False, message="المبلغ يتجاوز المتاح بعد الحجوزات أو حد العشرة دولارات.")
+            row = {
+                "sym": sym,
+                "ar": payload.ar.strip() or sym,
+                "qty": float(payload.qty or 0),
+                "paid": amount,
+                "horizon": payload.horizon or "بقية اليوم",
+                "savedAt": now,
+            }
+            positions.append(row)
+            state["positions"] = positions
+            entry_id = f"preview-buy-{sym}"
+            state["ledger"] = [{
+                "id": entry_id,
+                "side": "حيازة تجريبية",
+                "name": row["ar"],
+                "sym": sym,
+                "when": payload.whenLabel or now,
+                "amount": f"{amount:.2f}",
+                "fee": f"احتياطي {_SAMPLE_FEE_USD * amount / 10:.3f} لم يُخصم",
+                "status": "PREVIEW",
+            }] + [item for item in state["ledger"] if item.get("id") != entry_id]
+            state["events"] = [item for item in state["events"] if item.get("id") != entry_id] + [{
+                "id": entry_id,
+                "sym": sym,
+                "stage": "ready",
+                "at": now,
+                "exchange": False,
+                "note": "التأكيد حفظ المعاينة. الأمر لم يُرسل، وLIVE معطّل.",
+            }]
+            state["duplicate"] = False
+            message = "حُفظت المعاينة. لم يُرسل أمر إلى بينانس."
+    elif payload.action == "confirm-sell":
+        sym = payload.sym.upper().strip()
+        positions = list(state.get("positions") or [])
+        match = next((row for row in positions if row.get("sym") == sym), None)
+        if not match:
+            return _sample_response(state, ok=False, message="لا توجد حيازة لهذا الأصل.")
+        else:
+            positions = [row for row in positions if row.get("sym") != match.get("sym")]
+            state["positions"] = positions
+            entry_id = f"preview-sell-{match.get('sym')}"
+            state["ledger"] = [{
+                "id": entry_id,
+                "side": "مراجعة بيع",
+                "name": match.get("ar") or payload.ar,
+                "sym": match.get("sym"),
+                "when": payload.whenLabel or now,
+                "amount": f"{float(match.get('paid') or 0):.2f}",
+                "fee": "غير مؤكد",
+                "status": "PREVIEW",
+            }] + [item for item in state["ledger"] if item.get("id") != entry_id]
+            state["events"] = [item for item in state["events"] if not (item.get("sym") == match.get("sym") and item.get("stage") == "closed")] + [{
+                "id": entry_id,
+                "sym": match.get("sym"),
+                "stage": "ready",
+                "at": now,
+                "exchange": False,
+                "note": "مراجعة البيع محفوظة. لم يُرسل أمر، ولم يُحتسب ربح محقق.",
+            }]
+            state["duplicate"] = False
+            message = "حُفظت مراجعة البيع. لم يُرسل أمر ولم يتحرك هدف الربح المحقق."
+    elif payload.action == "preview-partial":
+        sym = payload.sym.upper().strip()
+        entry_id = f"preview-partial-{sym}"
+        state["events"] = [item for item in state["events"] if item.get("id") != entry_id] + [{
+            "id": entry_id,
+            "sym": sym,
+            "stage": "partial",
+            "qtyFilled": float(payload.qtyFilled or 0),
+            "qtyTotal": float(payload.qtyTotal or 0),
+            "at": now,
+            "exchange": False,
+            "note": "تعبئة جزئية في سجل المعاينة فقط. ليست تعبئة بينانس.",
+        }]
+        message = "حُفظ حدث معاينة للتعبئة الجزئية. ليس رد بورصة."
+    elif payload.action == "clear-partial":
+        sym = payload.sym.upper().strip()
+        state["events"] = [item for item in state["events"] if not (item.get("stage") == "partial" and (not sym or item.get("sym") == sym))]
+        message = "أُزيل حدث التعبئة الجزئية التجريبي."
+    elif payload.action == "remind":
+        key = f"{payload.sym}:{payload.which}"
+        state["reminders"][key] = {"when": payload.whenLabel, "savedAt": now, "notifyOutsideApp": False}
+    elif payload.action == "price":
+        key = f"{payload.sym}:{payload.which}"
+        state["priceAlerts"][key] = {"price": payload.price, "savedAt": now, "notifyOutsideApp": False}
+    _sample_preview_save(state)
+    return _sample_response(state, message=message)
 
 
 @executive_router.get("/testnet/tickers")
@@ -1643,6 +2128,7 @@ def connect_real_binance_testnet(payload: TestnetConnectInput) -> dict[str, Any]
 @executive_router.get("/testnet/account")
 def get_real_binance_testnet_account() -> dict[str, Any]:
     """جلب الحالة الحالية وأرصدة حساب Binance Spot Testnet المتصل."""
+    _load_testnet_keys_from_env()
     if not _TESTNET_CONN.get("apiKey"):
         return {"ok": False, "connected": False, "balances": {}, "messageAr": "لم يتم ربط مفتاح Binance Spot Testnet بعد."}
     try:
